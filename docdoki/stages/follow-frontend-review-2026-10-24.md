@@ -65,7 +65,7 @@ The revised geometry uses control/surface/overlay radii of 4/8/10px,
 Keep the tab font family, weights, uppercase/tracking, count styling and all type sizes.
 Existing monospace roles already cover code, paths, identifiers, commands and measurements;
 keep these roles, the existing pane borders and the rounded context-pane corners. The accepted refinements are implemented and verified within the
-scope below; structural font comparison remains a preview, not an accepted replacement.
+scope below. The font comparison retained Rajdhani and uppercase Activity/resource-tab labels.
 
 The visual previews use isolated mock content from the same local build, not the historical
 review screenshots. Ordinary-browser and installed WCO layouts must be compared separately:
@@ -123,4 +123,4 @@ no theme value was changed to satisfy that check.
 
 Open proposals cover title affordance, phone tool placement/Latest,
 Welcome directory ordering, observation actions and History header composition.
-The Rajdhani/Plex comparison is a preview. The pane edges remain unchanged.
+The type and pane-edge comparisons retained uppercase Rajdhani and the existing pane edges.
