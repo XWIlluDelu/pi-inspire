@@ -1,5 +1,6 @@
 ---
 scope:
+  - package*.json
   - src/**
   - server/**
   - tests/**
@@ -45,8 +46,15 @@ formatting, unused-code checks, isolated web/server compilation and the DocDoki 
 Browser color checks compare resolved colors rather than minifier-dependent CSS spelling.
 Physical-device evidence is tracked separately.
 
-The desktop search update required only a client build. Changes to existing Pi processes
-require separate activation.
+Version 0.6.5 also passes a local Linux production-only installation check: package contents,
+external Pi startup, authenticated readiness/pairing, session recovery, PTY I/O, terminal
+maintenance and Host restart preserving the same terminal. The production dependency audit is
+clear after compatible request-parser, multipart-upload and schema-validation upgrades; focused
+API, configuration, upload and notification regressions pass. Cross-platform evidence is tracked
+in [[platform-compatibility]].
+
+The 0.6.5 build served the new entry and retained outgoing assets. The build stamp matched
+the source inputs. External Pi extensions need a separate reload in the original idle process.
 
 ## Remaining acceptance
 
