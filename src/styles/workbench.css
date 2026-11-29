@@ -1339,12 +1339,8 @@ body.pane-resizing .nav {
 }
 
 .file-ref--code {
-  max-width: 100%;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font: inherit;
-  text-align: inherit;
+  display: inline;
+  border-radius: var(--radius-xs);
   cursor: pointer;
 }
 
@@ -1359,7 +1355,7 @@ body.pane-resizing .nav {
   text-underline-offset: 0.22em;
 }
 
-.file-ref--code:hover .inline-code {
+.file-ref--code:is(:hover, :focus-visible) .inline-code {
   text-decoration-color: currentColor;
 }
 
