@@ -252,9 +252,51 @@ describe("local file references", () => {
       expect(fireEvent.click(target)).toBe(!local);
       if (local) expect(openResource).toHaveBeenCalledExactlyOnceWith(href);
       else expect(openResource).not.toHaveBeenCalled();
-      expect(container.querySelector("a button, a a")).toBeNull();
+      expect(
+        container.querySelector('a button, a [role="button"], a a'),
+      ).toBeNull();
     },
   );
+
+  it("activates inline file references from Enter/Space while ignoring selection drags and modified keys", async () => {
+    const openResource = vi.spyOn(store, "openResource").mockResolvedValue();
+    render(
+      <Transcript
+        messages={[
+          {
+            role: "assistant",
+            content: [{ type: "text", text: "See `src/store.ts`." }],
+          },
+        ]}
+        streaming={false}
+      />,
+    );
+    const ref = await screen.findByRole("button", { name: "src/store.ts" });
+    fireEvent.keyDown(ref, { key: "Enter", ctrlKey: true });
+    fireEvent.keyDown(ref, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(ref, { key: " " });
+    fireEvent.blur(ref);
+    fireEvent.keyUp(ref, { key: " " });
+    expect(openResource).not.toHaveBeenCalled();
+
+    const textNode = ref.querySelector("code")!.firstChild!;
+    const range = document.createRange();
+    range.setStart(textNode, 0);
+    range.setEnd(textNode, 4);
+    const selection = window.getSelection()!;
+    selection.removeAllRanges();
+    selection.addRange(range);
+    fireEvent.click(ref, { detail: 1 });
+    expect(openResource).not.toHaveBeenCalled();
+    selection.removeAllRanges();
+
+    fireEvent.keyDown(ref, { key: "Enter" });
+    fireEvent.keyDown(ref, { key: " " });
+    fireEvent.keyUp(ref, { key: " " });
+    expect(openResource).toHaveBeenCalledTimes(2);
+    expect(openResource).toHaveBeenNthCalledWith(1, "src/store.ts");
+    expect(openResource).toHaveBeenNthCalledWith(2, "src/store.ts");
+  });
 
   it("keeps a native code path literal while preserving a Markdown URL's encoding", () => {
     render(

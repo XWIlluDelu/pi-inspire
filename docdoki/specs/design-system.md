@@ -262,9 +262,10 @@ SC at 11.5px and 400, uppercase
 with 0.08em tracking, never louder than the 12.5px tool rows they contain. The expanded summary's
 counts and tool names stay in authored case. Code-block language labels share that eyebrow.
 Reply headings use balanced wrapping and prose uses pretty wrapping, so no heading or paragraph
-ends on one stranded word. Task-list marks in prose are content, not controls: neutral ink and a
-quiet fill when checked, without the accent. Other headings also keep
-authored casing; technical identifiers keep their spelling.
+ends on one stranded word. Markdown heading links use a trailing link mark instead of underlining
+the heading or decorating its inline code. Forced colors keep a native underline. Task-list marks
+in prose are content, not controls: neutral ink and a quiet fill when checked, without the accent.
+Other headings also keep authored casing; technical identifiers keep their spelling.
 
 The type scale is 11.5, 12.5, 14, 15.5, 17, 21, 26 and 32px, with maximum weight 600. CJK running
 text has no tracking; short uppercase Latin labels may use restrained tracking. Compact, Comfortable
