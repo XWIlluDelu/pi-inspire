@@ -11,7 +11,6 @@
   --set-control-h: 32px;
   --set-row-pad: 11px 16px;
   --set-row-min-h: 50px;
-  --set-choice-w: 264px;
   width: min(820px, 94vw);
   height: min(660px, 88dvh);
   max-height: 100%;
@@ -234,6 +233,7 @@
 /* The content scroller, not each card, bounds open setting menus. */
 .settings__card {
   container: settings-card / inline-size;
+  --set-choice-w: clamp(264px, 50cqi, 296px);
   border: 1px solid var(--line);
   border-radius: var(--radius-surface);
   background: var(--bg-surface);
@@ -551,24 +551,6 @@
   border-color: var(--accent-deep);
   font-weight: 600;
   box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
-}
-
-/* Scope this choice grammar to settings, including MCP's inline mode choices. */
-.dialog:is(.settings, .terminal-settings) .segmented button {
-  border: 1px solid transparent;
-}
-
-.dialog:is(.settings, .terminal-settings)
-  .segmented
-  button[aria-pressed="true"] {
-  background: var(--bg-surface);
-  border-color: var(--hairline);
-  font-weight: 600;
-  box-shadow: var(--shadow-1);
-}
-
-.dialog:is(.settings, .terminal-settings) .segmented button:disabled {
-  color: var(--faint);
 }
 
 .palette-picker__swatch {

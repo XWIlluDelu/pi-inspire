@@ -349,16 +349,17 @@ body.pane-resizing .nav {
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-xs);
-  padding: 2px var(--space-2);
+  padding: 1px var(--space-2);
   background: transparent;
-  color: var(--body);
+  color: var(--muted);
   font: 500 var(--text-xs)/var(--leading-ui) var(--font-sans);
   cursor: pointer;
   transition:
     color var(--dur-micro) var(--ease-standard),
     background var(--dur-micro) var(--ease-standard),
+    border-color var(--dur-micro) var(--ease-standard),
     box-shadow var(--dur-micro) var(--ease-standard);
 }
 
@@ -368,7 +369,8 @@ body.pane-resizing .nav {
 
 .segmented button[aria-pressed="true"],
 .segmented button[aria-selected="true"] {
-  background: var(--bg-surface);
+  background: var(--bg-raised);
+  border-color: color-mix(in srgb, var(--line-strong) 55%, var(--hairline));
   box-shadow: var(--shadow-1);
   font-weight: 600;
 }
