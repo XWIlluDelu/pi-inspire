@@ -1043,14 +1043,16 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   background: transparent;
 }
 
-.button--quiet:hover:not(:disabled) {
-  border-color: transparent;
-  background: var(--bg-inset);
+@media (hover: hover) {
+  .button--quiet:hover:not(:disabled) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
 }
 
 .button--quiet:active:not(:disabled) {
   border-color: transparent;
-  background: var(--bg-control);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .button--primary {
@@ -1121,13 +1123,13 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 
 @media (hover: hover) {
   .icon-button:hover:where(:not(:disabled, .icon-button--active)) {
-    background: var(--bg-inset);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
     color: var(--ink);
   }
 }
 
 .icon-button:active:where(:not(:disabled, .icon-button--active)) {
-  background: var(--bg-control);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
   color: var(--ink);
 }
 

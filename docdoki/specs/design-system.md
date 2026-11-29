@@ -27,9 +27,8 @@ covers:
   - shared/contracts.ts
   - src/**/*.tsx
   - tests/web/theme-init.test.ts
-  - tests/browser/{shell-layout,settings-layout,palette-preferences}.spec.ts
+  - tests/browser/settings-navigation.spec.ts
   - tests/browser/support/colors.ts
-  - tests/browser/loading-states.spec.ts
 area: "Visual & Preferences"
 ---
 
@@ -181,6 +180,7 @@ immediately suppresses/cleans up the animation.
 
 | State | Shared presentation |
 | --- | --- |
+| Quiet button and icon-button feedback | Hover and press tint the current surface with neutral ink, darkening it in light themes and lightening it in dark themes. |
 | Selected | Icon buttons retain accent ink/tint. Segments and named palette choices use `--accent-deep` text/icons with surface and weight cues. Hover, press and focus preserve these cues; arbitrary selected lists and semantic status indicators retain their own roles. |
 | Disabled actions and segments | Neutral ink/fill, default cursor and no hover/pressed changes, including underlines or borders. Quiet controls remain transparent. Read-only headings retain readable text without action highlighting. |
 | Disabled switches | Preserve checked/off state with reduced opacity. |
@@ -530,7 +530,9 @@ no breakpoint or percentage quotas. Ordinary titles and bare filenames keep thei
   8px gap. Large dialog headings keep their own optical correction. Custom-message icons and Copy
   center against the attribution group, including when the sender wraps.
 - Settings field labels and help use whole-pixel 19px and 17px line boxes so adjacent action rows
-  share the same raster baseline; reading prose keeps its normal line boxes.
+  share the same raster baseline; reading prose keeps its normal line boxes. Choice controls share
+  a right edge and gain width on wider cards. The selected segment sits on a raised surface;
+  the other options use readable muted text.
 - Button sizing follows local visual balance, not a shared equal-width rule. Stateful actions
   reserve room only for their own labels where feedback would otherwise disturb the action row;
   different actions and command delivery modes keep content-sized widths. MCP, provider and model
@@ -552,9 +554,11 @@ coordinates and reserved window chrome.
 
 Modal frames respect all four safe-area insets, including landscape layouts. Settings and Terminal
 settings share a narrow frame with fixed navigation/footer, filling the overlay's remaining height.
-Narrow category selection uses an accent underline and keyboard outline, without card fill, border
-or shadow. The utility footer keeps full installation/reset labels and their keyboard outlines inside
-the frame, including at 320px. Installation actions use the shared sans face; the most constrained
+The narrow category strip shows all labels when their touch targets fit and scrolls when they don't.
+It marks the current category with an accent underline flush with the bottom divider; keyboard
+focus adds an outline. Neither needs a card fill, surrounding border or shadow. The utility footer
+keeps full installation/reset labels and their keyboard outlines inside the frame, including at
+320px. Installation actions use the shared sans face; the most constrained
 installed/installable state tightens metadata and action spacing rather than truncating labels.
 Update rows (Pi, Extensions and INSΠRE) use the standard section/card geometry. The check action
 reserves the width of its longest complete icon/label state and centers the currently visible icon

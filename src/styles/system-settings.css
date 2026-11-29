@@ -108,12 +108,14 @@
 }
 
 .system-versions__row a {
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
-.system-versions__row a:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.system-versions__row a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
 }
 
 .system-versions__row a:focus-visible {
