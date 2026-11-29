@@ -278,13 +278,25 @@
     line-height: 11px;
   }
 
-  .topbar__ident { gap: var(--space-1); }
-  .topbar__workspace-meta {
-    flex: none;
-    max-width: max(55%, 5rem);
+  .topbar__ident {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    grid-auto-columns: max-content;
+    gap: var(--space-1);
   }
+  .topbar__ident:not(:has(.topbar__project)) {
+    grid-template-columns: minmax(0, max-content);
+  }
+  .topbar__ident:has(.topbar__rename) {
+    display: flex;
+  }
+  .topbar__workspace-meta { display: contents; }
 
-  .topbar__project.button { display: inline-flex; }
+  .topbar__project.button {
+    display: inline-flex;
+    max-width: 100%;
+  }
   .topbar__project-label { display: block; }
 
   .topbar__git { flex: none; }
@@ -309,7 +321,7 @@
 @container (max-width: 340px) {
   .topbar__ident,
   .topbar__workspace-meta { gap: 2px; }
-  .topbar__project.button { min-width: var(--space-6); max-width: var(--space-8); }
+  .topbar__project.button { min-width: var(--space-6); }
   .topbar__extension-toggle.button { min-width: var(--space-6); }
   .topbar__extension-count { display: none; }
 }

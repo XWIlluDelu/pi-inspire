@@ -106,10 +106,6 @@
   font-size: var(--text-sm);
 }
 
-.welcome__dir::placeholder {
-  color: var(--faint);
-}
-
 .welcome__composer, .welcome__error, .welcome__recent {
   width: min(var(--composer-max), 100%);
 }

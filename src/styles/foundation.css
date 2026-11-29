@@ -652,6 +652,11 @@ textarea {
   color: var(--ink);
 }
 
+:where(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent-focus);
   outline-offset: 2px;
@@ -740,11 +745,6 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   padding: 0;
   color: var(--ink);
   font: var(--text-sm)/var(--leading-ui) var(--font-sans);
-}
-
-.search-field input::placeholder {
-  color: var(--muted);
-  opacity: 1;
 }
 
 .search-field__icon {

@@ -130,7 +130,8 @@ completion behavior are unchanged.
   conversation shows its normalized first prompt (or `New session` before any prompt); that
   fallback is never promoted into session metadata or OS-visible titles. The heading truncates at
   its available width. Beside it, the project location appears as folder name or full path per a
-  global preference. On mobile, the location stays visible as text and truncates to fit.
+  global preference. On mobile, keep the location as text and use spare header space before
+  truncating it. Long locations must still leave room for the session title and trailing actions.
   Clicking copies the absolute path, and Ctrl/⌘+click shows the project folder in the Host's file
   manager.
 
