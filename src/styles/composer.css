@@ -288,10 +288,6 @@
   padding-inline: calc(var(--composer-content-inset) - var(--space-1));
 }
 
-.composer__input::placeholder {
-  color: var(--faint);
-}
-
 .composer__delivery {
   padding-inline: var(--composer-content-inset);
   display: flex;

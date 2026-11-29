@@ -157,9 +157,10 @@ boundaries in this contract.
   reserve no layout height. Session/view changes retire search state. Width changes keep an active
   query visible in the corresponding desktop or narrow tool.
 
-  On narrow screens, equal-sized Search and Prompt Map buttons float at the transcript's top-right.
-  The Prompt Map icon echoes the navigation bar's vertical ticks. The transparent toolbar takes
-  no layout height. A top inset keeps the first row's actions below the buttons.
+  On narrow screens, equal-sized Search and Prompt Map buttons float at the transcript's top-right
+  on a transparent toolbar, letting text scroll behind them so the full height remains available
+  for reading. The Prompt Map icon echoes the navigation bar's vertical ticks. A top inset clears
+  the first row's actions and scrolls away with them.
   Opening a tool preserves the scrollport and reading position. Prompt Map has a Close button in
   both the compact navigation bar and the expanded prompt list. It dismisses the whole tool and
   returns focus to its launcher.
