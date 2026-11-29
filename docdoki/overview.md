@@ -12,9 +12,9 @@ Inspire's own workers run.
 
 [northstar](northstar.md) defines product intent, including browser priorities. `specs/` holds
 decided behavior, including requirements not yet implemented; `notes/` explains reusable
-engineering choices and evidence; `stages/` tracks open work and known gaps. User and operator
-guides live in `docs/`, starting from the [README](../README.md). Completed stages are archived
-locally and are not tracked.
+engineering choices and evidence; `work/` tracks open work and known gaps. User and operator
+guides live in `docs/`, starting from the [README](../README.md). Completed work is archived
+locally and is not tracked.
 
 ## Design map
 
@@ -32,15 +32,15 @@ locally and are not tracked.
 
 | State | Work |
 | --- | --- |
-| Device acceptance open | [Task-alert device acceptance](stages/follow-notifications-2026-10-22.md) tracks Android background delivery and iOS Home Screen notifications. |
-| Deferred layout | [File browsing](stages/file-browsing.md) tracks deferred responsive Files search placement. |
+| Device acceptance open | [Task-alert device acceptance](work/follow-notifications-2026-10-22.md) tracks Android background delivery and iOS Home Screen notifications. |
+| Deferred layout | [File browsing](work/file-browsing.md) tracks deferred responsive Files search placement. |
 | Release history | [Changelog](../CHANGELOG.md) and [verified platform baseline](notes/platform-compatibility.md#verified-native-baseline). |
-| Blocked on Pi | [Pi capability gaps](stages/pi-capability-gaps.md) lists GUI requirements blocked on owning-worker Pi interfaces. |
+| Blocked on Pi | [Pi capability gaps](work/pi-capability-gaps.md) lists GUI requirements blocked on owning-worker Pi interfaces. |
 
 ## Open decisions
 
-- The [wide-pane Files search placement](stages/file-browsing.md#deferred-design-questions) is deferred until the responsive Files layout is reviewed as a whole.
-- [Pi-related proposals](stages/pi-capability-gaps.md#open-proposals) await a scope decision.
+- The [wide-pane Files search placement](work/file-browsing.md#deferred-design-questions) is deferred until the responsive Files layout is reviewed as a whole.
+- [Pi-related proposals](work/pi-capability-gaps.md#open-proposals) await a scope decision.
 
 ## Engineering notes
 

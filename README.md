@@ -167,7 +167,7 @@ npm run format:check   # Check formatting on demand
 
 See [development checkout](docs/host.md#development-checkout) for ports and pairing.
 
-The [design overview](https://github.com/XWIlluDelu/pi-inspire/blob/main/docdoki/spec_abstract.md) links to the design contracts and open work. [Host operations](docs/host.md#build-and-install-a-package) covers release packaging.
+The [design overview](https://github.com/XWIlluDelu/pi-inspire/blob/main/docdoki/overview.md) links to the design contracts and open work. [Host operations](docs/host.md#build-and-install-a-package) covers release packaging.
 
 ## License
 
