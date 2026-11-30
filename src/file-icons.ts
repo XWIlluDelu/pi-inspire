@@ -9,17 +9,18 @@ import {
   FileVideo,
   type LucideIcon,
 } from "lucide-react";
-import { languageForFile } from "./syntax-highlighting";
 
 const iconGroups: [LucideIcon, string[]][] = [
   [
     FileCode2,
     (
-      "js jsx mjs cjs ts tsx py rb go rs c h cpp hpp cc cs java kt swift php " +
-      "html htm css scss less vue svelte sh bash zsh fish sql xml yaml yml toml makefile ipynb"
+      "js jsx mjs cjs ts tsx mts cts py pyi pyw rb go rs c h cpp hpp cc cs java kt kts swift php " +
+      "html htm xhtml css scss less vue svelte astro sh bash zsh fish ksh ps1 psm1 psd1 " +
+      "sql xml plist yaml yml toml ini conf cfg env tf tfvars hcl properties " +
+      "dockerfile cmake mk makefile gradle groovy ex exs hs jl nix dart scala sc proto tex bib ipynb"
     ).split(" "),
   ],
-  [FileJson2, ["json", "jsonc", "jsonl"]],
+  [FileJson2, ["json", "jsonc", "json5", "jsonl", "webmanifest"]],
   [
     FileImage,
     ["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "ico", "bmp", "tiff"],
@@ -36,7 +37,40 @@ const iconsByExtension = new Map(
   ),
 );
 
+const specialCodeFiles = new Set([
+  "makefile",
+  "gnumakefile",
+  "justfile",
+  "dockerfile",
+  "cmakelists.txt",
+  "gemfile",
+  "rakefile",
+  "vagrantfile",
+  "podfile",
+  "nginx.conf",
+  ".bashrc",
+  ".zshrc",
+  ".profile",
+  ".bash_profile",
+  ".zprofile",
+  ".bash_logout",
+  ".env",
+  ".gitignore",
+  ".dockerignore",
+  ".npmrc",
+  ".editorconfig",
+  ".gitconfig",
+]);
+
 /** Keep file rows in the existing monochrome Lucide family. */
 export function fileIconForPath(path: string): LucideIcon {
-  return iconsByExtension.get(languageForFile(path)) ?? FileText;
+  const basename = path.split(/[\\/]/).at(-1)?.toLowerCase() ?? "";
+  if (
+    specialCodeFiles.has(basename) ||
+    basename.startsWith("dockerfile.") ||
+    basename.startsWith(".env.")
+  )
+    return FileCode2;
+  const extension = /\.([a-z0-9]{1,12})$/.exec(basename)?.[1];
+  return (extension && iconsByExtension.get(extension)) || FileText;
 }

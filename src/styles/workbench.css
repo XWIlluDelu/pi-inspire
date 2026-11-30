@@ -159,11 +159,19 @@ body.pane-resizing .nav {
   background: var(--bg-rail);
 }
 
-.ctx__tools {
+.ctx__tools,
+.ctx__modes {
   display: flex;
   align-items: center;
   gap: 2px;
+}
+
+.ctx__tools {
   margin-inline-start: auto;
+}
+
+.ctx__modes {
+  min-width: 0;
 }
 
 .ctx__header .ctx__close { display: none; }

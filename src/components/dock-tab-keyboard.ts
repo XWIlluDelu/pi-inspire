@@ -10,7 +10,7 @@ export function handleDockTabKey(event: KeyboardEvent<HTMLElement>) {
     return;
   const tabs = [
     ...(target
-      .closest('[role="tablist"]')
+      .closest('.ctx__header, [role="tablist"]')
       ?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []),
   ].filter((tab) => !tab.closest("[hidden]"));
   const index = tabs.indexOf(target as HTMLButtonElement);
