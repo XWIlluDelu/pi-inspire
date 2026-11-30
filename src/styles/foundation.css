@@ -113,6 +113,11 @@
   --accent-fill: var(--accent);
   --accent-tint: color-mix(in srgb, var(--accent) 9%, transparent);
   --selection: color-mix(in srgb, var(--accent) 22%, transparent);
+  /* Neutral interaction tints darken light surfaces and lift dark surfaces. */
+  --hover-tint: color-mix(in srgb, var(--ink) 7%, transparent);
+  --active-tint: color-mix(in srgb, var(--ink) 12%, transparent);
+  --surface-hover: color-mix(in srgb, var(--bg-surface), var(--ink) 5%);
+  --surface-active: color-mix(in srgb, var(--bg-surface), var(--ink) 10%);
   /* Solid controls keep their foreground/background pair through every state.
      Decorative hover accents are not necessarily readable under small text. */
   --solid-state-shade: #000;
@@ -776,9 +781,11 @@ input[type="search"]::-webkit-search-cancel-button:hover {
     color var(--dur-micro) var(--ease-standard);
 }
 
-.search-field__clear:hover {
-  background: var(--bg-inset);
-  color: var(--ink);
+@media (hover: hover) {
+  .search-field__clear:hover {
+    background: var(--hover-tint);
+    color: var(--ink);
+  }
 }
 
 @media (pointer: coarse) {
@@ -1020,13 +1027,15 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   flex-shrink: 0;
 }
 
-.button:hover {
-  border-color: var(--hairline-strong);
-  background: var(--bg-inset);
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    border-color: var(--hairline-strong);
+    background: var(--surface-hover);
+  }
 }
 
 .button:active:not(:disabled) {
-  background: var(--bg-control);
+  background: var(--surface-active);
   border-color: var(--line-strong);
 }
 
@@ -1046,13 +1055,13 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 @media (hover: hover) {
   .button--quiet:hover:not(:disabled) {
     border-color: transparent;
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    background: var(--hover-tint);
   }
 }
 
 .button--quiet:active:not(:disabled) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  background: var(--active-tint);
 }
 
 .button--primary {
@@ -1123,13 +1132,13 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 
 @media (hover: hover) {
   .icon-button:hover:where(:not(:disabled, .icon-button--active)) {
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    background: var(--hover-tint);
     color: var(--ink);
   }
 }
 
 .icon-button:active:where(:not(:disabled, .icon-button--active)) {
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  background: var(--active-tint);
   color: var(--ink);
 }
 

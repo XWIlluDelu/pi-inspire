@@ -543,7 +543,7 @@ span.tool-resource { color: var(--muted); }
 }
 
 @media (hover: hover) {
-  summary.child-call__row:hover { background: var(--bg-inset); }
+  summary.child-call__row:hover { background: var(--hover-tint); }
 }
 
 .child-call__row > .detail-summary__label {

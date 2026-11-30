@@ -4,7 +4,6 @@ covers:
   - index.html
   - src/**/*.tsx
   - src/styles.css
-  - tests/browser/shell-layout.spec.ts
 area: "Visual & Preferences"
 ---
 

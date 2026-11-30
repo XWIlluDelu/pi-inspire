@@ -161,16 +161,21 @@
   gap: var(--space-2);
 }
 
-.nav__new-session:hover,
+@media (hover: hover) {
+  .nav__new-session:hover,
+  .nav__brand-rail:hover {
+    background: var(--hover-tint);
+  }
+}
+
 .nav__new-session:focus-visible,
-.nav__brand-rail:hover,
 .nav__brand-rail:focus-visible {
-  background: var(--bg-control);
+  background: var(--hover-tint);
 }
 
 .nav__new-session:active,
 .nav__brand-rail:active {
-  background: var(--bg-inset);
+  background: var(--active-tint);
 }
 
 .nav__new-session--rail {
@@ -382,7 +387,7 @@
    on dark navigation. */
 @media (hover: hover) {
   .nav__row:hover {
-    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    background: var(--hover-tint);
   }
 }
 
@@ -774,12 +779,14 @@ button.workspace-tree__status {
   transition: background var(--dur-micro) var(--ease-standard);
 }
 
-button.workspace-tree__status:hover {
-  background: var(--bg-inset);
-}
+@media (hover: hover) {
+  button.workspace-tree__status:hover {
+    background: var(--hover-tint);
+  }
 
-button.workspace-tree__status:hover:where(:not(.workspace-tree__status--error)) {
-  color: var(--ink);
+  button.workspace-tree__status:hover:where(:not(.workspace-tree__status--error)) {
+    color: var(--ink);
+  }
 }
 
 .workspace-tree__status--error {
@@ -845,7 +852,7 @@ button.workspace-tree__status:hover:where(:not(.workspace-tree__status--error)) 
   align-items: center;
   gap: var(--space-1);
   margin: 0;
-  min-height: max(28px, var(--nav-action-size, 24px));
+  min-height: max(28px, var(--nav-row-action-size, 24px));
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--muted);
@@ -856,7 +863,7 @@ button.workspace-tree__status:hover:where(:not(.workspace-tree__status--error)) 
 
 @media (hover: hover) {
   .nav__group-title--folder:hover {
-    background: var(--bg-inset);
+    background: var(--hover-tint);
   }
 }
 

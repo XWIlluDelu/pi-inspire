@@ -626,10 +626,12 @@
     background var(--dur-micro) var(--ease-standard);
 }
 
-.jump-to-latest:hover {
-  color: var(--accent-deep);
-  border-color: var(--accent-deep);
-  background: var(--bg-inset);
+@media (hover: hover) {
+  .jump-to-latest:hover {
+    color: var(--accent-deep);
+    border-color: var(--accent-deep);
+    background: var(--surface-hover);
+  }
 }
 
 .transcript__pending {
@@ -1138,9 +1140,15 @@ body.srail-dragging {
     color var(--dur-micro) var(--ease-standard);
 }
 
-.prompt-map__turn:hover:not(:disabled),
+@media (hover: hover) {
+  .prompt-map__turn:hover:not(:disabled) {
+    background: var(--hover-tint);
+    color: var(--ink);
+  }
+}
+
 .prompt-map__turn:focus-visible {
-  background: var(--bg-inset);
+  background: var(--hover-tint);
   color: var(--ink);
 }
 
