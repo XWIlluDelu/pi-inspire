@@ -312,11 +312,13 @@ it("aborts old content on a newer file choice and never installs its late body",
   });
 });
 
-it.each(["incarnation", "transport"] as const)(
+it.each([
+  ["incarnation", "pi-embedded://4/0"],
+  ["transport", "pi-history-image://entry-4/0"],
+] as const)(
   "keeps transcript images out of Files and fences the old %s",
-  async (change) => {
+  async (change, reference) => {
     const f = fixture();
-    const reference = "pi-embedded://4/0";
     f.resolveResource.mockResolvedValue({ ...image, reference });
     f.resourceContent.mockResolvedValue(content);
     const read = () =>
