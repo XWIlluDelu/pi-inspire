@@ -180,7 +180,7 @@ immediately suppresses/cleans up the animation.
 
 | State | Shared presentation |
 | --- | --- |
-| Quiet button and icon-button feedback | Hover and press tint the current surface with neutral ink, darkening it in light themes and lightening it in dark themes. |
+| Neutral hover and press feedback | Quiet controls and interactive rows tint their surface with neutral ink (`--hover-tint` / `--active-tint`); surface-backed buttons mix neutral ink into `--bg-surface` (`--surface-hover` / `--surface-active`), darkening in light themes and lightening in dark themes without colliding with disabled fills. |
 | Selected | Icon buttons retain accent ink/tint. Segments and named palette choices use `--accent-deep` text/icons with surface and weight cues. Hover, press and focus preserve these cues; arbitrary selected lists and semantic status indicators retain their own roles. |
 | Disabled actions and segments | Neutral ink/fill, default cursor and no hover/pressed changes, including underlines or borders. Quiet controls remain transparent. Read-only headings retain readable text without action highlighting. |
 | Disabled switches | Preserve checked/off state with reduced opacity. |

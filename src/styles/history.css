@@ -63,10 +63,12 @@
   font: 500 var(--text-xs)/var(--leading-ui) var(--font-sans);
 }
 .history-turn[data-current] .history-prompt { background: var(--accent-tint); }
-.history-prompt:hover,
-.history-result:hover,
-.history-entry:hover,
-.history-route:hover { background: var(--bg-inset); }
+@media (hover: hover) {
+  .history-prompt:hover,
+  .history-result:hover,
+  .history-entry:hover,
+  .history-route:hover { background: var(--hover-tint); }
+}
 .history-prompt:focus-visible,
 .history-result:focus-visible,
 .history-entry:focus-visible,
@@ -85,7 +87,9 @@
   font: var(--text-xs)/var(--leading-ui) var(--font-sans);
   cursor: pointer;
 }
-.history-disclosure:hover { color: var(--ink); background: var(--bg-inset); }
+@media (hover: hover) {
+  .history-disclosure:hover { color: var(--ink); background: var(--hover-tint); }
+}
 .history-entries,
 .history-routes { margin-left: var(--space-2); border-left: 1px solid var(--hairline); padding-left: var(--space-2); }
 .history-entry small,

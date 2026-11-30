@@ -262,8 +262,10 @@
   border-bottom: 0;
 }
 
-.session-action-order__row:hover:where(:not([data-dragging])) {
-  background: color-mix(in srgb, var(--bg-inset) 40%, transparent);
+@media (hover: hover) {
+  .session-action-order__row:hover:where(:not([data-dragging])) {
+    background: var(--hover-tint);
+  }
 }
 
 .session-action-order__row[data-dragging] {
@@ -1372,8 +1374,10 @@
   padding-block: 5px;
 }
 
-.dirpicker__row:hover:where(:not(:disabled)) {
-  background: var(--bg-inset);
+@media (hover: hover) {
+  .dirpicker__row:hover:where(:not(:disabled)) {
+    background: var(--hover-tint);
+  }
 }
 
 .dirpicker__row svg {

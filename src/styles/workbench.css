@@ -30,7 +30,7 @@
 }
 
 .activity__pending:is(:hover, :focus-visible) {
-  background: var(--bg-inset);
+  background: var(--surface-hover);
   color: var(--ink);
 }
 
@@ -549,7 +549,7 @@ body.pane-resizing .nav {
 
 @media (hover: hover) {
   .file-row:hover:where(:not([aria-current="true"])) {
-    background: var(--bg-inset);
+    background: var(--hover-tint);
     color: var(--ink);
   }
 }
