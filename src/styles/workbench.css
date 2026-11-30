@@ -426,7 +426,7 @@ body.pane-resizing .nav {
 }
 .file-search-controls > .icon-button[aria-pressed="true"] {
   color: var(--accent-deep);
-  background: var(--bg-inset);
+  background: var(--accent-tint);
 }
 
 /* These controls touch the clipped index edge; keep keyboard outlines inside. */
@@ -442,6 +442,12 @@ body.pane-resizing .nav {
   min-height: calc(var(--index-search-height) + var(--space-2));
   padding: var(--space-2) var(--space-3) 0;
   margin-block-end: var(--space-1);
+}
+
+.res__index-header.file-search-controls > .icon-button {
+  width: var(--index-search-height);
+  height: var(--index-search-height);
+  margin-right: 0;
 }
 
 .res__index-header > .icon-button {

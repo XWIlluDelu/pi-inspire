@@ -46,7 +46,7 @@
 }
 
 .transcript-live {
-  --transcript-tool-size: 24px;
+  --transcript-tool-size: 26px;
   --transcript-tools-height: max(34px, calc(var(--transcript-tool-size) + 6px));
   --transcript-top-inset: calc(
     var(--space-3) + var(--transcript-tools-height) + var(--space-2)
@@ -95,7 +95,8 @@
 
 .transcript-search__scope.dropdown-trigger {
   flex: none;
-  min-height: var(--transcript-tool-size);
+  height: var(--transcript-tool-size);
+  padding-block: 0;
   border-color: transparent;
   background-color: transparent;
   font-size: var(--text-xs);
