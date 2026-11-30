@@ -70,7 +70,7 @@
     margin-block-start: 1px;
   }
 
-  .nav__top .nav__close {
+  .nav__top .nav__header-actions {
     grid-area: 1 / 2;
     align-self: center;
   }
@@ -305,6 +305,22 @@
   .nav__needs-you .navigation-toggle__attention {
     top: -3px;
     right: -4px;
+  }
+}
+
+/* In overlay mode, header actions share row 1 with the 32px New session button. */
+@media (display-mode: window-controls-overlay) and (min-width: 901px) and (pointer: fine) {
+  .nav { --nav-edge-action-size: 32px; }
+
+  .nav__needs-you {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .nav__needs-you .navigation-toggle__attention {
+    top: -1px;
+    right: -2px;
   }
 }
 
