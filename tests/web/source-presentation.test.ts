@@ -133,7 +133,10 @@ describe("Changes source projection", () => {
 describe("file presentation", () => {
   it.each([
     ["GNUmakefile", "makefile", FileCode2],
+    ["Dockerfile", "dockerfile", FileCode2],
     ["src\\Panel.TSX", "tsx", FileCode2],
+    ["src/entry.mts", "mts", FileCode2],
+    ["deploy.ps1", "ps1", FileCode2],
     ["config.JSON", "json", FileJson2],
     ["plot.svg", "svg", FileImage],
     ["bundle.tar.gz", "gz", FileArchive],

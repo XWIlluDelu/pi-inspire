@@ -181,9 +181,11 @@ function DockTabButton({
 
 export function ContextTabStrip({
   tabs,
+  label,
   collapseOverflow,
 }: {
   tabs: readonly DockTab[];
+  label: string;
   collapseOverflow: boolean;
 }) {
   const stripRef = useRef<HTMLDivElement>(null);
@@ -199,7 +201,7 @@ export function ContextTabStrip({
   const focusTab = (target: string) =>
     requestAnimationFrame(() =>
       stripRef.current
-        ?.closest('[role="tablist"]')
+        ?.closest('.ctx__header, [role="tablist"]')
         ?.querySelector<HTMLElement>(target)
         ?.focus(),
     );
@@ -291,7 +293,12 @@ export function ContextTabStrip({
       ref={shellRef}
       data-collapse-overflow={collapseOverflow || undefined}
     >
-      <div className="dock-tabs__scroll" ref={stripRef}>
+      <div
+        className="dock-tabs__scroll"
+        ref={stripRef}
+        role="tablist"
+        aria-label={label}
+      >
         {tabs.map((tab) => (
           <DockTabButton
             key={tabKey(tab)}
