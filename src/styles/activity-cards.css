@@ -1076,11 +1076,15 @@ details > .activity-reader { margin-top: var(--space-1); }
   padding: var(--space-3);
   overflow-x: auto;
   display: flex;
-  justify-content: center;
 }
 
 .mermaid-block__diagram svg {
-  max-width: 100%;
+  flex: 0 0 auto;
+  margin-inline: auto;
+  /* Keep wide diagrams readable by scrolling horizontally once labels would
+     shrink past ~85% of their authored size, while small diagrams stay centered. */
+  width: min(100%, var(--mermaid-width, 100%));
+  min-width: calc(var(--mermaid-width, 0px) * 0.85);
   height: auto;
 }
 

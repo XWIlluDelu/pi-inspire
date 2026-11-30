@@ -963,6 +963,10 @@
   white-space: nowrap;
 }
 
+.model-picker__badges > svg {
+  color: var(--accent-deep);
+}
+
 .model-picker__badge {
   display: inline-flex;
   align-items: center;
