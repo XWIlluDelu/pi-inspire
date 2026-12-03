@@ -75,9 +75,11 @@
     border-color var(--dur-micro) var(--ease-standard);
 }
 
-.settings__nav-item:hover {
-  color: var(--ink);
-  background: var(--bg-control);
+@media (hover: hover) {
+  .settings__nav-item:not(.settings__nav-item--active):hover {
+    color: var(--ink);
+    background: var(--bg-control);
+  }
 }
 
 .settings__nav-item:focus-visible {
@@ -552,7 +554,7 @@
   background: var(--accent-tint);
   border-color: var(--accent-deep);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  box-shadow: var(--shadow-1);
 }
 
 .palette-picker__swatch {

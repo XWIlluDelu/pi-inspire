@@ -222,7 +222,6 @@
   overflow: hidden;
   color: var(--faint);
   font-weight: 400;
-  letter-spacing: -0.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
