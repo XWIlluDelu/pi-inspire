@@ -226,12 +226,15 @@
   max-width: 100%;
   min-height: var(--header-control-height);
   padding: 0 var(--space-2);
-  background: color-mix(in srgb, var(--bg-control) 50%, transparent);
+}
+
+.topbar__extension-toggle.button[aria-expanded="true"] {
+  background: var(--active-tint);
+  color: var(--ink);
 }
 
 .topbar__extension-toggle .topbar__extension-icon {
   flex: none;
-  color: var(--muted);
 }
 
 .topbar__extension-text { max-width: 24ch; }
