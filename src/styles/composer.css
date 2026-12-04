@@ -288,6 +288,17 @@
   padding-inline: calc(var(--composer-content-inset) - var(--space-1));
 }
 
+.composer__usage {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-ui);
+  overflow-wrap: anywhere;
+}
+
+.composer .composer__usage {
+  padding-inline: var(--composer-content-inset);
+}
+
 .composer__delivery {
   padding-inline: var(--composer-content-inset);
   display: flex;
