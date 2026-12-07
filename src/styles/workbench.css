@@ -1310,10 +1310,30 @@ body.pane-resizing .nav {
   padding: var(--space-4) 0 0;
 }
 
-@container (max-width: 360px) {
+@container (max-width: 520px) {
+  .notebook-preview__cell,
+  .notebook-preview__output {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .notebook-preview__prompt {
-    min-width: 3.5rem;
-    padding-right: var(--space-2);
+    min-width: 0;
+    max-width: none;
+    padding: 0 0 var(--space-1);
+    text-align: left;
+  }
+
+  .notebook-preview__prompt:empty {
+    display: none;
+  }
+
+  .notebook-preview__cell--markdown .notebook-preview__cell-body {
+    padding: 0;
+  }
+
+  .notebook-preview__unsupported,
+  .notebook-preview__more {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1523,6 +1543,16 @@ body.pane-resizing .nav {
   align-self: flex-end;
   margin: var(--space-2) var(--space-3) 0;
   background: var(--bg-file-surface);
+}
+
+/* PDF owns its own top toolbar; share that single row with the file actions
+   instead of reserving an empty strip above it. */
+.file-preview:has(> .file-preview__content > .pdf-preview:first-child > .pdf-preview__toolbar)
+  > .floating-pane-actions.file-preview__actions {
+  position: absolute;
+  inset-block-start: calc(var(--space-2) - 3px);
+  inset-inline-end: var(--space-3);
+  margin: 0;
 }
 
 .floating-pane-actions__toggle {

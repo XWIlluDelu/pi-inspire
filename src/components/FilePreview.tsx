@@ -257,6 +257,7 @@ function ReadyResource({
   interactiveUrl?: string;
 }) {
   const { descriptor } = preview;
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const delimiter = tableDelimiter(descriptor);
   if (
     preview.text !== undefined &&
@@ -329,25 +330,37 @@ function ReadyResource({
         />
       </>
     );
-  if (
-    (descriptor.kind === "image" || descriptor.kind === "video") &&
-    preview.objectUrl
-  )
+  if (descriptor.kind === "image" && preview.objectUrl) {
+    if (failedImageUrl === preview.objectUrl)
+      return (
+        <ContextPaneState
+          icon={<AlertTriangle size={17} aria-hidden />}
+          title="Image preview unavailable"
+          hint="This image could not be decoded. Download to inspect the file."
+        />
+      );
     return (
       <div
         className="res__preview-fill res__preview-media"
         data-pane-scroll-active="true"
       >
-        {descriptor.kind === "image" ? (
-          <ImagePreview
-            src={preview.objectUrl}
-            alt={descriptor.name}
-            name={descriptor.name}
-            className="image-preview--file"
-          />
-        ) : (
-          <video controls src={preview.objectUrl} />
-        )}
+        <ImagePreview
+          src={preview.objectUrl}
+          alt={descriptor.name}
+          name={descriptor.name}
+          className="image-preview--file"
+          onError={() => setFailedImageUrl(preview.objectUrl ?? null)}
+        />
+      </div>
+    );
+  }
+  if (descriptor.kind === "video" && preview.objectUrl)
+    return (
+      <div
+        className="res__preview-fill res__preview-media"
+        data-pane-scroll-active="true"
+      >
+        <video controls src={preview.objectUrl} />
       </div>
     );
   if (descriptor.kind === "pdf" && preview.pdfBlob)

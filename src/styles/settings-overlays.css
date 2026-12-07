@@ -929,13 +929,11 @@
   max-height: 80dvh;
 }
 
-.command-help .dialog__header {
-  padding-inline: var(--space-4);
-}
-
-.command-help .dialog__header .icon-button {
-  min-width: 44px;
-  min-height: 44px;
+@media (pointer: coarse) {
+  .command-help .dialog__header .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .command-help__body {
@@ -1017,6 +1015,10 @@
 }
 
 @media (max-width: 600px) {
+  .command-help .dialog__header {
+    --dialog-header-padding: var(--space-3) var(--space-4);
+  }
+
   .command-help__grid {
     columns: 1;
   }

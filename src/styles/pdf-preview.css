@@ -11,6 +11,19 @@
   font: 500 var(--text-xs)/var(--leading-ui) var(--font-sans);
 }
 
+.pdf-preview__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.file-preview > .file-preview__content > .pdf-preview:first-child > .pdf-preview__toolbar {
+  padding-inline-end: calc(
+    var(--floating-pane-actions-width, 0px) + var(--space-3) + var(--space-2)
+  );
+}
+
 .pdf-preview__page-number {
   min-width: 3.5em;
   text-align: center;
@@ -130,12 +143,17 @@
 
 .pdf-preview__find-field {
   --search-height: var(--pane-tool-size);
-  flex: 1;
+  flex: 1 1 120px;
+  min-width: 110px;
   max-width: 260px;
 }
 
 .pdf-preview__toolbar--find .pdf-preview__page-number {
   min-width: 5.5em;
+}
+
+.pdf-preview__toolbar--find .pdf-preview__page-number:empty {
+  display: none;
 }
 
 /* PDF.js text-layer spans carry transparent glyphs over the canvas; the hit

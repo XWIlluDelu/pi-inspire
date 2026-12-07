@@ -731,9 +731,20 @@
     flex: 1;
     display: flex;
     gap: 4px;
+    padding-inline-end: 14px;
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x mandatory;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - 18px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - 18px),
+      transparent
+    );
   }
 
   .terminal-touch-keys__scroller > button {
