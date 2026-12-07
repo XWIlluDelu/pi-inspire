@@ -53,21 +53,33 @@ export function FloatingPaneActions({
     setExpanded(true);
     const surface = readingSurface?.current;
     if (!surface) return;
-    const collapse = (event: Event) => {
-      if (
-        event.target instanceof Node &&
-        !toggle.current?.parentElement?.contains(event.target)
-      )
-        setExpanded(false);
+    const isSelf = (target: EventTarget | null) =>
+      target instanceof Node &&
+      Boolean(toggle.current?.parentElement?.contains(target));
+    const isToolbar = (target: EventTarget | null) =>
+      target instanceof Element && Boolean(target.closest(".pane-toolbar"));
+    const collapseOnPointerDown = (event: Event) => {
+      if (isSelf(event.target) || isToolbar(event.target)) return;
+      setExpanded(false);
     };
-    surface.addEventListener("pointerdown", collapse, true);
-    surface.addEventListener("wheel", collapse, {
+    const collapseOnClick = (event: Event) => {
+      if (isSelf(event.target) || !isToolbar(event.target)) return;
+      setExpanded(false);
+    };
+    const collapseOnWheel = (event: Event) => {
+      if (isSelf(event.target)) return;
+      setExpanded(false);
+    };
+    surface.addEventListener("pointerdown", collapseOnPointerDown, true);
+    surface.addEventListener("click", collapseOnClick);
+    surface.addEventListener("wheel", collapseOnWheel, {
       passive: true,
       capture: true,
     });
     return () => {
-      surface.removeEventListener("pointerdown", collapse, true);
-      surface.removeEventListener("wheel", collapse, true);
+      surface.removeEventListener("pointerdown", collapseOnPointerDown, true);
+      surface.removeEventListener("click", collapseOnClick);
+      surface.removeEventListener("wheel", collapseOnWheel, true);
     };
   }, [readingSurface, owner]);
 

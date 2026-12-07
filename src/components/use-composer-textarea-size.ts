@@ -152,13 +152,37 @@ export function useComposerTextareaSize(
     };
     const wrap = inputWrapRef.current;
     const observer = new ResizeObserver(schedule);
-    if (wrap) {
-      observer.observe(wrap);
-      const main = wrap.closest("main");
-      if (main) observer.observe(main);
-      const dock = wrap.closest(".composer-dock");
-      if (dock) observer.observe(dock);
-    }
+    const observed = new Set<Element>();
+    const composer = wrap?.closest(".composer") ?? null;
+    const dock = wrap?.closest(".composer-dock") ?? null;
+    const syncObserved = () => {
+      const next = new Set<Element>();
+      for (const node of [wrap, wrap?.closest("main") ?? null, composer, dock])
+        if (node) next.add(node);
+      for (const container of [composer, dock]) {
+        if (!container) continue;
+        for (const child of container.children) next.add(child);
+      }
+      for (const node of observed) {
+        if (!next.has(node)) {
+          observer.unobserve(node);
+          observed.delete(node);
+        }
+      }
+      for (const node of next) {
+        if (!observed.has(node)) {
+          observed.add(node);
+          observer.observe(node);
+        }
+      }
+    };
+    if (wrap) syncObserved();
+    const structure = new MutationObserver(() => {
+      syncObserved();
+      schedule();
+    });
+    if (composer) structure.observe(composer, { childList: true });
+    if (dock) structure.observe(dock, { childList: true });
     const typography = new MutationObserver(schedule);
     typography.observe(document.documentElement, {
       attributes: true,
@@ -170,6 +194,7 @@ export function useComposerTextareaSize(
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      structure.disconnect();
       typography.disconnect();
       window.removeEventListener("resize", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
