@@ -132,6 +132,7 @@ export function ToolLoadoutDialog({
           <input
             type="search"
             className="text-field"
+            data-modal-autofocus
             aria-label="Filter tools"
             placeholder="Filter tools"
             value={query}

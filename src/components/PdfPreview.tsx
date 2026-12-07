@@ -664,74 +664,78 @@ export function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
             aria-label="PDF controls"
             style={findOpen ? { display: "none" } : undefined}
           >
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Previous PDF page"
-              disabled={number === 1}
-              onClick={() => navigationRef.current?.scrollToPage(number - 1)}
-            >
-              <ChevronLeft size={16} aria-hidden />
-            </button>
-            {outline.length > 0 ? (
-              <ReaderContents
-                label="PDF contents"
-                triggerLabel={`Page ${number} of ${loaded.document.numPages}. Show contents`}
-                triggerClassName="button button--quiet pdf-preview__fit pdf-preview__page-number"
-                trigger={`${number} / ${loaded.document.numPages}`}
-                open={contentsOpen}
-                setOpen={setContentsOpen}
-                entries={outline}
-                current={currentContentsIndex(
-                  outline,
-                  (entry) => entry.page <= number,
-                )}
-                onPick={(entry) =>
-                  navigationRef.current?.scrollToPage(entry.page)
-                }
-              />
-            ) : (
-              <span className="pdf-preview__page-number" aria-live="polite">
-                {number} / {loaded.document.numPages}
-              </span>
-            )}
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Next PDF page"
-              disabled={number === loaded.document.numPages}
-              onClick={() => navigationRef.current?.scrollToPage(number + 1)}
-            >
-              <ChevronRight size={16} aria-hidden />
-            </button>
+            <span className="pdf-preview__group">
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Previous PDF page"
+                disabled={number === 1}
+                onClick={() => navigationRef.current?.scrollToPage(number - 1)}
+              >
+                <ChevronLeft size={16} aria-hidden />
+              </button>
+              {outline.length > 0 ? (
+                <ReaderContents
+                  label="PDF contents"
+                  triggerLabel={`Page ${number} of ${loaded.document.numPages}. Show contents`}
+                  triggerClassName="button button--quiet pdf-preview__fit pdf-preview__page-number"
+                  trigger={`${number} / ${loaded.document.numPages}`}
+                  open={contentsOpen}
+                  setOpen={setContentsOpen}
+                  entries={outline}
+                  current={currentContentsIndex(
+                    outline,
+                    (entry) => entry.page <= number,
+                  )}
+                  onPick={(entry) =>
+                    navigationRef.current?.scrollToPage(entry.page)
+                  }
+                />
+              ) : (
+                <span className="pdf-preview__page-number" aria-live="polite">
+                  {number} / {loaded.document.numPages}
+                </span>
+              )}
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Next PDF page"
+                disabled={number === loaded.document.numPages}
+                onClick={() => navigationRef.current?.scrollToPage(number + 1)}
+              >
+                <ChevronRight size={16} aria-hidden />
+              </button>
+            </span>
             <span className="pdf-preview__spacer" />
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Zoom out PDF"
-              disabled={zoom <= 0.5}
-              onClick={() => changeZoom(zoom - 0.25)}
-            >
-              <Minus size={16} aria-hidden />
-            </button>
-            <button
-              type="button"
-              className="button button--quiet pdf-preview__fit"
-              aria-label="Fit PDF to width"
-              title="Fit to width"
-              onClick={() => changeZoom(1)}
-            >
-              {zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}
-            </button>
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Zoom in PDF"
-              disabled={zoom >= 3}
-              onClick={() => changeZoom(zoom + 0.25)}
-            >
-              <Plus size={16} aria-hidden />
-            </button>
+            <span className="pdf-preview__group">
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Zoom out PDF"
+                disabled={zoom <= 0.5}
+                onClick={() => changeZoom(zoom - 0.25)}
+              >
+                <Minus size={16} aria-hidden />
+              </button>
+              <button
+                type="button"
+                className="button button--quiet pdf-preview__fit"
+                aria-label="Fit PDF to width"
+                title="Fit to width"
+                onClick={() => changeZoom(1)}
+              >
+                {zoom === 1 ? "Fit" : `${Math.round(zoom * 100)}%`}
+              </button>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Zoom in PDF"
+                disabled={zoom >= 3}
+                onClick={() => changeZoom(zoom + 0.25)}
+              >
+                <Plus size={16} aria-hidden />
+              </button>
+            </span>
             <span className="pdf-preview__spacer" />
             <button
               type="button"
