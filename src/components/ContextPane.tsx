@@ -65,7 +65,10 @@ export const ContextPane = memo(function ContextPane({
     error?: string;
   } | null>(null);
   const [historyRefresh, setHistoryRefresh] = useState(0);
-  const historyReading = useMemo(() => store.historyReadingState(), [sessionId, cwd]);
+  const historyReading = useMemo(
+    () => store.historyReadingState(),
+    [sessionId, cwd],
+  );
   const [terminalReloadKey, setTerminalReloadKey] = useState(0);
   const resourceRequest = useRef<AbortController | null>(null);
   const changesScrollTop = useMemo(() => ({ current: 0 }), [sessionId, cwd]);
@@ -275,6 +278,10 @@ export const ContextPane = memo(function ContextPane({
       close: () => store.closeResourceTab(tab.reference),
     };
   });
+  const hasSelectedMode = CONTEXT_MODES.some(
+    ({ mode }) =>
+      state.contextMode === mode && (mode !== "files" || !activeFile),
+  );
   const tools = (
     <div className="ctx__tools">
       <div className="ctx__modes" role="tablist" aria-label="Context views">
@@ -298,7 +305,9 @@ export const ContextPane = memo(function ContextPane({
               }
               aria-selected={selected}
               aria-controls={`context-${mode}-content`}
-              tabIndex={selected ? 0 : -1}
+              tabIndex={
+                selected || (!hasSelectedMode && mode === "files") ? 0 : -1
+              }
               onClick={() => {
                 if (mode === "files") store.showFileBrowser();
                 else store.openContextMode(mode);
@@ -383,9 +392,19 @@ export const ContextPane = memo(function ContextPane({
         <ChangesPane state={state} browseScrollTop={changesScrollTop} />
       </div>
     ) : state.contextMode === "history" ? (
-      <div className="ctx__content" id="context-history-content" role="tabpanel" aria-label="History">
+      <div
+        className="ctx__content"
+        id="context-history-content"
+        role="tabpanel"
+        aria-label="History"
+      >
         <BranchTree
-          key={JSON.stringify([sessionId, cwd, transcriptViewId, state.transcriptIncarnation])}
+          key={JSON.stringify([
+            sessionId,
+            cwd,
+            transcriptViewId,
+            state.transcriptIncarnation,
+          ])}
           readingState={historyReading}
           refreshKey={historyRefresh}
           onContextChange={isModal ? onClose : undefined}

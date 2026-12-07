@@ -49,11 +49,13 @@ function selector(tab: DockTab) {
 
 function DockTabButton({
   tab,
+  focusable,
   onClose,
   drag,
   hidden,
 }: {
   tab: DockTab;
+  focusable: boolean;
   drag: React.RefObject<string | null>;
   hidden: boolean;
   onClose(hadFocus: boolean): void;
@@ -125,7 +127,7 @@ function DockTabButton({
               ? "Control+Shift+ArrowLeft Control+Shift+ArrowRight Meta+Shift+ArrowLeft Meta+Shift+ArrowRight"
               : undefined
           }
-          tabIndex={tab.selected ? 0 : -1}
+          tabIndex={focusable ? 0 : -1}
           onClick={(event) => {
             if (tab.kind === "file" && (event.ctrlKey || event.metaKey)) {
               event.preventDefault();
@@ -200,8 +202,10 @@ export function ContextTabStrip({
   const activeSelector = selected ? selector(selected) : null;
   const focusTab = (target: string) =>
     requestAnimationFrame(() =>
-      stripRef.current
-        ?.closest('.ctx__header, [role="tablist"]')
+      (
+        stripRef.current?.closest(".ctx__header") ??
+        stripRef.current?.closest('[role="tablist"]')
+      )
         ?.querySelector<HTMLElement>(target)
         ?.focus(),
     );
@@ -287,6 +291,9 @@ export function ContextTabStrip({
     setMenuOpen(false);
     focusTab(selector(tab));
   };
+  const focusableTab =
+    selected ?? tabs.find((tab) => !overflow.includes(tabKey(tab)));
+  const focusableTabKey = focusableTab ? tabKey(focusableTab) : null;
   return (
     <div
       className="dock-tabs"
@@ -303,6 +310,7 @@ export function ContextTabStrip({
           <DockTabButton
             key={tabKey(tab)}
             tab={tab}
+            focusable={tab.selected || tabKey(tab) === focusableTabKey}
             drag={drag}
             hidden={overflow.includes(tabKey(tab)) && !tab.selected}
             onClose={(hadFocus) => {
