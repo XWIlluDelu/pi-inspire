@@ -603,6 +603,15 @@
 
 /* Attachments & project-file chips */
 
+.composer__tray {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: min(144px, 24dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .composer__attachments {
   list-style: none;
   margin: 0;
@@ -611,9 +620,6 @@
   align-items: flex-start;
   flex-wrap: wrap;
   gap: var(--space-2);
-  max-height: min(144px, 24dvh);
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .attachment {
@@ -750,6 +756,10 @@
   color: var(--faint);
 }
 
+.picker__list .picker__file-name {
+  flex: 0 1 auto;
+}
+
 .picker__list .picker__file-name > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -758,6 +768,11 @@
 
 .picker__file-name .search-match {
   font-weight: 600;
+}
+
+.picker__list .picker__path.resource-path {
+  flex: 0 999 auto;
+  margin-inline-start: auto;
 }
 
 .picker__list .picker__path::before {

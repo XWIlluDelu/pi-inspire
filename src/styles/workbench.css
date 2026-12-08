@@ -192,8 +192,25 @@ body.pane-resizing .nav {
 }
 
 .dock-tabs__scroll {
+  position: relative;
   overflow: auto hidden;
   scrollbar-width: none;
+}
+
+.dock-tabs__list {
+  display: flex;
+  gap: 2px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.dock-tabs__actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
 }
 
 .dock-tab-option.picker__row {
@@ -204,13 +221,22 @@ body.pane-resizing .nav {
 }
 .dock-tab-option small { color: var(--muted); }
 
-.dock-tab {
+.dock-tab,
+.dock-tab__slot {
   flex: none;
   width: var(--dock-tab-width);
-  display: flex;
-  align-items: stretch;
+}
+
+.dock-tab {
+  background: transparent;
   color: var(--muted);
   border-radius: var(--radius-control);
+}
+
+.dock-tab__slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .dock-tab[data-selected="true"],
@@ -224,19 +250,18 @@ body.pane-resizing .nav {
 }
 
 .dock-tab__select {
-  flex: 1;
-  min-width: 0;
   display: flex;
   align-items: center;
   gap: 5px;
-  padding-inline: 8px;
+  padding-inline: 8px calc(var(--pane-tool-size) + 2px);
   border: 0;
-  border-radius: inherit;
-  background: transparent;
-  color: inherit;
   font-size: var(--text-sm);
   text-align: start;
   cursor: pointer;
+}
+
+.dock-tab__select[data-renaming="true"] > * {
+  visibility: hidden;
 }
 
 .dock-tab__label {
@@ -247,7 +272,7 @@ body.pane-resizing .nav {
 }
 
 .dock-tab__select > svg { flex: none; }
-.dock-tab :is(button, input):focus-visible { outline-offset: -2px; }
+.dock-tabs__scroll :is(button, input):focus-visible { outline-offset: -2px; }
 
 .dock-tab .terminal-tab__status { margin-inline: 4px; }
 
@@ -260,10 +285,14 @@ body.pane-resizing .nav {
   margin-inline: 20px 4px;
   padding: 2px 5px;
   font-size: var(--text-sm);
+  pointer-events: auto;
 }
 
 .dock-tabs > .choice-panel,
-.dock-tab__close.icon-button { align-self: center; }
+.dock-tab__close.icon-button {
+  align-self: center;
+  pointer-events: auto;
+}
 
 .ctx__tools .ctx__mode[data-counted] {
   width: auto;
@@ -1571,6 +1600,10 @@ body.pane-resizing .nav {
 
 .floating-pane-actions__buttons[hidden] { display: none; }
 
-.dock-tab[hidden] { display: none; }
+.dock-tab[hidden],
+.dock-tab__slot[hidden] { display: none; }
 .dock-tabs[data-collapse-overflow] .dock-tabs__scroll { overflow: hidden; }
-.dock-tabs[data-collapse-overflow] .dock-tab { max-width: 100%; }
+.dock-tabs[data-collapse-overflow] .dock-tabs__list,
+.dock-tabs[data-collapse-overflow] .dock-tabs__actions { max-width: 100%; }
+.dock-tabs[data-collapse-overflow] .dock-tab,
+.dock-tabs[data-collapse-overflow] .dock-tab__slot { max-width: 100%; }
