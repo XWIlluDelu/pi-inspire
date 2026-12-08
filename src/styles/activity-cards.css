@@ -63,6 +63,9 @@ summary.disclosure-row::-webkit-details-marker { display: none; }
   display: grid;
   gap: var(--space-2);
 }
+.shell-execution .activity-reader {
+  background: var(--bg-context);
+}
 .shell-execution__output { --reader-max-height: 24rem; }
 .shell-execution__output:not([tabindex]) { --reader-max-height: none; }
 .shell-execution__status[data-error] {

@@ -1040,9 +1040,10 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 }
 
 .button:disabled {
-  background: var(--bg-inset);
+  background: transparent;
   color: var(--faint);
   border-color: var(--hairline);
+  opacity: 0.58;
   cursor: default;
 }
 
@@ -1081,7 +1082,8 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 }
 
 .button--primary:disabled {
-  background: var(--bg-inset);
+  border-color: var(--hairline);
+  background: var(--bg-context);
   color: var(--faint);
 }
 
@@ -1103,7 +1105,7 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 
 .button--danger:disabled {
   border-color: var(--hairline);
-  background: var(--bg-inset);
+  background: var(--bg-context);
   color: var(--faint);
 }
 
