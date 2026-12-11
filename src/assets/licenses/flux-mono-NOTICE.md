@@ -25,7 +25,7 @@ This project is not affiliated with, sponsored by, or endorsed by IBM.
 MOTO MONO SC and Maple Mono are retained only as method and rendered-comparison
 references. No font data, glyph outline, source code, or policy file from either
 project is an input to Flux Mono SC. Exact reference revisions and checksums are
-recorded under `evidence/phase-1/` and in the DocDoki notes.
+recorded in the source repository under `evidence/phase-1/` and `docdoki/notes/`.
 
 ## License boundary for consumers
 
