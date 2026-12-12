@@ -169,10 +169,10 @@ test("PDF scrolls continuously through selectable pages, preserves its reading p
   const find = pdf.getByRole("search", { name: "Find in PDF" });
   const query = find.getByRole("searchbox", { name: "Find in PDF" });
   await query.fill(" sAmPlE ");
-  await expect(find.getByText("1 / 4", { exact: true })).toBeVisible();
+  await expect(find.getByText("1/4", { exact: true })).toBeVisible();
   await expect(first.locator(".pdf-preview__hit")).toContainText("Sample A");
   await query.press("Shift+Enter");
-  await expect(find.getByText("4 / 4", { exact: true })).toBeVisible();
+  await expect(find.getByText("4/4", { exact: true })).toBeVisible();
   await expect(pdfPage.locator(".pdf-preview__hit")).toContainText(
     "per sample",
   );

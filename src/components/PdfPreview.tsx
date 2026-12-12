@@ -623,12 +623,12 @@ export function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
             {!needle ? null : matches === null ? (
               "…"
             ) : matches.length ? (
-              `${current + 1} / ${matches.length}`
+              `${current + 1}/${matches.length}`
             ) : (
               <>
                 <span className="sr-only">No matches</span>
                 <span aria-hidden title="No matches">
-                  0 / 0
+                  0/0
                 </span>
               </>
             )}
