@@ -14,7 +14,7 @@ interface SessionManagementHost {
   authorityId(): string | null;
   notify(kind: "info" | "warning" | "error", text: string): void;
   handleAuthFailure(): void;
-  refreshLoadedSessions(): Promise<void>;
+  sessionRenamed(id: string, title: string): void;
   preserveLoadedSessions(
     query: string,
     offset: number,
@@ -68,7 +68,7 @@ export class SessionManagementController {
       // session's visible title updates.
       if (this.host.state().sessionId === sessionId)
         this.host.patch({ sessionName: trimmedName });
-      void this.host.refreshLoadedSessions();
+      this.host.sessionRenamed(sessionId, trimmedName);
       return { status: "success" };
     } catch (error) {
       if (!ownsRequest()) return { status: "stale" };

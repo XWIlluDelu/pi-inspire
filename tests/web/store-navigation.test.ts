@@ -254,6 +254,23 @@ it.each([false, true])(
   },
 );
 
+it("keeps renamed shortcuts current outside the sidebar search", async () => {
+  const { store } = await installCatalog(
+    ({ query }) => summary(query ? [] : [recent]),
+    {
+      routes: (url) =>
+        url === "/api/sessions/rename" ? { body: { ok: true } } : undefined,
+    },
+  );
+  await vi.waitFor(() => expect(ids(store)).toEqual([recent.id]));
+  await store.catalog.load("other project");
+  await store.sessionManagement.renameSession(recent.id, "Updated");
+  expect(store.getState().sessions.map(({ title }) => title)).toEqual([
+    "Updated",
+  ]);
+  expect(store.getState().sessionMatches).toEqual([]);
+});
+
 it("applies a late rename only to the session it targeted", async () => {
   const rename = deferred<RouteResponse>();
   const request = vi.fn((_body: Record<string, unknown>) => rename.promise);

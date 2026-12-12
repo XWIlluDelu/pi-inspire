@@ -216,7 +216,8 @@ Give daily Pi work a conversation-centered interface with accessible session, fi
 
 ### Search and pagination
 
-- Search stays in the sidebar. [[session-continuity]] owns catalog fields, query syntax and source
+- Search stays in the sidebar. Welcome and the command palette keep shortcuts to loaded, visible
+  sessions during search. [[session-continuity]] owns catalog fields, query syntax and source
   authority. When the title does not match, a returned message excerpt takes the place of the age.
   [[design-system]] owns visible match emphasis.
 

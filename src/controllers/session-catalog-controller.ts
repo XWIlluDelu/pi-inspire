@@ -48,13 +48,14 @@ interface SessionCatalogControllerHost {
 
 /**
  * Owns chronological session pagination, curation/live hydration, retry state,
- * and its query-scoped request generations. The host remains the only public
- * snapshot authority; this controller never owns selection or a second session
- * catalog projection.
+ * and query-scoped requests. A sidebar search has its own pages so it never
+ * evicts the loaded sessions used by shortcuts.
  */
 export class SessionCatalogController {
   private readonly basePages = new Map<string, SessionSummary>();
+  private readonly searchPages = new Map<string, SessionSummary>();
   private readonly hydration = new Map<string, SessionSummary>();
+  private readonly sources = [this.basePages, this.searchPages, this.hydration];
   private list: ListRead | null = null;
   private curation: { scope: ReadScope; owners: Owners } | null = null;
   private retry: ListAction | null = null;
@@ -116,10 +117,10 @@ export class SessionCatalogController {
   };
 
   private resetRows(query: string) {
-    this.basePages.clear();
+    this.searchPages.clear();
     return {
       sessionQuery: query,
-      sessions: query.trim() ? [] : [...this.hydration.values()],
+      ...this.rows(query),
       sessionListTotal: 0,
       sessionListNextOffset: 0,
     };
@@ -184,11 +185,20 @@ export class SessionCatalogController {
     void this.hydrateVisible(id);
   }
 
+  // A rename can move a session out of the refreshed search results.
+  renamed = (id: string, title: string): void => {
+    for (const rows of this.sources) {
+      const row = rows.get(id);
+      if (row) rows.set(id, { ...row, title });
+    }
+    this.publishUnion();
+    void this.refreshLoaded();
+  };
+
   remove(ids: ReadonlySet<string>): void {
     this.cancelCurationRequest();
     for (const id of ids) {
-      this.basePages.delete(id);
-      this.hydration.delete(id);
+      for (const rows of this.sources) rows.delete(id);
       this.retireVisibleRead(id);
     }
     this.publishUnion({ sessionListHydrating: false });
@@ -248,10 +258,10 @@ export class SessionCatalogController {
         perform,
         operation === null ? new RecoveryBackoff() : undefined,
       );
-      if (!append) this.basePages.clear();
+      const pages = query.trim() ? this.searchPages : this.basePages;
+      if (!append) pages.clear();
       for (const session of page.sessions)
-        if (!this.basePages.has(session.id))
-          this.basePages.set(session.id, session);
+        if (!pages.has(session.id)) pages.set(session.id, session);
       this.pruneHydration();
       this.publishUnion({
         ...listFeedback(),
@@ -259,7 +269,7 @@ export class SessionCatalogController {
         sessionListNextOffset: page.nextOffset,
       });
       // Supplemental discovery must never hold back a confirmed base page.
-      if (!append && !query.trim() && scope.current())
+      if (!append && pages === this.basePages && scope.current())
         void this.hydrateCuration();
     } catch (error) {
       if (!scope.current()) return;
@@ -324,12 +334,20 @@ export class SessionCatalogController {
     };
   }
 
+  private rows(query = this.host.state().sessionQuery) {
+    const sessions = [...this.basePages.values(), ...this.hydration.values()];
+    if (!query.trim()) return { sessions, sessionMatches: null };
+    const sessionMatches = [...this.searchPages.values()];
+    return {
+      sessions: sessionMatches.concat(
+        sessions.filter(({ id }) => !this.searchPages.has(id)),
+      ),
+      sessionMatches,
+    };
+  }
+
   private publishUnion(patch: Partial<AppState> = {}): void {
-    const sessions = [...this.basePages.values()];
-    if (!this.host.state().sessionQuery.trim())
-      for (const [id, row] of this.hydration)
-        if (!this.basePages.has(id)) sessions.push(row);
-    this.host.patch({ ...patch, sessions });
+    this.host.patch({ ...patch, ...this.rows() });
   }
 
   private hydrationOwners() {
@@ -349,7 +367,7 @@ export class SessionCatalogController {
   }
 
   private hasSession(id: string): boolean {
-    return this.basePages.has(id) || this.hydration.has(id);
+    return this.sources.some((rows) => rows.has(id));
   }
 
   private retireVisibleRead(id: string): void {
@@ -482,13 +500,7 @@ export class SessionCatalogController {
 
   private async hydrateVisible(id: string, delayed = false): Promise<void> {
     const api = this.host.api();
-    if (
-      !api ||
-      this.host.state().sessionQuery.trim() ||
-      this.visibleReads.has(id) ||
-      this.hasSession(id)
-    )
-      return;
+    if (!api || this.visibleReads.has(id) || this.hasSession(id)) return;
 
     const recovery = new RecoveryBackoff();
     const request = readScope(() => {
