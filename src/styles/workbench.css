@@ -1051,11 +1051,6 @@ body.pane-resizing .nav {
   font-variant-numeric: tabular-nums;
 }
 
-.file-preview__actions .changes__stats {
-  margin-inline-start: var(--space-1);
-  padding-inline: 2px;
-}
-
 .changes__additions {
   color: var(--success-ink);
 }
@@ -1477,6 +1472,7 @@ body.pane-resizing .nav {
   color: var(--muted);
   font-size: var(--text-sm);
   line-height: 1.6;
+  text-wrap: balance;
 }
 
 .token-gate__error {

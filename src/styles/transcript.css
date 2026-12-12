@@ -32,7 +32,7 @@
   min-height: 100%;
   padding-block:
     var(--transcript-top-inset, var(--space-3))
-    var(--transcript-padding-bottom, var(--space-16));
+    var(--transcript-padding-bottom, var(--space-8));
   display: flow-root;
 }
 

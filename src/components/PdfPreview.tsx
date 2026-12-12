@@ -706,7 +706,6 @@ export function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
                 <ChevronRight size={16} aria-hidden />
               </button>
             </span>
-            <span className="pdf-preview__spacer" />
             <span className="pdf-preview__group">
               <button
                 type="button"
@@ -736,7 +735,6 @@ export function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
                 <Plus size={16} aria-hidden />
               </button>
             </span>
-            <span className="pdf-preview__spacer" />
             <button
               type="button"
               className="icon-button"
