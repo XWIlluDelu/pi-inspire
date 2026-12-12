@@ -31,7 +31,6 @@ export function useConfigurationDocument<Document, Selection>({
     busy: boolean;
   }>(EMPTY);
   const [edit, setEdit] = useState<Edit<Selection> | null>(null);
-  const [selected, select] = useState<string>();
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const revision = useRef(0);
@@ -45,7 +44,6 @@ export function useConfigurationDocument<Document, Selection>({
     alive.current = true;
     setState(EMPTY);
     setEdit(null);
-    select(undefined);
     setFocusTarget(null);
     return () => {
       alive.current = false;
@@ -206,8 +204,6 @@ export function useConfigurationDocument<Document, Selection>({
     root,
     alive,
     edit: edit?.target ?? null,
-    selected,
-    select,
     browsing: !full,
     updateEdit: (target: Selection) =>
       setEdit((old) => old && { ...old, target }),

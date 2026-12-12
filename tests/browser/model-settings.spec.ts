@@ -141,7 +141,7 @@ test("New model settings save native declarations and defaults for the prospecti
     await mkdir(join(target, ".pi"));
     await writeFile(
       join(target, ".pi/settings.json"),
-      '{"defaultProvider":"workbench","defaultThinkingLevel":"low"}',
+      '{"defaultProvider":"workbench","defaultModel":"secondary","defaultThinkingLevel":"low"}',
     );
     await writeFile(
       preferences,
@@ -187,6 +187,9 @@ test("New model settings save native declarations and defaults for the prospecti
     await expect(
       settings.getByText("This project uses Low.", { exact: true }),
     ).toBeVisible();
+    await settings.getByRole("button", { name: "Clear default model" }).click();
+    await expect(settings.getByText("Not set", { exact: true })).toBeVisible();
+    await expect(settings.getByText("This project uses Secondary model.")).toBeVisible();
     await settings
       .getByRole("button", { name: "Add provider", exact: true })
       .click();
@@ -207,6 +210,11 @@ test("New model settings save native declarations and defaults for the prospecti
       exact: true,
     });
     await expect(addModel).toBeFocused();
+    await settings.getByRole("button", { name: "Remove provider new-provider" }).click();
+    await expect(
+      settings.getByRole("group", { name: "Remove configuration" }),
+    ).toBeInViewport({ ratio: 1 });
+    await settings.getByRole("button", { name: "Cancel", exact: true }).click();
     await addModel.click();
     await settings.getByLabel("Model ID", { exact: true }).fill("new-model");
     await settings
@@ -222,6 +230,9 @@ test("New model settings save native declarations and defaults for the prospecti
     await api.fill("openai-completions");
     await form.getByLabel("Maximum output tokens").fill("512");
     await save.click();
+    await expect(
+      settings.getByRole("button", { name: "Edit declared model new-provider/new-model" }),
+    ).toBeFocused();
     await settings
       .getByRole("combobox", { name: "Search available models" })
       .fill("new-provider/new-model");
