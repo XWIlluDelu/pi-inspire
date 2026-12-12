@@ -10,6 +10,7 @@ import {
   MAX_COMPOSER_HISTORY_ENTRIES,
   MAX_COMPOSER_HISTORY_PAGE_BYTES,
 } from "../shared/contracts.js";
+import { shellCommand } from "../shared/shell-record.js";
 import { parseAttachmentContext } from "./attachments.js";
 import { escapesBase } from "./paths.js";
 import { requestError } from "./request-error.js";
@@ -81,7 +82,10 @@ function userMessageEntry(
   if (message.role === "bashExecution" && typeof message.command === "string") {
     return {
       entry: {
-        text: `${message.excludeFromContext === true ? "!!" : "!"}${message.command}`,
+        text: shellCommand({
+          command: message.command,
+          excludeFromContext: message.excludeFromContext === true,
+        }),
         images: [],
         files: [],
       },
@@ -144,16 +148,10 @@ export function composerHistoryEntries(
   const history: ComposerHistoryCandidate[] = [];
   for (const message of newestFirst) {
     const candidate = userMessageEntry(message, cwd, fileNameForPath);
-    if (!candidate) continue;
-    const previous = history.at(-1);
-    if (previous && samePrompt(previous, candidate)) {
-      // Keep the oldest reference in a consecutive duplicate run, matching
-      // forward insertion, without projecting the rest of an obsolete history.
-      history[history.length - 1] = candidate;
+    if (!candidate || history.some((entry) => samePrompt(entry, candidate)))
       continue;
-    }
-    if (history.length === MAX_COMPOSER_HISTORY_ENTRIES) break;
     history.push(candidate);
+    if (history.length === MAX_COMPOSER_HISTORY_ENTRIES) break;
   }
   return history.map((candidate) => candidate.entry);
 }

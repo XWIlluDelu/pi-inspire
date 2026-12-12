@@ -125,13 +125,6 @@ type ProjectionReconcileHandler = (
   result: ProjectionReconcileResult,
 ) => Promise<void>;
 
-interface ProjectionEntryTarget {
-  id: string;
-  parentId: string | null;
-  type: string;
-  role?: string;
-}
-
 function fingerprintOfSpan(
   hash: Hash,
   length: number,
@@ -607,10 +600,10 @@ class SessionEntryIndex {
   get messages(): readonly unknown[] {
     return this.currentMessages;
   }
-  get model(): unknown {
+  get model() {
     return this.currentModelSelection.fallback;
   }
-  selectedModel(virtualModels: readonly ModelOption[]): unknown {
+  selectedModel(virtualModels: readonly ModelOption[]) {
     return selectedBranchModel(this.currentModelSelection, virtualModels);
   }
   get thinkingLevel(): string {
@@ -738,18 +731,8 @@ class SessionEntryIndex {
     return false;
   }
 
-  entry(id: string): ProjectionEntryTarget | null {
-    const found = this.currentEntriesById.get(id);
-    if (!found) return null;
-    return {
-      id: found.id,
-      parentId: found.parentId,
-      type: found.type,
-      ...(found.type === "message" &&
-      typeof (found.message as { role?: unknown }).role === "string"
-        ? { role: (found.message as { role: string }).role }
-        : {}),
-    };
+  entry(id: string): Readonly<SessionEntry> | null {
+    return this.currentEntriesById.get(id) ?? null;
   }
 
   /** Committed append suffix after an operation's admitted durable tail. */
@@ -824,6 +807,7 @@ class SessionEntryIndex {
               cancelled: shell.cancelled,
               truncated: shell.truncated,
               fullOutputPath: shell.fullOutputPath,
+              fullOutputError: shell.fullOutputError,
               excludeFromContext: shell.excludeFromContext,
             },
           }
@@ -1339,7 +1323,7 @@ export class SessionProjection extends SessionEntryIndex {
           : undefined,
       );
     }
-    projection.startWatching();
+    projection.resumeReconciliation();
     return projection;
   }
 
@@ -1356,8 +1340,7 @@ export class SessionProjection extends SessionEntryIndex {
     );
   }
 
-  /** Create the sole projection for a Pi-owned new session whose reported
-   * path may not exist until Pi flushes its first assistant message. */
+  /** Pi may defer creating both the file and its directory until the first message. */
   static openPending(
     session: SessionRecord,
     fileNameForPath?: ComposerHistoryFileNameResolver,
@@ -1425,13 +1408,17 @@ export class SessionProjection extends SessionEntryIndex {
   }
   async suspendReconciliation(): Promise<void> {
     this.reconciliationResume ??= Promise.withResolvers<void>();
+    this.stopWatching();
+    await this.reconcileTail;
+  }
+
+  private stopWatching(): void {
     if (this.watchTimer) clearTimeout(this.watchTimer);
     if (this.pollTimer) clearInterval(this.pollTimer);
     this.watchTimer = null;
     this.pollTimer = null;
     this.watcher?.close();
     this.watcher = null;
-    await this.reconcileTail;
   }
 
   /** The published hard link must address the same complete bytes we indexed in staging. */
@@ -1453,15 +1440,20 @@ export class SessionProjection extends SessionEntryIndex {
   resumeReconciliation(): void {
     this.reconciliationResume?.resolve();
     this.reconciliationResume = null;
-    if (!this.closed && !this.watcher && !this.pollTimer) this.startWatching();
+    if (this.closed || this.pollTimer) return;
+    this.pollTimer = setInterval(
+      () => this.reconcileFromHint(),
+      RECONCILE_INTERVAL_MS,
+    );
+    this.pollTimer.unref();
+    if (this.currentIdentity) this.watchDirectory();
   }
 
   setReconcileHandler(handler: ProjectionReconcileHandler): void {
     this.reconcileHandler = handler;
   }
 
-  private startWatching(): void {
-    if (this.closed || this.watcher || this.pollTimer) return;
+  private watchDirectory(): void {
     try {
       const watcher = watch(
         dirname(this.path),
@@ -1487,11 +1479,6 @@ export class SessionProjection extends SessionEntryIndex {
     } catch (error) {
       this.reportHealthFailure(error);
     }
-    this.pollTimer = setInterval(
-      () => this.reconcileFromHint(),
-      RECONCILE_INTERVAL_MS,
-    );
-    this.pollTimer.unref();
   }
 
   private reconcileFromHint(): void {
@@ -1647,6 +1634,7 @@ export class SessionProjection extends SessionEntryIndex {
         this.currentCommittedBytes = candidate.committedBytes;
       }
       if (kind === "rewrite") this.historySourceGeneration += 1;
+      if (!this.currentIdentity && this.pollTimer) this.watchDirectory();
       this.currentIdentity = candidate.identity;
       this.currentUncommittedBytes = candidate.uncommittedBytes;
       this.currentUncommittedFingerprint = candidate.uncommittedFingerprint;
@@ -1836,9 +1824,7 @@ export class SessionProjection extends SessionEntryIndex {
     this.closed = true;
     this.reconciliationResume?.resolve();
     this.reconciliationResume = null;
-    if (this.watchTimer) clearTimeout(this.watchTimer);
-    if (this.pollTimer) clearInterval(this.pollTimer);
-    this.watcher?.close();
+    this.stopWatching();
     await this.reconcileTail;
     this.reconcileHandler = null;
     this.currentEntries = [];

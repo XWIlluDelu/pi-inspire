@@ -1,5 +1,5 @@
-import { chmod, link, mkdtemp, rm } from "node:fs/promises";
-import { basename, dirname, join, resolve } from "node:path";
+import { chmod, link, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { basename, join, resolve } from "node:path";
 import { piInstallation, SessionManager } from "./pi-runtime.js";
 import { createPiSessionDirectoryResolver } from "./pi-session-directory.js";
 import { requestError } from "./request-error.js";
@@ -11,17 +11,18 @@ import type {
 
 export type StageSessionForkRequest = {
   sourcePath: string;
+  destinationCwd: string;
   sourceSessionId: string;
   sourceCommittedBytes: number;
   sourceFingerprint: string;
   sourceIdentity?: string;
 } & (
   | {
-      mode?: "fork" | "clone";
+      mode: "fork" | "clone";
       targetId: string | null;
       targetParentId: string | null;
     }
-  | { mode: "recover"; destinationCwd: string }
+  | { mode: "recover" }
 );
 
 export interface StagedSessionFork {
@@ -39,13 +40,12 @@ export type StageSessionFork = (
 
 export const stageSessionFork: StageSessionFork = async (request) => {
   const sourcePath = resolve(request.sourcePath);
-  const directory =
-    request.mode === "recover"
-      ? SessionManager.create(
-          request.destinationCwd,
-          await createPiSessionDirectoryResolver()(request.destinationCwd),
-        ).getSessionDir()
-      : dirname(sourcePath);
+  const { destinationCwd } = request;
+  const directory = SessionManager.create(
+    destinationCwd,
+    await createPiSessionDirectoryResolver()(destinationCwd),
+  ).getSessionDir();
+  await mkdir(directory, { recursive: true });
   const stagingDir = await mkdtemp(join(directory, ".inspire-fork-"));
   try {
     await chmod(stagingDir, 0o700);

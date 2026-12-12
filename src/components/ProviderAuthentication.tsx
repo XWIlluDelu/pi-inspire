@@ -328,7 +328,7 @@ function AuthenticationPanel({
               {provider.stored && (
                 <small>
                   {provider.stored === "api_key"
-                    ? "API key configured"
+                    ? "API key saved"
                     : "Signed in"}
                 </small>
               )}

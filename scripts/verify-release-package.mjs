@@ -389,16 +389,13 @@ try {
       .map((entry) => JSON.stringify(entry))
       .join("\n") + "\n";
   await writeFile(forkSourcePath, forkSource, { mode: 0o600 });
-  const previousPiCommand = process.env.INSPIRE_PI_COMMAND;
   process.env.INSPIRE_PI_COMMAND = externalPiCommand;
-  const forkModule = await installed("build/server/session-fork.js").finally(
-    () => {
-      if (previousPiCommand === undefined)
-        delete process.env.INSPIRE_PI_COMMAND;
-      else process.env.INSPIRE_PI_COMMAND = previousPiCommand;
-    },
-  );
+  process.env.PI_CODING_AGENT_DIR = agentDirectory;
+  delete process.env.PI_CODING_AGENT_SESSION_DIR;
+  const forkModule = await installed("build/server/session-fork.js");
   const stagedFork = await forkModule.stageSessionFork({
+    mode: "fork",
+    destinationCwd: temporary,
     sourcePath: forkSourcePath,
     sourceSessionId: sourceId,
     sourceCommittedBytes: Buffer.byteLength(forkSource),
@@ -449,7 +446,6 @@ try {
     XDG_STATE_HOME: join(homeDirectory, ".local", "state"),
     XDG_CACHE_HOME: join(homeDirectory, ".cache"),
     XDG_RUNTIME_DIR: stateDirectory,
-    PI_CODING_AGENT_DIR: agentDirectory,
     PI_OFFLINE: "1",
     INSPIRE_PI_COMMAND: externalPiCommand,
     // Keep fixture daemons independent of the user's service manager.

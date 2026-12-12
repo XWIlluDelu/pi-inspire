@@ -8,7 +8,6 @@ import type {
 } from "../shared/provider-auth-bridge.js";
 import { savedConfiguration } from "./configuration-file.js";
 import { jsonRoute } from "./json-route.js";
-import { modelOption } from "./model-catalog.js";
 import type { ModelMetadataCatalog } from "./model-metadata.js";
 import type { ModelSettingsService } from "./model-settings.js";
 import { resolveProjectDirectory } from "./paths.js";
@@ -61,11 +60,7 @@ export function registerModelSettingsRoutes(
       if (!refresh) {
         const { active } = await deps.runtime.snapshot(owner.sessionId);
         if (!active?.modelDiscovery)
-          return {
-            models: (active?.availableModels ?? []).map((model) =>
-              modelOption(model as ModelOption),
-            ),
-          };
+          return { models: active?.availableModels ?? [] };
       }
       const { models, warning } = await deps.runtime.refreshModels(
         owner.sessionId,

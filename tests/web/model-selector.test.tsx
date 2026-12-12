@@ -7,6 +7,24 @@ import { mockModelMenuLayout } from "./fixtures/model-menu-layout";
 beforeEach(mockModelMenuLayout);
 
 describe("model picker interaction", () => {
+  it("orders similar choices by Pi rank, keeps Common order and highlights labels", () => {
+    const models = [
+      { provider: "local", id: "a", name: "a", label: "draft", rank: 3 },
+      { provider: "local", id: "b", name: "Main", label: "preset" },
+    ];
+    const props = { value: null, models, recent: [], onChange: vi.fn() };
+    const view = render(<ModelSelector {...props} />);
+    fireEvent.click(screen.getByRole("button", { name: "Model" }));
+    expect(screen.getAllByRole("option")[0]).toHaveTextContent("Main · preset");
+    view.rerender(<ModelSelector {...props} common={models} />);
+    expect(screen.getAllByRole("option")[0]).toHaveTextContent("draft");
+    const search = screen.getByRole("combobox", { name: "Search models" });
+    fireEvent.change(search, { target: { value: "preset" } });
+    expect(screen.getByText("preset")).toHaveClass("search-match");
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(props.onChange).toHaveBeenCalledWith("local", "b");
+  });
+
   it("shows an unavailable selection and refresh failure without claiming cached choices when discovery failed", async () => {
     render(
       <ModelSelector

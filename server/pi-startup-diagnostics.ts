@@ -1,7 +1,29 @@
 import { stripVTControlCharacters } from "node:util";
+import type { ModelsRefreshResult } from "@earendil-works/pi-ai";
 
 const MAX_DIAGNOSTICS = 3;
 const MAX_PATH_CHARS = 300;
+
+// Pi's getError() combines file, provider and availability errors. Even a JSON
+// parse error can quote an API key, so use only the category in browser text.
+function modelLoadWarning(error: string) {
+  if (error.startsWith("Availability refresh:"))
+    return "Pi could not check model availability. Refresh models to try again.";
+  if (error.startsWith('Provider "'))
+    return "Pi could not load a model provider. Check models.json and provider extensions.";
+  return "Pi could not load models.json. Check the file and refresh models.";
+}
+
+export function modelRefreshWarning(
+  result: ModelsRefreshResult,
+  error?: string,
+) {
+  const warnings = error ? [modelLoadWarning(error)] : [];
+  if (result.aborted) warnings.push("Model refresh timed out.");
+  else if (result.errors.size)
+    warnings.push("Some model catalogs could not refresh.");
+  return warnings.join(" ") || undefined;
+}
 
 /** Recognize Pi's CLI diagnostics, not arbitrary child logging. Only resource
  * identity and fixed guidance cross into browser errors; exception text may
@@ -28,6 +50,9 @@ export function piStartupDiagnostics(stderr: string): {
         `Pi could not read settings from "${boundedPath(settings[1]!)}". Repair this file and Reload the session; changes may apply only in memory until then.`,
       );
     }
+    const models = /^Warning: models\.json error: (.+)/.exec(line);
+    if (models && warnings.size < MAX_DIAGNOSTICS)
+      warnings.add(modelLoadWarning(models[1]!));
   }
   return { failures: [...failures], warnings: [...warnings] };
 }

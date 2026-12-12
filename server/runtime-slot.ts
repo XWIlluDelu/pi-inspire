@@ -4,6 +4,7 @@ import {
   type ExtensionDisplay,
   type ExtensionUiRequest,
   emptyPendingQueues,
+  type ModelOption,
   type PendingInput,
   type ProjectionConflict,
   type PromptRequest,
@@ -137,7 +138,7 @@ export class RuntimeSlot {
     string,
     import("../shared/tool-activity.js").ActivityTool
   > = {};
-  availableModels: unknown[] | null = null;
+  availableModels: ModelOption[] | null = null;
   commands: unknown[] | null = null;
   lastUsed = 0;
   /** Eligible for the bounded preview cache after an explicit HTTP open. */

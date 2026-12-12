@@ -47,11 +47,12 @@ The picker and Settings share one virtualized list. Search, Up/Down and Home/End
 filtered results. In Settings, Enter or a click selects a model for inspection, and the detail
 controls have their own tab stops.
 
-Display names lead, followed by the model ID. Provider-group captions omit the repeated provider,
-while Common shows provider/ID. The list shows a checkmark and `aria-selected` for the current
-choice. Full-identity tooltips remain available. Search emphasizes original-text
-matches using the existing locale-folded literal-first/greedy-subsequence rule, including queries
-spanning provider/ID, without changing row capacity, ordering or badges.
+The picker and `/model` completion show and search Pi's optional label alongside the name and ID.
+The list keeps Common order, then groups by provider. Within a match category, lower Pi rank
+precedes recency and ID. Completion uses Pi's rank penalty for close fuzzy matches.
+Common shows provider/ID. Other groups show the provider once. A checkmark and `aria-selected`
+identify the current choice. Search highlights literal and subsequence matches in the original
+text, including queries spanning provider/ID.
 
 The picker's Manage models action keeps its session owner, or New's prospective directory.
 Opening Settings directly from New uses that same directory. Provider navigation preserves its
@@ -74,13 +75,12 @@ in the picker; without a configured common scope, the picker has no Common group
 
 Model cycling must preserve a single native cycle's cached scope, effort defaults and extension-event
 order. Forward cycling uses the owning worker's RPC `cycle_model` and rereads the effective
-selection. Previous model reports that backward cycling is unavailable and preserves selection.
-The model picker remains usable. [[pi-capability-gaps]] tracks the missing native operation.
+selection. [[pi-capability-gaps]] tracks backward cycling.
 Thinking selection and cycling retain their native semantics. Startup-default edits leave the
 current session's model and effort intact.
 
 Gestures execute in order within their session/transport owner and respect editors, menus, modals
-and IME. macOS uses Control+Command+M/P/R; other browser platforms use Alt+Shift+M/P/R only when the
+and IME. macOS uses Control+Command+M/R. Other platforms use Alt+Shift+M/R only when the
 layout actually produces that letter. Physical key codes never turn Option/AltGraph characters or
 dead keys into model actions. Palette and keyboard-help hints share the same binding source.
 
@@ -132,9 +132,9 @@ preferences for the prospective cwd. Model selection uses that inspection's pref
 It includes global and already-trusted project extension registrations, using Pi's stored/inherited
 trust and global default trust rule. A saved project or inherited refusal takes precedence even
 when the directory has no trust-requiring resources. Metadata reads never change that decision.
-Skipped project resources and individual extension-load failures produce warnings while keeping
-the models Pi can load. Invalid model configuration and persistent metadata-query failures produce
-local errors. Fresh trust decisions remain part of Pi startup.
+Skipped resources, invalid `models.json` and partial refreshes produce warnings alongside the
+models Pi can load. Failed discovery reports an error. Configuration edits still require a valid
+candidate file. Fresh trust decisions remain part of Pi startup.
 
 Discovery registers extension providers through Pi's service factory before building one in-memory
 session for commands and defaults. Validation uses a disposable in-memory session to register
@@ -217,12 +217,11 @@ Provider search matches case-insensitive substrings in IDs and names. Show an ID
 when it alone matches; emphasize matches without repeating identical labels. Returning from methods
 preserves query and focus. Long login captions wrap without squeezing status or obscuring prompts.
 
-Login operates on the connected Host's Pi credentials. Switching Settings categories leaves the
-attempt running and preserves entered responses. The browser displays native links, codes,
-prompts and outcomes. One status position shows the latest native progress message while pending,
-falling back to a concise login status; the settled outcome replaces progress in that position. Authorization links, codes and prompts remain available. Supported methods
-offer Remote login help on demand, following the selected method's device-code, pasted-code or
-redirect interaction.
+An API key marked saved is present in the Host's Pi storage. Pi checks availability separately.
+Switching Settings categories keeps the attempt running and preserves entered responses. The
+browser shows native links, codes and prompts throughout login. The latest progress message or
+a concise login status occupies one position until the outcome replaces it. Remote login help
+follows the selected method's device-code, pasted-code or redirect interaction.
 
 Attempts keep their originating worker. Cancellation or supersession prevents an older attempt
 from replacing a newer credential choice. Status-read failures and failed cancellation both resume

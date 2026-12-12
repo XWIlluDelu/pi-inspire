@@ -20,6 +20,7 @@ import {
   type SessionRuntimeStatus,
 } from "../shared/contracts";
 import { structuralMessageIdentity } from "../shared/message-identity";
+import type { ShellRecord } from "../shared/shell-record";
 import type { ActivityTool, ChildCallList } from "../shared/tool-activity";
 import type { ToolCallPreview } from "../shared/tool-argument-updates";
 import { userMessageContent } from "../shared/user-message";
@@ -50,7 +51,7 @@ type AssistantContent =
   | ToolCallContent
   | Record<string, unknown>;
 
-export interface ChatMessage {
+export interface ChatMessage extends ShellRecord {
   role: string;
   /** Host projection metadata: durable/live row identity, settlement, and the
    * owning Pi entry. */
@@ -94,18 +95,6 @@ export interface ChatMessage {
   /** Public Pi compaction entry's details.source, when recorded. */
   __inspireCompactionSource?: string;
   fromId?: string;
-  /** Native direct Bash, independent of assistant tool calls. */
-  command?: string;
-  output?: string;
-  exitCode?: number;
-  cancelled?: boolean;
-  truncated?: boolean;
-  fullOutputPath?: string;
-  excludeFromContext?: boolean;
-  __inspireBashRunning?: boolean;
-  __inspireBashPreviewTruncated?: boolean;
-  __inspireBashError?: string;
-  __inspireBashInterrupted?: boolean;
 }
 
 export function asMessage(value: unknown): ChatMessage {

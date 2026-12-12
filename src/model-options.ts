@@ -4,6 +4,12 @@ import {
   type ThinkingLevel,
 } from "../shared/contracts";
 
+/** Both lists show the ID separately. Keep Pi's label visible even for long, repeated IDs. */
+export function modelCaption({ name, id, label }: ModelOption) {
+  if (!label) return name ?? id;
+  return name && name !== id ? `${name} · ${label}` : label;
+}
+
 /** Resolve metadata for the selected identity without changing the selection.
  * A refreshed catalog supersedes older snapshot metadata; absent entries retain
  * the runtime model so disconnected discovery cannot erase known capabilities. */

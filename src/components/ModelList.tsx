@@ -12,6 +12,7 @@ import {
   modelIdentityKey,
 } from "../../shared/contracts";
 import { isComposingKeyboardEvent } from "../keyboard-input";
+import { modelCaption } from "../model-options";
 import { useSearchFocus } from "../use-search-focus";
 
 import { type ListOption, OptionList, useOptionList } from "./OptionList";
@@ -25,9 +26,9 @@ import {
 const EMPTY_IDENTITIES: readonly ModelIdentity[] = [];
 
 function modelSearchHighlights(model: ModelOption, query: string) {
-  const name = model.name ?? model.id;
+  const name = modelCaption(model);
   const nameOffset = model.provider.length + model.id.length + 2;
-  const identityOffset = nameOffset + (model.name ?? "").length + 1;
+  const identityOffset = nameOffset + name.length + 1;
   const matches = fuzzySearchMatchRanges(
     modelSearchText(model),
     query,
@@ -53,11 +54,7 @@ function modelSearchHighlights(model: ModelOption, query: string) {
     id: project(model.id, idOffsets),
     name: project(
       name,
-      model.name == null
-        ? idOffsets
-        : name === model.id
-          ? [nameOffset, ...idOffsets]
-          : [nameOffset],
+      name === model.id ? [nameOffset, ...idOffsets] : [nameOffset],
     ),
   };
 }
@@ -75,7 +72,7 @@ function fuzzyCategory(value: string, query: string): number | null {
   return 2;
 }
 function modelSearchText(model: ModelOption): string {
-  return `${model.provider} ${model.id} ${model.name ?? ""} ${model.provider}/${model.id}`;
+  return `${model.provider} ${model.id} ${modelCaption(model)} ${model.provider}/${model.id}`;
 }
 interface ModelCandidate {
   model: ModelOption;
@@ -150,6 +147,7 @@ export function ModelList({
           left.common - right.common ||
           lexicalOrder(left.model.provider, right.model.provider) ||
           left.category - right.category ||
+          (left.model.rank ?? 0) - (right.model.rank ?? 0) ||
           (recentRank.get(left.key) ?? recent.length) -
             (recentRank.get(right.key) ?? recent.length) ||
           lexicalOrder(left.model.id, right.model.id),
@@ -161,7 +159,7 @@ export function ModelList({
           value: { model, common },
           selected: key === currentKey,
           group: common ? "Common models" : model.provider,
-          title: `${model.name ?? model.id} — ${model.provider}/${model.id}`,
+          title: `${modelCaption(model)} — ${model.provider}/${model.id}`,
         };
       });
   }, [
@@ -286,7 +284,7 @@ export function ModelList({
           </div>
         )}
         renderOption={({ key, value: { model, common }, selected }, active) => {
-          const name = model.name ?? model.id;
+          const name = modelCaption(model);
           const matches = modelSearchHighlights(model, query);
           return (
             <>

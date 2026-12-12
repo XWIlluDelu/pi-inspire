@@ -55,7 +55,6 @@ export async function fixture(
     defaultModel: MODEL,
     defaultThinkingLevel: "off",
     defaultProjectTrust: "never",
-    enableInstallTelemetry: false,
     compaction: {
       enabled: autoCompaction,
       reserveTokens: 512,

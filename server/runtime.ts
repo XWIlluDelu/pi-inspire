@@ -8,10 +8,6 @@ import {
   RETRY_STATE_SUFFIX,
 } from "../shared/branch-bridge-protocol.js";
 import {
-  isBranchEditTarget,
-  nativeNavigationLeaf,
-} from "../shared/branch-node-actions.js";
-import {
   exportArgumentPath,
   nativeCommand,
   parseCommandInvocation,
@@ -125,6 +121,7 @@ import {
   createWorkerView,
   WorkerCheckpointReader,
 } from "./runtime-worker-view.js";
+import { isBranchEditTarget } from "./session-tree.js";
 import type { SessionCatalogLike, SessionRecord } from "./session-catalog.js";
 import {
   type DeleteSessionRecord,
@@ -407,6 +404,9 @@ export class RuntimeController extends EventEmitter {
         this.events.publishCheckpoint(slot, () => {
           const view = slot.workerView;
           if (slot.process !== rpc || !view) return;
+          // The branch command verifies and installs all callback appends together.
+          // A later checkpoint can already refer to an earlier pending append.
+          if (slot.pendingBranchBridge) return;
           if (marker.contextGeneration !== view.contextGeneration) {
             if (marker.contextGeneration < view.contextGeneration) return;
             view.contextGeneration = marker.contextGeneration;
@@ -426,8 +426,6 @@ export class RuntimeController extends EventEmitter {
           if (unseen.length > overlap) return;
           const fresh = overlap ? entries.slice(overlap) : entries;
           const previousLeaf = view.index.leafId;
-          // The branch command also verifies its own result and publishes its epoch.
-          if (slot.pendingBranchBridge) return;
           // Unsealed batches can advance the native cursor while the same rows
           // still belong to Live. Advance the visible leaf with the seal.
           const changed = view.index.appendWorkerEntries(
@@ -1888,13 +1886,13 @@ export class RuntimeController extends EventEmitter {
       slot.availableModels
         ? Promise.resolve(slot.availableModels)
         : rpc
-            .request<{ models: unknown[] }>({ type: "get_available_models" })
+            .request<{ models: ModelOption[] }>({
+              type: "get_available_models",
+            })
             .then(
               (result) => {
                 if (slot.process === rpc)
-                  slot.availableModels = result.models.map((model) =>
-                    modelOption(model as ModelOption),
-                  );
+                  slot.availableModels = result.models.map(modelOption);
               },
               (error) => {
                 this.runtimeCapabilityUnavailable(
@@ -3389,12 +3387,9 @@ export class RuntimeController extends EventEmitter {
     const beforeLeaf = slot.workerView
       ? slot.workerView.nativeLeafId
       : slot.effectiveLeaf;
-    const navigationTarget = nativeNavigationLeaf(target, beforeLeaf);
-    if (request.targetId === beforeLeaf)
-      return {
-        snapshot: await this.snapshotSlot(slot),
-        ...(editorText ? { editorText } : {}),
-      };
+    if (!editable && target.id === beforeLeaf)
+      return { snapshot: await this.snapshotSlot(slot) };
+    const navigationTarget = editable ? target.parentId : target.id;
     const tail = slot.workerView?.index.tailEntryId ?? projection.tailEntryId;
     if (!tail)
       throw requestError("An empty session cannot change branches", 409);
@@ -3602,7 +3597,8 @@ export class RuntimeController extends EventEmitter {
       const node = targetId === null ? null : projection.entry(targetId);
       if (
         (targetId !== null && !node) ||
-        (mode === "fork" && (node?.type !== "message" || node.role !== "user"))
+        (mode === "fork" &&
+          (node?.type !== "message" || node.message.role !== "user"))
       )
         throw requestError(
           mode === "fork"
@@ -3620,8 +3616,9 @@ export class RuntimeController extends EventEmitter {
         sourceCommittedBytes: projection.committedBytes,
         sourceFingerprint: projection.fingerprint,
         sourceIdentity: projection.sourceIdentity ?? undefined,
+        destinationCwd: cwd,
         ...(mode === "recover"
-          ? { mode, destinationCwd: cwd }
+          ? { mode }
           : { mode, targetId, targetParentId: node?.parentId ?? null }),
       });
       const destinationId = staged.destinationId;
@@ -4428,11 +4425,12 @@ export class RuntimeController extends EventEmitter {
     );
   }
 
-  async cycleModel(sessionId: string): Promise<unknown> {
+  cycleModel(sessionId: string): Promise<ModelSelectionResponse> {
     return this.mutateNativeSelection(
       sessionId,
       { type: "cycle_model" },
       "the model cycle",
+      (rpc) => this.readModelSelection(rpc),
     );
   }
 
@@ -4531,9 +4529,7 @@ export class RuntimeController extends EventEmitter {
         return {
           selection: {
             cwd: slot.cwd,
-            model: active.model
-              ? modelOption(active.model as ModelOption)
-              : null,
+            model: active.model,
             thinkingLevel:
               active.thinkingLevel as NewSessionDefaults["thinkingLevel"],
           },
