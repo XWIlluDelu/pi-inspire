@@ -58,7 +58,7 @@ async function installedPackageVersion(root: string): Promise<string | null> {
     const { name, version } = JSON.parse(
       await readFile(`${root}/package.json`, "utf8"),
     ) as { name?: unknown; version?: unknown };
-    return name === "inspire-pi-gui" && typeof version === "string" && version
+    return name === "pi-inspire" && typeof version === "string" && version
       ? version
       : null;
   } catch {
