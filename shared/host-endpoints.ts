@@ -30,7 +30,6 @@ import {
   THINKING_LEVELS,
   type ToolLoadoutSnapshot,
 } from "./contracts.js";
-import type { HerdrEnhancementStatus } from "./herdr.js";
 import { historyQuerySchema } from "./history-query.js";
 import { hostOperationIdentitySchema } from "./host-operations.js";
 import {
@@ -59,8 +58,8 @@ import {
   modelPreferencesPatchSchema,
 } from "./model-settings.js";
 import {
-  taskAlertUpdateSchema,
   type TaskAlertSettings,
+  taskAlertUpdateSchema,
 } from "./notifications.js";
 import { preferencesPatchSchema } from "./preferences-schema.js";
 import type { ProviderAuthResult } from "./provider-auth-bridge.js";
@@ -361,12 +360,6 @@ export const hostEndpoints = {
     HOST_RESTART_PATH,
     { body: hostRestartRequestSchema },
     quick,
-  ),
-  herdrStatus: endpoint<HerdrEnhancementStatus>()(
-    "get",
-    "/api/host/herdr",
-    {},
-    { timeoutMs: 10_000 },
   ),
   hostRestartStatus: endpoint<HostRestartStatus>()(
     "get",

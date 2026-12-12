@@ -9,7 +9,7 @@ covers:
   - vite.config.ts
   - tests/server/dev-launcher.integration.test.ts
   - server/{app,index,pi-rpc,pi-installation,preferences,access-token}.ts
-  - server/{herdr-worker-entry,attach-control,runtime-extension-ui}.ts
+  - server/{attach-control,runtime-extension-ui}.ts
   - tests/server/attach-control.integration.test.ts
   - server/user-environment.{mjs,d.mts}
   - server/platform-environment.{mjs,d.mts}
@@ -228,8 +228,8 @@ local requests, never by sending the reusable Host token.
   HMACs using the existing private Host authority without serializing its token. Requests expire and
   bind root, address, process birth, startup incarnation and service invocation. Old, forged or foreign requests
   cannot stop a replacement or another instance.
-- The Host retains its cooperative control loop if HTTP stops listening. It runs the same application,
-  owned-worker and backend cleanup as ordinary shutdown and signs the outcome before exiting. CLI
+- The Host retains its cooperative control loop if HTTP stops listening. It runs the same application
+  and owned-worker cleanup as ordinary shutdown and signs the outcome before exiting. CLI
   replacement requires both a clean authenticated result and confirmed OS process exit; state-file
   disappearance or a result alone is insufficient. Failed/unknown cleanup and a blocked event loop
   do not authorize PID killing or replacement. The launcher lease still fences handoff.
@@ -244,13 +244,13 @@ local requests, never by sending the reusable Host token.
 
 ## Worker processes
 
-Inspire's own Pi workers are child processes the Host owns; terminal Pi and attached Pi are not.
+The Host starts Pi workers as child processes and exchanges RPC messages over stdin and stdout.
+It retires its workers during shutdown. If the Host disappears, workers receive EOF on stdin.
+Terminal Pi processes shared through attach-control remain independent of the Host.
 
-- The direct POSIX backend launches each Pi worker in an isolated process group; eviction,
-  protocol-boundary failure, and shutdown signal that group. Pi's Bash tools create separate groups,
-  which Pi cleans up during cooperative exit; a killed Pi cannot perform that cleanup. The optional
-  [[herdr-enhancement]] backend owns these detached descendants through a per-worker kernel scope,
-  including hard termination and recovery; direct mode gains no systemd dependency.
+- On POSIX the Host launches each Pi worker in an isolated process group. Eviction, protocol
+  failure and shutdown signal that group. Pi cleans up the separate process groups created by its
+  Bash tools during cooperative exit. Those groups can survive a forced kill of Pi.
 - Windows terminates the worker's descendant tree through `taskkill /T`, escalating
   with `/F` only for the existing hard-kill boundary and falling back to Node's direct child signal
   only when the operating-system tree command cannot complete. A tracked child already known to have
@@ -261,9 +261,6 @@ Inspire's own Pi workers are child processes the Host owns; terminal Pi and atta
 - Native commands receiving copied Windows environments resolve SystemRoot
   case-insensitively. Repeated lookups of the current process share its immutable birth identity;
   foreign PIDs are always re-queried and failed self lookups remain retryable.
-- Direct workers use Pi's RPC stdin and stdout. Herdr workers forward the same RPC through the
-  pane bridge. The Host retires its workers during shutdown. If the Host disappears, direct Pi
-  workers receive EOF and the Herdr bridge stops its worker scope when the RPC sockets close.
 
 ## Installed Linux services
 

@@ -50,9 +50,9 @@ development dependency is not a production fallback. Pi's normal agent directory
 project directory, settings, credentials, models, extensions, skills, prompts, and sessions remain
 authoritative. Workers inherit the user environment defined by [[host-lifecycle]].
 
-Direct RPC pipes are the default. Optional [[herdr-enhancement]] changes worker placement or connects
-the composer to an existing Pi terminal while preserving native process, queue and dialog ownership.
-Project terminals use the separate [[terminal]] daemon; previews follow [[resource-preview]].
+The Host communicates with its workers through RPC pipes. For an existing terminal Pi, attach-control
+connects the composer to that process while Pi retains its queue and dialogs. [[session-persistence]]
+defines attachment and takeover. The Host runs project [[terminal|terminals]] in-process.
 
 ## Settings and native commands
 
@@ -108,8 +108,8 @@ persistence/branch mutation lane. Its 15-second discovery budget does not stop P
 registrations, credentials, offline policy and usable cached catalogs remain authoritative.
 
 Owned RPC and connected TUI controls return effective model/thinking values. [[model-settings]]
-owns selection and discovery semantics; [[herdr-enhancement]] owns the TUI receiver;
-[[composer]] owns control feedback. [[session-branches]] owns exports and download protection.
+owns selection and discovery semantics. [[composer]] owns control feedback. [[session-branches]]
+owns exports and download protection.
 
 ### Installed resources and capability gaps
 
@@ -231,11 +231,10 @@ Pi reports an idle worker with an empty queue and the worker still owns the sole
 A `started` receipt can arrive before Pi appends the user message. Immediate Composer history
 uses artifact references from the reconciled session projection.
 
-Direct-worker retirement requires observed leader exit (or proven spawn failure) and completed
-process-tree signaling. Herdr additionally requires its worker scope to be empty. Replacement and
-recovery writes stay fenced while termination is pending or rejected. Protocol failure notifies
-Runtime in either case and keeps the original stop result. [[state-ownership]] records these
-observation/execution/retirement distinctions.
+Worker retirement requires observed leader exit (or proven spawn failure) and completed
+process-tree signaling. Replacement and recovery writes stay fenced while termination is pending
+or rejected. Protocol failure notifies Runtime in either case and keeps the original stop result.
+[[state-ownership]] records these observation/execution/retirement distinctions.
 
 ## Persistence and worker identity
 
@@ -304,10 +303,8 @@ The installed-Pi integration tests exercise read-only preview, real RPC state/qu
 incremental entries, tree/model/command/statistics APIs, dialog and one-way UI methods, offline
 extension-supplied compaction, session-directory replacement, switch, and native fork. Runtime tests
 cover same-file navigation and independent SessionManager fork with an active source worker.
-Native PTY coverage checks actual image content at `before_agent_start`, browser input preserving
-ordinary and Stop-restored terminal drafts, native dialog blocking and agent-only Stop. Its Herdr
-terminal transport is a fixture, not a full Herdr installation check. The native RPC UI integration
-checks that retained-worker Stop resolves the Pi dialog promise and preserves a new independent
-question.
+Attach-control tests cover native input, queue admission, Stop, attachment retention during an
+uncertain handoff and stale branch controls. The native RPC UI integration checks that retained-worker
+Stop resolves the Pi dialog promise and preserves a new independent question.
 [[dependency-boundaries]] explains runtime and development ownership;
 [[native-command-compatibility]] describes native regression setup and the handoff investigation.

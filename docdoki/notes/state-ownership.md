@@ -32,8 +32,8 @@ not turn an explicit failure into idle. Reconnect restores current state without
 alerts.
 
 Reads may time out while native execution continues. Prompt acceptance, operation completion and
-confirmed worker retirement are separate boundaries. Replacement requires confirmed exit;
-Herdr additionally requires an empty worker scope. See [[pi-integration]] and [[session-persistence]].
+confirmed worker retirement are separate boundaries. Replacement requires confirmed retirement
+under [[pi-integration]] and fresh writer admission under [[session-persistence]].
 
 ## Recoverable reads
 
@@ -94,9 +94,8 @@ callbacks adds no boundary; a socket subscription owner or PTY gateway does. Org
 fixtures by those responsibilities so distinct failure modes remain independently testable.
 
 `RuntimeWorkerLifecycle` binds, attests and retires a Pi process. Runtime owns slot admission,
-projection subscriptions, eviction and browser events. Enhanced workers send display status to
-their own Herdr pane through their bound process handle. See `server/runtime-worker-lifecycle.ts`,
-`server/runtime.ts` and `server/herdr-enhancement.ts`.
+projection subscriptions, eviction and browser events. See `server/runtime-worker-lifecycle.ts`
+and `server/runtime.ts`.
 
 React StrictMode can replay a modal's layout effect after focus has entered the dialog. Preserve
 the original outside opener rather than capturing the focused close button as its replacement.

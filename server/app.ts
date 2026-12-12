@@ -15,7 +15,6 @@ import {
   MAX_ATTACHMENTS,
   type SessionDeletionResponse,
 } from "../shared/contracts.js";
-import type { HerdrEnhancementStatus } from "../shared/herdr.js";
 import { historyAddress } from "../shared/history-query.js";
 import { hostEndpoints, sessionIdField } from "../shared/host-endpoints.js";
 import {
@@ -128,8 +127,6 @@ interface AppDependencies {
     "reserve" | "commit" | "release"
   >;
   hostRestart?: import("./host-restart.js").HostRestartController;
-  /** Effective-at-startup Herdr state; omitted when this Host has no enhancement integration. */
-  getHerdrStatus?: () => Promise<HerdrEnhancementStatus>;
   modelMetadata?: ModelMetadataCatalog;
   modelSettings?: ModelSettingsService;
   mcpConfig?: McpConfigService;
@@ -563,15 +560,6 @@ export function createInspireServer(deps: AppDependencies): {
 
   app.get("/api/health", (_request, response) => {
     response.json({ appName: "inspire" });
-  });
-
-  jsonRoute(app, routes.herdrStatus, async () => {
-    if (!deps.getHerdrStatus)
-      throw requestError(
-        "Herdr enhancement status is unavailable for this Host.",
-        503,
-      );
-    return deps.getHerdrStatus();
   });
 
   jsonRoute(app, routes.hostRestartStatus, async () =>

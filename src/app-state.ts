@@ -234,7 +234,7 @@ export interface AppState extends WorkspaceBrowserState, FileInspectionState {
   /** Authoritative per-session runtime status for every live session worker,
    * keyed by session id. Drives nav attention indicators. */
   sessionStatuses: Record<string, SessionRuntimeStatus>;
-  /** Read-only Herdr observations, never execution/control authority. */
+  /** Activity reported by external Pi sessions through attach-control. */
   externalSessionActivities: ExternalSessionActivities;
   /** Unseen terminal transitions currently contributing a title marker. */
   attentionSessionIds: string[];

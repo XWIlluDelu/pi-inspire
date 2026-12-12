@@ -8,9 +8,8 @@
 
 - Present conversations and agent activity clearly, and support Pi's native capabilities as fully
   as possible.
-- Add enhancements selectively and keep them unobtrusive. Web hosting, remote control, and optional
-  Herdr support fit into the user's existing Pi workflow; file browsing and terminals provide
-  familiar supporting tools.
+- Add enhancements selectively and keep them unobtrusive. Web hosting and remote control fit into
+  the user's existing Pi workflow. File browsing and terminals provide familiar supporting tools.
 - Give extension authors and users documentation, reusable UI components, and examples for
   interactions such as permission requests, subagent management, and question panels. They choose
   how these features work and are implemented.

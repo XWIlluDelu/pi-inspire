@@ -17,7 +17,6 @@ export const preferenceFields = {
     .record(adapterIdSchema, z.boolean())
     .refine((value) => Object.keys(value).length <= 32)
     .optional(),
-  herdrEnabled: z.boolean(),
   theme: z.enum(["system", "light", "dark"]),
   palette: z.enum(PALETTE_PREFERENCES),
   titlebarNeedles: z.boolean(),

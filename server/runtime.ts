@@ -243,10 +243,7 @@ type OpenProjection = (session: SessionRecord) => Promise<SessionProjection>;
 
 /** Replaceable collaborators; each defaults to the real implementation. */
 export interface RuntimeControllerOptions {
-  /** Starts one Pi worker (default: a direct Pi RPC process). */
-  createProcess?: (
-    options: PiRpcOptions,
-  ) => PiRpcProcess | Promise<PiRpcProcess>;
+  createProcess?: (options: PiRpcOptions) => PiRpcProcess;
   /** Opens the projection of a viewed session. */
   openSessionProjection?: OpenProjection;
   /** Bound on a branch-bridge exchange; null waits for Pi. */
@@ -1759,8 +1756,6 @@ export class RuntimeController extends EventEmitter {
     )
       slot.attentionId = this.eventSequence + 1;
     const sessionStatus = this.statusFor(slot);
-    if (slot.startupPhase === "ready")
-      slot.process?.emit("worker_status", slot.id, sessionStatus);
     const projected = projectRuntimeValue(event);
     const body =
       projected && typeof projected === "object" && !Array.isArray(projected)
@@ -2699,11 +2694,7 @@ export class RuntimeController extends EventEmitter {
       args.push("--model", `${options.model.provider}/${options.model.id}`);
     if (options.thinkingLevel) args.push("--thinking", options.thinkingLevel);
     const bridge = newBridgeIdentity();
-    const rpc = await this.workerLifecycle.createWorker(cwd, args, bridge);
-    if (this.closing) {
-      await rpc.stop();
-      this.assertNotClosing();
-    }
+    const rpc = this.workerLifecycle.createWorker(cwd, args, bridge);
     const slot = new RuntimeSlot(`pending-${++this.provisionalSequence}`, cwd);
     slot.startupThinkingLevel = options.thinkingLevel ?? null;
     slot.process = rpc;
