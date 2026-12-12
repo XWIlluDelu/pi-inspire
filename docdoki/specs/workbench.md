@@ -146,7 +146,8 @@ Give daily Pi work a conversation-centered interface with accessible session, fi
   state.
 
 - The Needs you bell sits beside the navigation collapse or close button and toggles the
-  session column. Hidden has its own disclosure docked at the bottom. Needs you is a flat
+  session column. Hidden appears at the bottom of All only when the current results
+  contain hidden sessions. Needs you is a flat
   cross-project list. Its count is green, or red when any session is waiting or failed.
   Needs you lists sessions waiting for input or recovery, then unseen failures, then unseen
   completions, newest activity first within each priority. Pinning changes the order in All.

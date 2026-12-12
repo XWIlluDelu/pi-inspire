@@ -210,8 +210,7 @@ test.describe("touch session drawer", () => {
       await expect(hiddenRow).toBeVisible();
       await expect(hiddenRow.locator('[aria-current="page"]')).toBeVisible();
       await action("Restore").tap();
-      await expect(hiddenRow).toHaveCount(0);
-      await drawer.getByRole("button", { name: "Hidden", exact: true }).tap();
+      await expect(hidden).toHaveCount(0);
       await expect(action("Pin")).toBeVisible();
       await expect(input).toHaveValue("Keep this touch draft");
       await row.locator(".nav__row-main").tap();
