@@ -620,13 +620,18 @@ export function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
             }}
           />
           <span className="pdf-preview__page-number" aria-live="polite">
-            {!needle
-              ? ""
-              : matches === null
-                ? "…"
-                : matches.length === 0
-                  ? "No matches"
-                  : `${current + 1} / ${matches.length}`}
+            {!needle ? null : matches === null ? (
+              "…"
+            ) : matches.length ? (
+              `${current + 1} / ${matches.length}`
+            ) : (
+              <>
+                <span className="sr-only">No matches</span>
+                <span aria-hidden title="No matches">
+                  0 / 0
+                </span>
+              </>
+            )}
           </span>
           <button
             type="button"

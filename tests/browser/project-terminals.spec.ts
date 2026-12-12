@@ -662,7 +662,8 @@ test("terminal search, last output, and asynchronous paste follow the active tab
   });
   await expect(searchInput).toBeFocused();
   await searchInput.fill(marker);
-  await expect(page.locator(".terminal-search__count")).not.toHaveText("0/0");
+  const result = page.locator(".terminal-search__count");
+  await expect(result).toHaveText("1/1");
   expect(dimensions()).toEqual(beforeSearch);
   await selectTab(secondId);
   await expect(searchButton).toHaveAttribute("aria-expanded", "false");
@@ -748,7 +749,6 @@ test("terminal search, last output, and asynchronous paste follow the active tab
   ).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await searchInput.fill("测量");
-  const result = page.locator(".terminal-search__count");
   await expect(result).toHaveText("1/2");
   for (const event of [
     { key: "Enter", isComposing: true },
@@ -759,6 +759,13 @@ test("terminal search, last output, and asynchronous paste follow the active tab
   }
   await searchInput.press("Enter");
   await expect(result).toHaveText("2/2");
+  await searchInput.clear();
+  await expect(result).toBeEmpty();
+  await expect(
+    page.getByRole("button", { name: "Next terminal match" }),
+  ).toBeDisabled();
+  await searchInput.fill("absent text");
+  await expect(result).toHaveText("0/0");
   await searchInput.press("Escape");
   await expect(searchInput).toBeHidden();
   await expect(input).toBeFocused();

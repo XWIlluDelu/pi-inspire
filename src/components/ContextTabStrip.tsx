@@ -206,9 +206,6 @@ export function ContextTabStrip({
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const drag = useRef<string | null>(null);
   const [overflow, setOverflow] = useState<string[]>([]);
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const list = useOptionList<DockTab>();
   const selected = tabs.find((tab) => tab.selected);
   const activeSelector = selected ? selector(selected) : null;
   const focusTab = (target: string) =>
@@ -277,33 +274,6 @@ export function ContextTabStrip({
         ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [activeSelector, collapseOverflow]);
   if (!tabs.length) return null;
-  const filter = query.trim().toLocaleLowerCase();
-  const options = tabs
-    .filter((tab) => overflow.includes(tabKey(tab)))
-    .filter((tab) =>
-      `${tab.label} ${tab.title}`.toLocaleLowerCase().includes(filter),
-    )
-    .map((tab) => ({
-      key: tabKey(tab),
-      value: tab,
-      selected: tab.selected,
-      title: tab.title,
-      label: tab.label,
-      description:
-        tab.kind === "file" ? (parentPath(tab.title) ?? undefined) : tab.title,
-    }));
-  const setMenuOpen = (next: boolean) => {
-    setOpen(next);
-    if (!next) {
-      setQuery("");
-      list.reset();
-    }
-  };
-  const pick = (tab: DockTab) => {
-    tab.select();
-    setMenuOpen(false);
-    focusTab(selector(tab));
-  };
   const focusableTab =
     selected ?? tabs.find((tab) => !overflow.includes(tabKey(tab)));
   const focusableTabKey = focusableTab ? tabKey(focusableTab) : null;
@@ -341,49 +311,96 @@ export function ContextTabStrip({
         </div>
       </div>
       {overflow.length > 0 && (
-        <ChoicePanel
-          label="More tabs"
+        <MoreTabs
+          tabs={tabs.filter((tab) => overflow.includes(tabKey(tab)))}
           triggerRef={menuTrigger}
-          open={open}
-          setOpen={setMenuOpen}
-          trigger={<MoreHorizontal size={16} aria-hidden />}
-        >
-          <SearchField
-            aria-label="Find open tab"
-            placeholder="Find open tab"
-            role="combobox"
-            aria-autocomplete="list"
-            aria-expanded={open}
-            aria-controls={list.id}
-            aria-activedescendant={list.descendant(options)}
-            value={query}
-            onValueChange={(value) => {
-              setQuery(value);
-              list.reset(true);
-            }}
-            onKeyDown={(event) =>
-              list.navigate(event, options, pick, { edges: true })
-            }
-          />
-          <OptionList
-            list={list}
-            options={options}
-            label="Open tabs"
-            onPick={pick}
-            optionButtons
-            plain
-            optionClass="dock-tab-option"
-            renderOption={({ label, title, description }) => (
-              <>
-                {label}
-                {title !== label && description && <small>{description}</small>}
-              </>
-            )}
-          >
-            {!options.length && <p role="status">No matching tabs</p>}
-          </OptionList>
-        </ChoicePanel>
+          focusTab={focusTab}
+        />
       )}
     </div>
+  );
+}
+
+function MoreTabs({
+  tabs,
+  triggerRef,
+  focusTab,
+}: {
+  tabs: readonly DockTab[];
+  triggerRef: React.RefObject<HTMLButtonElement | null>;
+  focusTab(target: string): void;
+}) {
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const list = useOptionList<DockTab>();
+  const filter = query.trim().toLocaleLowerCase();
+  const options = tabs
+    .filter((tab) =>
+      `${tab.label} ${tab.title}`.toLocaleLowerCase().includes(filter),
+    )
+    .map((tab) => ({
+      key: tabKey(tab),
+      value: tab,
+      selected: tab.selected,
+      title: tab.title,
+      label: tab.label,
+      description:
+        tab.kind === "file" ? (parentPath(tab.title) ?? undefined) : tab.title,
+    }));
+  const setMenuOpen = (next: boolean) => {
+    setOpen(next);
+    if (!next) {
+      setQuery("");
+      list.reset();
+    }
+  };
+  const pick = (tab: DockTab) => {
+    tab.select();
+    setMenuOpen(false);
+    focusTab(selector(tab));
+  };
+  return (
+    <ChoicePanel
+      label="More tabs"
+      triggerRef={triggerRef}
+      open={open}
+      setOpen={setMenuOpen}
+      trigger={<MoreHorizontal size={16} aria-hidden />}
+    >
+      <SearchField
+        aria-label="Find open tab"
+        placeholder="Find open tab"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls={list.id}
+        aria-activedescendant={list.descendant(options)}
+        value={query}
+        onValueChange={(value) => {
+          setQuery(value);
+          list.reset(true);
+        }}
+        onKeyDown={(event) =>
+          list.navigate(event, options, pick, { edges: true })
+        }
+      />
+      <OptionList
+        list={list}
+        options={options}
+        label="Open tabs"
+        onPick={pick}
+        optionButtons
+        plain
+        optionClass="dock-tab-option"
+        renderOption={({ label, title, description }) => (
+          <>
+            {label}
+            {title !== label && description && <small>{description}</small>}
+          </>
+        )}
+      >
+        {!options.length && <p role="status">No matching tabs</p>}
+      </OptionList>
+    </ChoicePanel>
   );
 }
