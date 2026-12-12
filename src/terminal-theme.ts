@@ -19,7 +19,7 @@ export function terminalSelectionColor(
     .join("")}`;
 }
 
-type TerminalSearchQuery = Pick<
+export type TerminalSearchQuery = Pick<
   ISearchOptions,
   "caseSensitive" | "regex" | "wholeWord"
 > & { query: string; open: boolean };

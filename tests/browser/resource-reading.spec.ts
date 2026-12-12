@@ -16,6 +16,29 @@ async function openReadingPane(page: Page, width = 1280, height = 900) {
   return openResourceFixture(page);
 }
 
+test("a dismissed tab picker leaves focus in History when tabs overflow again", async ({
+  page,
+}) => {
+  const pane = await openReadingPane(page, 390, 844);
+  for (const path of [
+    "README.md",
+    "src/components/FilePreview.tsx",
+    "native-shell.log",
+  ])
+    await openWorkspaceFile(pane, path);
+  const more = pane.getByRole("button", { name: "More tabs" });
+  await more.click();
+  await pane.getByRole("combobox", { name: "Find open tab" }).fill("file");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(more).toBeHidden();
+  await pane.getByRole("tab", { name: "History" }).click();
+  const history = pane.getByRole("searchbox", { name: "Find in history" });
+  await history.fill("path");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await expect(history).toBeFocused();
+});
+
 test("Recent retains a literal written file during refresh recovery and opens it", async ({
   page,
 }) => {

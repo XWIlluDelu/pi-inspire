@@ -1,4 +1,5 @@
 import { FitAddon } from "@xterm/addon-fit";
+import type { ISearchResultChangeEvent } from "@xterm/addon-search";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { WebglAddon } from "@xterm/addon-webgl";
 import { type IMarker, type ITheme, Terminal } from "@xterm/xterm";
@@ -63,6 +64,7 @@ import type { TerminalUiSettings } from "../terminal-settings";
 import {
   TerminalSearchAddon,
   terminalSearchOptions,
+  type TerminalSearchQuery,
   terminalSelectionColor,
 } from "../terminal-theme";
 import { useCopied } from "../use-copied";
@@ -114,14 +116,8 @@ interface TerminalViewProps {
   ): void;
 }
 
-interface SearchState {
-  open: boolean;
-  query: string;
-  caseSensitive: boolean;
-  regex: boolean;
-  wholeWord: boolean;
-  resultIndex: number;
-  resultCount: number;
+interface SearchState extends Required<TerminalSearchQuery> {
+  result: ISearchResultChangeEvent | null;
 }
 
 const initialSearch: SearchState = {
@@ -130,8 +126,7 @@ const initialSearch: SearchState = {
   caseSensitive: false,
   regex: false,
   wholeWord: false,
-  resultIndex: -1,
-  resultCount: 0,
+  result: null,
 };
 
 function cssColor(name: string, fallback: string): string {
@@ -548,11 +543,9 @@ export const TerminalView = memo(function TerminalView(
       webgl = null;
     }
     const resultsDisposable = searchAddon.onDidChangeResults((result) =>
-      setSearch((current) => ({
-        ...current,
-        resultIndex: result.resultIndex,
-        resultCount: result.resultCount,
-      })),
+      setSearch((current) =>
+        current.query ? { ...current, result } : current,
+      ),
     );
     // Rows do not reflow text; markers still track their lines when the mobile
     // keyboard changes the height. A column change invalidates cell offsets.
@@ -766,16 +759,14 @@ export const TerminalView = memo(function TerminalView(
       !writable || !ready || descriptor.status !== "running";
   }, [descriptor.status, ready, writable]);
 
-  const toggleSearchOption = (
-    option: "caseSensitive" | "regex" | "wholeWord",
-  ) => {
-    const next = { ...search, [option]: !search[option] };
-    setSearch(next);
+  const updateSearch = (next: SearchState) => {
+    setSearch({ ...next, result: null });
     if (next.query)
       searchRef.current?.findNext(next.query, {
         ...terminalSearchOptions(next),
         incremental: true,
       });
+    else searchRef.current?.clearDecorations();
   };
   const find = (direction: "next" | "previous") => {
     const addon = searchRef.current;
@@ -998,24 +989,18 @@ export const TerminalView = memo(function TerminalView(
                 role="textbox"
                 autoFocus
                 value={search.query}
-                onValueChange={(query) => {
-                  setSearch((current) => ({ ...current, query }));
-                  if (query)
-                    searchRef.current?.findNext(query, {
-                      ...terminalSearchOptions(search),
-                      incremental: true,
-                    });
-                  else searchRef.current?.clearDecorations();
-                }}
+                onValueChange={(query) => updateSearch({ ...search, query })}
                 onKeyDown={handleSearchKey}
                 aria-label="Search terminal output"
                 placeholder="Find"
               />
-              {([
-                ["caseSensitive", "Match case", "Aa"],
-                ["wholeWord", "Match whole word", "ab"],
-                ["regex", "Use regular expression", ".*"],
-              ] as const).map(([option, label, text]) => (
+              {(
+                [
+                  ["caseSensitive", "Match case", "Aa"],
+                  ["wholeWord", "Match whole word", "ab"],
+                  ["regex", "Use regular expression", ".*"],
+                ] as const
+              ).map(([option, label, text]) => (
                 <button
                   key={option}
                   type="button"
@@ -1023,26 +1008,30 @@ export const TerminalView = memo(function TerminalView(
                   aria-pressed={search[option]}
                   aria-label={label}
                   title={label}
-                  onClick={() => toggleSearchOption(option)}
+                  onClick={() =>
+                    updateSearch({ ...search, [option]: !search[option] })
+                  }
                 >
                   {text}
                 </button>
               ))}
               <span className="terminal-search__count" aria-live="polite">
-                {search.resultCount > 0
-                  ? `${search.resultIndex + 1}/${search.resultCount}`
-                  : "0/0"}
+                {search.result &&
+                  `${search.result.resultIndex + 1}/${search.result.resultCount}`}
               </span>
-              {([
-                ["previous", "Previous", ChevronUp],
-                ["next", "Next", ChevronDown],
-              ] as const).map(([direction, label, Icon]) => (
+              {(
+                [
+                  ["previous", "Previous", ChevronUp],
+                  ["next", "Next", ChevronDown],
+                ] as const
+              ).map(([direction, label, Icon]) => (
                 <button
                   key={direction}
                   type="button"
                   className="icon-button"
                   aria-label={`${label} terminal match`}
                   title={`${label} match`}
+                  disabled={!search.result?.resultCount}
                   onClick={() => find(direction)}
                 >
                   <Icon size={14} aria-hidden />
