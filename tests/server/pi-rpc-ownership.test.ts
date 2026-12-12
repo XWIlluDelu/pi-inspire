@@ -1,4 +1,3 @@
-import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { PassThrough, Writable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,7 +35,6 @@ class SyntheticChild extends EventEmitter {
       done();
     },
   });
-  stdio = [this.stdin, this.stdout, this.stderr, new PassThrough()];
   reply(command: Command | undefined, extra: Record<string, unknown> = {}) {
     if (!command) throw new Error("No synthetic command to reply to");
     this.frame({
@@ -62,9 +60,7 @@ let diagnostics: Array<{ event: string; fields?: Record<string, unknown> }>;
 beforeEach(async () => {
   vi.useFakeTimers();
   child = new SyntheticChild();
-  boundary.spawn.mockReturnValue(
-    child as unknown as ChildProcessWithoutNullStreams,
-  );
+  boundary.spawn.mockReturnValue(child);
   boundary.signal.mockReset().mockResolvedValue(undefined);
   diagnostics = [];
   rpc = new PiRpcProcess({

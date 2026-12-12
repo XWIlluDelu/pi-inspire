@@ -202,8 +202,7 @@ export function registerModelSettingsRoutes(
     } catch (error) {
       if (endpoint.isCurrent()) throw error;
     }
-    // The old worker identity is gone. Join its actual stop fence before treating
-    // the login as cancelled; do not infer process death from a pane/socket state.
+    // Wait for the previous worker to exit before marking its login cancelled.
     await endpoint.stopLogin(attempt.state.id);
     if (attempt.state.status !== "pending") return attempt.state;
     const value = {

@@ -437,11 +437,6 @@
   margin-top: 2px;
 }
 
-.settings__field-status .models-text-button {
-  padding: 2px 0;
-  font-size: var(--text-xs);
-}
-
 .settings__field-info {
   display: flex;
   flex-direction: column;
