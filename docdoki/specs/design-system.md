@@ -590,9 +590,8 @@ Section icons use accent ink and headings stay neutral.
 Fields wrap controls according to available space and keep descriptions readable. Narrow cards let
 wrapped controls fill the row; switches, font steppers and model summaries remain compact. In
 narrow model settings, group labels align with model names and empty default values use their text
-width instead of reserving the choice column. Herdr availability/restart notes are unboxed, with each
-message and its associated action wrapping as separate items. Disabled controls remain legible and
-distinct from available choices.
+width instead of reserving the choice column. Disabled controls remain legible and distinct from
+available choices.
 
 Local Settings disclosures use a thin leading chevron, consistent text spacing, native keyboard
 activation and the shared rotation transition; each disclosure keeps its own default open/closed

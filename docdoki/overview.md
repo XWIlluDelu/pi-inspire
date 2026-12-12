@@ -3,12 +3,10 @@
 ## Architecture and documentation
 
 Inspire is Pi's graphical interface. Pi and the user's configuration own tools, prompts,
-extensions and the canonical session files. The authenticated Host adapts Pi's public RPC, runs
-Inspire's own Pi workers and performs privileged operations such as file access, terminals and
-deletion; browsers render recoverable projections of Host state. A terminal Pi running the
-attach-control extension can share a session with Inspire; neither takes ownership of the other.
-Pi workers launch directly by default; the optional Herdr enhancement changes only where
-Inspire's own workers run.
+extensions and the canonical session files. The authenticated Host launches Pi workers directly
+over public RPC and performs privileged operations such as file access, terminals and deletion.
+Browsers render recoverable projections of Host state. A terminal Pi running the attach-control
+extension can share a session with Inspire while retaining ownership of its process.
 
 [northstar](northstar.md) defines product intent, including browser priorities. `specs/` holds
 decided behavior, including requirements not yet implemented; `notes/` explains reusable
@@ -25,7 +23,7 @@ locally and is not tracked.
 | Conversation & Content | [conversation](specs/conversation.md), [activity-presentation](specs/activity-presentation.md), [rich-rendering](specs/rich-rendering.md), [tool-presentations](specs/tool-presentations.md), [notifications](specs/notifications.md) |
 | Input & Models | [composer](specs/composer.md), [model-settings](specs/model-settings.md), [mcp](specs/mcp.md) |
 | Sessions | [session-continuity](specs/session-continuity.md), [session-persistence](specs/session-persistence.md), [session-transport](specs/session-transport.md), [session-branches](specs/session-branches.md), [session-deletion](specs/session-deletion.md) |
-| Pi & Hosting | [pi-integration](specs/pi-integration.md), [host-lifecycle](specs/host-lifecycle.md), [herdr-enhancement](specs/herdr-enhancement.md) |
+| Pi & Hosting | [pi-integration](specs/pi-integration.md), [host-lifecycle](specs/host-lifecycle.md) |
 | Tools & Remote | [terminal](specs/terminal.md), [resource-preview](specs/resource-preview.md), [connection-modules](specs/connection-modules.md) |
 
 ## Work state

@@ -26,7 +26,7 @@ export function isExternalSessionActivities(
   );
 }
 
-/** Count identities, not panes/processes; waiting for input is not active work. */
+/** Count each busy session once, excluding sessions waiting for input. */
 export function countBusySessions(
   managed: Readonly<Record<string, SessionRuntimeStatus>>,
   external: Readonly<ExternalSessionActivities>,

@@ -28,14 +28,11 @@ Isolated Linux checks on 2026-10-28 used Pi 1.3.0 and 1.4.0:
   contexts lack shell-running state and complete shell-lifetime events. `user_bash` is a
   short-circuiting interception chain, so adding an observer cannot reliably reconstruct them.
 
-Other inspected paths did not provide adoption or safe release. SDK/RPC expose runtimes owned by
-the caller, without attaching to an existing TUI or switching its live transport. Herdr 0.8.6
-(protocol 22, Pi integration v9) exposed reported agent activity and blocked prompts, without shell
-lifetime or conditional retirement. Its live server handoff preserves terminal processes during
-an update; it does not transfer Pi session ownership. Owning future sessions through a custom
-launcher would not adopt an already-running native process.
+SDK/RPC expose runtimes owned by the caller, without attaching to an existing TUI or switching its
+live transport. Owning future sessions through a custom launcher would not adopt an already-running
+native process.
 
-These observations explain the deferred decision in [[herdr-enhancement]] and [[pi-capability-gaps]].
+These observations explain the deferred decision in [[pi-capability-gaps]].
 Revisit when a public adoption or non-interrupting release interface becomes available. Process-tree
 or screen guesses and replacement shell execution add a separate lifecycle mechanism instead of
 establishing the missing public ownership boundary.

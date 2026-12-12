@@ -43,7 +43,7 @@ palette uses named swatch tiles with a visible selected state.
 | Models | Pi defaults, common scope/cycling, graphical model/provider configuration, and nearby login/logout under [[model-settings]]. |
 | MCP | Scoped native-file configuration, protected-value edits and explicit selected-worker Reload under [[mcp]]; not a connection inventory. |
 | Adapters | Unified enablement of externally configured GUI adapters under [[tool-presentations]]; not Pi extension execution management. |
-| System | Component versions, Docs/Changelog release references and unified update check; then `Host`, with `Herdr enhancement` followed by Host restart under [[host-lifecycle]]. |
+| System | Component versions, Docs/Changelog release references and unified update check, then `Host` with Restart and Sign out under [[host-lifecycle]]. |
 
 Pi controls follow [[pi-integration]]. A dedicated `Pi session settings` section and concise scope
 note (`Changes apply to the current session; Pi manages defaults and project overrides.`) separate
@@ -54,9 +54,7 @@ acknowledgment is never labelled Saved.
 System lists Pi, Extensions and Inspire in that order. Pi's Docs and Changelog links share its label
 row. Version-list links remain identifiable without hover; update commands use the file/path
 click-to-copy presentation without a persistent copy icon.
-`Herdr enhancement` shares the Host/restart card with the Restart action that applies it under
-[[herdr-enhancement]]. Footer utilities present INSΠRE version,
-optional install action, and Reset preferences on a single line.
+Footer utilities present INSΠRE version, optional install action, and Reset preferences on a single line.
 
 Category names and self-explanatory choices need no introductory text; descriptions explain scope or
 non-obvious behavior. The bounded category navigation has no separate search.
@@ -65,7 +63,7 @@ Titlebar needles is an opt-in persisted switch for installed-window animation. T
 brand toggles the same preference; refresh restores the saved choice. See [[design-system]] for motion.
 
 Reset preferences opens a confirmation dialog stating its exact scope, then patches the complete
-interface-default set (including Herdr, titlebar needles and session action order). Pi runtime
+interface-default set (including titlebar needles and session action order). Pi runtime
 settings, models, credentials, MCP servers, update observations, navigation curation, pane state,
 and other direct work state are unchanged.
 

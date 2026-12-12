@@ -1,4 +1,3 @@
-import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { PassThrough, Writable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -36,7 +35,6 @@ class SyntheticChild extends EventEmitter {
       done();
     },
   });
-  stdio = [this.stdin, this.stdout, this.stderr, new PassThrough()];
   reply(command: Command | undefined, extra: Record<string, unknown> = {}) {
     if (!command) throw new Error("No synthetic command to reply to");
     this.frame({
@@ -62,9 +60,7 @@ let diagnostics: Array<{ event: string; fields?: Record<string, unknown> }>;
 beforeEach(async () => {
   vi.useFakeTimers();
   child = new SyntheticChild();
-  boundary.spawn.mockReturnValue(
-    child as unknown as ChildProcessWithoutNullStreams,
-  );
+  boundary.spawn.mockReturnValue(child);
   boundary.signal.mockReset().mockResolvedValue(undefined);
   diagnostics = [];
   rpc = new PiRpcProcess({
@@ -283,45 +279,6 @@ describe("Pi RPC confirmed-exit writer fence", () => {
       expect(completed).toHaveBeenCalledOnce();
     },
   );
-
-  it("notifies the owner when protocol retirement fails without releasing its writer fence", async () => {
-    const stopError = new Error("synthetic stop could not be confirmed");
-    const transport = Object.assign(new SyntheticChild(), {
-      pid: 12346,
-      available: true,
-      ready: Promise.resolve(),
-      stop: vi.fn(async () => {
-        throw stopError;
-      }),
-    });
-    const worker = new PiRpcProcess({
-      cwd: "/synthetic",
-      createTransport: () => transport,
-    });
-    const exited = vi.fn();
-    const stopped = vi.fn();
-    worker.on("exit", exited);
-    worker.on("stopped", stopped);
-    await worker.start();
-
-    // A buffered extension response never confirms its write. The failed
-    // stop must notify Runtime without converting its exit fence to success.
-    vi.spyOn(transport.stdin, "write").mockReturnValueOnce(false);
-    const outcome = worker
-      .sendExtensionUiResponse({ id: "dialog", confirmed: true }, 5)
-      .catch((error: unknown) => error);
-    await vi.advanceTimersByTimeAsync(6);
-    const failure = await outcome;
-    if (!(failure instanceof PiRpcOutcomeUnknownError) || !failure.stopped)
-      throw new Error("Expected stopping unknown outcome");
-    await expect(failure.stopped).rejects.toBe(stopError);
-    expect(exited).toHaveBeenCalledExactlyOnceWith(failure);
-    expect(stopped).not.toHaveBeenCalled();
-    expect(worker.available).toBe(false);
-    await expect(worker.start()).rejects.toThrow(/still stopping/);
-    await expect(worker.stop()).rejects.toBe(stopError);
-    expect(transport.stop).toHaveBeenCalledOnce();
-  });
 
   it("holds the writer fence until exit despite failed signals and stream closure", async () => {
     const completed = vi.fn();
