@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.0.0 — 2026-12-13
+
+Changes since [v0.8.0](https://github.com/XWIlluDelu/pi-inspire/tree/v0.8.0).
+
+### Install and upgrade
+
+- Run `npx pi-inspire` or install `pi-inspire` globally and run `inspire`. The package uses your
+  existing Pi installation. This release was tested with Pi **1.10.0**.
+- If you installed the old `inspire-pi-gui` tarball globally, follow the
+  [upgrade instructions](docs/host.md#updating-inspire) before installing the new package.
+- The Host now starts Pi workers directly. Herdr integration and `INSPIRE_HERDR_ENV_EXCLUDE`
+  have been removed. [Terminal session sharing](docs/extensions.md#share-sessions-with-terminal-pi)
+  still works through `inspire pi` or the optional extension.
+- Updated `ws` to 8.23.2 to address [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+
+### Pi and the workbench
+
+- Inspire follows Pi's session directory settings. **Copy resume command** includes the custom
+  agent directory and returns to the original project when available.
+- Model search uses Pi's labels and ranking. Switching models in a running session uses Pi's
+  effort defaults. The unsupported **Previous model** shortcut has been removed.
+- Shell results explain when Pi could not save truncated output. **Edit in this session** can
+  reopen the latest prompt. Linux Trash works on more namespace mounts.
+- The sidebar hides an empty **Hidden** section and keeps session shortcuts current across
+  searches. Narrow panes keep file actions, PDF search, terminal controls and model settings accessible.
+
 ## 0.8.0 — 2026-11-21
 
 Changes since [v0.7.0](https://github.com/XWIlluDelu/pi-inspire/tree/v0.7.0).

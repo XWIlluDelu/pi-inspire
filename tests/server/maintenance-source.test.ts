@@ -44,7 +44,7 @@ async function fixture() {
   };
   await write(
     "package.json",
-    JSON.stringify({ name: "inspire-pi-gui", version: "0.6.5" }),
+    JSON.stringify({ name: "pi-inspire", version: "0.6.5" }),
   );
   const inspect = async (directory = root, missingGit = false) => {
     if (!missingGit) return inspectInspireSource(directory);
@@ -135,14 +135,14 @@ describe("installed Inspire source identity", () => {
   it("recognizes an installed package inside an unrelated Git checkout", async () => {
     const test = await fixture();
     await test.source();
-    const packageRoot = join(test.root, "node_modules/inspire-pi-gui");
+    const packageRoot = join(test.root, "node_modules/pi-inspire");
     await test.write(
-      "node_modules/inspire-pi-gui/build/server/index.js",
+      "node_modules/pi-inspire/build/server/index.js",
       "export {};\n",
     );
     await test.write(
-      "node_modules/inspire-pi-gui/package.json",
-      JSON.stringify({ name: "inspire-pi-gui", version: "0.6.6" }),
+      "node_modules/pi-inspire/package.json",
+      JSON.stringify({ name: "pi-inspire", version: "0.6.6" }),
     );
     await expect(test.inspect(packageRoot)).resolves.toEqual({
       kind: "package",

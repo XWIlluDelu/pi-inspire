@@ -1,7 +1,7 @@
 {
-  "name": "inspire-pi-gui",
-  "version": "0.8.0",
-  "description": "A cross-platform local web workbench for Pi Coding Agent",
+  "name": "pi-inspire",
+  "version": "1.0.0",
+  "description": "A browser workbench for Pi Coding Agent. Continue terminal sessions, review changes, and run project shells with your installed Pi.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -15,8 +15,11 @@
   "keywords": [
     "pi",
     "pi-coding-agent",
-    "local-first",
-    "web-ui"
+    "coding-agent",
+    "web-ui",
+    "gui",
+    "terminal",
+    "local-first"
   ],
   "bin": {
     "inspire": "inspire.mjs"
@@ -27,14 +30,6 @@
     "connections/",
     "deploy/",
     "dist/",
-    "docs/screenshots/command-palette-dark.png",
-    "docs/screenshots/conversation-dark.png",
-    "docs/screenshots/conversation-light.png",
-    "docs/screenshots/conversation-hydrangea-light.png",
-    "docs/screenshots/mobile-chimonanthus-light.png",
-    "docs/screenshots/resources-dark.png",
-    "docs/screenshots/settings-light.png",
-    "docs/screenshots/welcome-dark.png",
     "docs/extensions.md",
     "docs/examples/native-ui.ts",
     "extensions/attach-control.ts",
