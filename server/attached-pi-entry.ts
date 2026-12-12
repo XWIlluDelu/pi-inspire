@@ -1,7 +1,9 @@
 import { resolve } from "node:path";
 import type { AgentSessionRuntime } from "@earendil-works/pi-coding-agent";
 import { attachControlForSession } from "../extensions/attach-control.js";
+import { configuredModelScope, modelSettings } from "./model-catalog.js";
 import { piInstallation } from "./pi-installation.js";
+import { createPiSessionDirectoryResolver } from "./pi-session-directory.js";
 
 const args = process.argv.slice(2);
 if (
@@ -20,37 +22,24 @@ if (
     createMcpExtension,
     createToolSearchExtension,
     getAgentDir,
-    hasTrustRequiringProjectResources,
     InteractiveMode,
-    ProjectTrustStore,
-    resolveModelScopeWithDiagnostics,
     SessionManager,
-    SettingsManager,
   } = piInstallation.sdk;
   const agentDir = getAgentDir();
-  const trust = new ProjectTrustStore(agentDir);
+  const cwd = process.cwd();
+  const sessionDir = await createPiSessionDirectoryResolver()(cwd);
   const sessionManager = args[1]
-    ? SessionManager.open(resolve(args[1]))
-    : SessionManager.create(process.cwd());
+    ? SessionManager.open(resolve(args[1]), sessionDir)
+    : SessionManager.create(cwd, sessionDir);
 
   let runtime: AgentSessionRuntime;
   const attachControl = attachControlForSession(() => runtime.session);
   runtime = await createAgentSessionRuntime(
     async ({ cwd, agentDir, sessionManager, sessionStartEvent }) => {
-      const settingsManager = SettingsManager.create(cwd, agentDir, {
-        projectTrusted: false,
-      });
-      // A saved denial takes precedence. Without a saved decision honor Pi's
-      // global default, and leave projects requiring a trust prompt untrusted.
-      settingsManager.setProjectTrusted(
-        trust.get(cwd) ??
-          (!hasTrustRequiringProjectResources(cwd) ||
-            settingsManager.getDefaultProjectTrust() === "always"),
-      );
       const services = await createAgentSessionServices({
         cwd,
         agentDir,
-        settingsManager,
+        settingsManager: modelSettings(cwd, agentDir),
         modelRuntimeSignal: AbortSignal.timeout(15_000),
         resourceLoaderOptions: {
           extensionFactories: [
@@ -80,28 +69,18 @@ if (
           ],
         },
       });
-      const patterns = settingsManager.getEnabledModels() ?? [];
-      const scoped = patterns.length
-        ? (
-            await resolveModelScopeWithDiagnostics(
-              patterns,
-              services.modelRuntime,
-              { signal: AbortSignal.timeout(15_000) },
-            )
-          ).scopedModels
-        : [];
+      const { scopedModels, selected } = await configuredModelScope(
+        services,
+        AbortSignal.timeout(15_000),
+      );
       const initial = sessionManager.buildSessionContext().messages.length
         ? undefined
-        : (scoped.find(
-            ({ model }) =>
-              model.provider === settingsManager.getDefaultProvider() &&
-              model.id === settingsManager.getDefaultModel(),
-          ) ?? scoped[0]);
+        : selected;
       const result = await createAgentSessionFromServices({
         services,
         sessionManager,
         sessionStartEvent,
-        scopedModels: scoped,
+        scopedModels,
         model: initial?.model,
         thinkingLevel: initial?.thinkingLevel,
       });

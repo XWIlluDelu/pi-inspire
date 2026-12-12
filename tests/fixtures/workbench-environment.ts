@@ -33,7 +33,6 @@ export async function prepareWorkbenchEnvironment(
       defaultModel: "offline",
       defaultThinkingLevel: "medium",
       defaultProjectTrust: "always",
-      enableInstallTelemetry: false,
       packages: [],
       extensions: [resolve("tests/fixtures/pi-workbench-provider.ts")],
       skills: [],

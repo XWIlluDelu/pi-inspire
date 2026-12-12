@@ -125,13 +125,6 @@ type ProjectionReconcileHandler = (
   result: ProjectionReconcileResult,
 ) => Promise<void>;
 
-interface ProjectionEntryTarget {
-  id: string;
-  parentId: string | null;
-  type: string;
-  role?: string;
-}
-
 function fingerprintOfSpan(
   hash: Hash,
   length: number,
@@ -607,10 +600,10 @@ class SessionEntryIndex {
   get messages(): readonly unknown[] {
     return this.currentMessages;
   }
-  get model(): unknown {
+  get model() {
     return this.currentModelSelection.fallback;
   }
-  selectedModel(virtualModels: readonly ModelOption[]): unknown {
+  selectedModel(virtualModels: readonly ModelOption[]) {
     return selectedBranchModel(this.currentModelSelection, virtualModels);
   }
   get thinkingLevel(): string {
@@ -738,18 +731,8 @@ class SessionEntryIndex {
     return false;
   }
 
-  entry(id: string): ProjectionEntryTarget | null {
-    const found = this.currentEntriesById.get(id);
-    if (!found) return null;
-    return {
-      id: found.id,
-      parentId: found.parentId,
-      type: found.type,
-      ...(found.type === "message" &&
-      typeof (found.message as { role?: unknown }).role === "string"
-        ? { role: (found.message as { role: string }).role }
-        : {}),
-    };
+  entry(id: string): Readonly<SessionEntry> | null {
+    return this.currentEntriesById.get(id) ?? null;
   }
 
   /** Committed append suffix after an operation's admitted durable tail. */
@@ -824,6 +807,7 @@ class SessionEntryIndex {
               cancelled: shell.cancelled,
               truncated: shell.truncated,
               fullOutputPath: shell.fullOutputPath,
+              fullOutputError: shell.fullOutputError,
               excludeFromContext: shell.excludeFromContext,
             },
           }

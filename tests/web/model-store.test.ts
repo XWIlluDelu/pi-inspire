@@ -101,7 +101,7 @@ it("serializes active cycle actions and does not wait for retired actions to fin
   expect(calls).toEqual([{ sessionId: "s1" }, { sessionId: "s1" }]);
   expect(store.getState().thinkingLevel).toBe("high");
 
-  const old = store.cycleModel(1);
+  const old = store.cycleModel();
   const queued = store.cycleThinking();
   await vi.waitFor(() => expect(calls).toHaveLength(3));
   await store.openSession("s2");
@@ -109,7 +109,7 @@ it("serializes active cycle actions and does not wait for retired actions to fin
   held.resolve({ body: { model: second, thinkingLevel: "high" } });
   await Promise.all([old, queued]);
   expect(calls.slice(2)).toEqual([
-    { sessionId: "s1", direction: 1 },
+    { sessionId: "s1" },
     { sessionId: "s2", level: "minimal" },
   ]);
   expect(store.getState()).toMatchObject({

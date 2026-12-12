@@ -122,7 +122,7 @@ it.each([false, true])(
       );
       await vi.waitFor(() => expect(store!.getState().connection).toBe("open"));
       const before = commands.length;
-      await store.cycleModel(1);
+      await store.cycleModel();
       expect(store.getState()).toMatchObject({
         model: { provider: "global-native", id: "b" },
         thinkingLevel: "low",
@@ -134,18 +134,10 @@ it.each([false, true])(
         entered: scoped ? "high" : "medium",
         source: "cycle",
       });
-      await store.cycleModel(-1);
-      expect(store.getState()).toMatchObject({
-        model: { id: "b" },
-        thinkingLevel: "low",
-      });
       expect((await runtime.snapshot(id)).active).toMatchObject({
         model: { id: "b" },
         thinkingLevel: "low",
       });
-      expect(store.getState().live.notices.at(-1)?.text).toContain(
-        "forward model cycling",
-      );
       await store.setThinkingLevel("high");
       expect(store.getState().thinkingLevel).toBe("high");
       expect((await runtime.snapshot(id)).active?.thinkingLevel).toBe("high");

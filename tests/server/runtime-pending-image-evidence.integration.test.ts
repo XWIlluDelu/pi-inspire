@@ -18,7 +18,6 @@ it("reads an append cursor and image identities without transporting a large nat
     join(config, "settings.json"),
     JSON.stringify({
       defaultProjectTrust: "never",
-      enableInstallTelemetry: false,
       packages: [],
       extensions: [],
       skills: [],

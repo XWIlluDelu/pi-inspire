@@ -41,7 +41,6 @@ async function fixture(trust: "always" | "never", enabled?: boolean) {
     globalPath,
     JSON.stringify({
       defaultProjectTrust: trust,
-      enableInstallTelemetry: false,
       cacheWarming: "off",
       ...(enabled === undefined ? {} : { retry: { enabled } }),
       compaction: { enabled: true },

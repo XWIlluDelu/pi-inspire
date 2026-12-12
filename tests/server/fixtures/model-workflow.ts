@@ -6,7 +6,7 @@ import { nativePiWorkspace, stubNativePiEnvironment } from "./native-pi.js";
 
 export async function modelWorkflowFixture() {
   const workspace = await nativePiWorkspace("inspire-model-workflow-", {});
-  const { root, agent, sessions } = workspace;
+  const { root, agent } = workspace;
   const events = join(root, "events");
   stubNativePiEnvironment({
     ...workspace.env,
@@ -23,7 +23,6 @@ export async function modelWorkflowFixture() {
       compaction: { enabled: false },
       cacheWarming: "off",
       retry: { enabled: false },
-      enableInstallTelemetry: false,
     }),
   );
   const trusted = join(root, "trusted");
@@ -44,5 +43,5 @@ export async function modelWorkflowFixture() {
     );
   }
   new ProjectTrustStore(agent).set(trusted, true);
-  return { root, agent, sessions, events, trusted, untrusted };
+  return { ...workspace, events, trusted, untrusted };
 }

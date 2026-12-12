@@ -4,8 +4,10 @@ import type { SessionEntry } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it } from "vitest";
 import {
   defaultModelOption,
+  modelOption,
   modelSettings,
 } from "../../server/model-catalog.js";
+import { commonModelOptions } from "../../server/model-settings.js";
 import {
   hasTrustRequiringProjectResources,
   ProjectTrustStore,
@@ -17,6 +19,17 @@ import {
 import { nativePiWorkspace } from "./fixtures/native-pi.js";
 
 describe("new-session model catalog", () => {
+  it("keeps Pi's preferred model for fuzzy Common rules after projection", async () => {
+    const models = [
+      { provider: "local", id: "qwen-draft", rank: 3, label: "draft" },
+      { provider: "local", id: "qwen-35b", rank: 0, label: "preset" },
+    ].map(modelOption);
+    expect(models[1]?.label).toBe("preset");
+    expect(await commonModelOptions(["local/qwen"], models)).toEqual([
+      { provider: "local", id: "qwen-35b" },
+    ]);
+  });
+
   it("honors parent and workspace trust refusals without protected resources", async () => {
     const { root, agent, cwd } = await nativePiWorkspace(
       "inspire-model-trust-",

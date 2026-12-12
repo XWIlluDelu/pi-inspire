@@ -45,7 +45,6 @@ export function isolatedTestEnvironment(
     PI_CODING_AGENT_SESSION_DIR: path.join(root, "sessions"),
     PI_OFFLINE: "1",
     PI_SKIP_VERSION_CHECK: "1",
-    PI_TELEMETRY: "0",
     // Retain system runtime locations, never user module paths or caches.
     ...(windows && systemRoot
       ? {

@@ -1,6 +1,6 @@
 import type { SessionEntry } from "@earendil-works/pi-coding-agent";
-import { isBranchEditTarget } from "../shared/branch-node-actions.js";
 import type { BranchNodeRole, BranchTreeNode, BranchTreeQuery } from "../shared/contracts.js";
+import { shellRecordParts } from "../shared/shell-record.js";
 import { userMessagePreviewText } from "../shared/user-message.js";
 import { requestError } from "./request-error.js";
 import { projectSafeValue } from "./safe-projection.js";
@@ -111,22 +111,7 @@ function* branchTextParts(
   )
     return;
   if (entry.type === "message" && entry.message.role === "bashExecution") {
-    const message = entry.message;
-    const command = `${message.excludeFromContext ? "!!" : "!"}${message.command}`;
-    yield* [
-      command,
-      message.output,
-      message.cancelled
-        ? "Cancelled"
-        : message.exitCode !== undefined
-          ? `Exit ${message.exitCode}`
-          : "Finished",
-      message.excludeFromContext
-        ? "Excluded from context"
-        : "Included in context",
-      message.truncated ? "Output truncated" : "",
-      message.fullOutputPath ? `Full output: ${message.fullOutputPath}` : "",
-    ].filter(Boolean);
+    yield* shellRecordParts(entry.message);
     return;
   }
   const content =
@@ -279,6 +264,14 @@ function sessionTreeIndex(entries: readonly SessionEntry[]) {
   return index;
 }
 
+/** Pi edits a user or custom message from its parent, even at the current leaf. */
+export function isBranchEditTarget(entry: SessionEntry): boolean {
+  return (
+    entry.type === "custom_message" ||
+    (entry.type === "message" && entry.message.role === "user")
+  );
+}
+
 export function projectHistoryPoint(
   entries: readonly SessionEntry[],
   entry: SessionEntry,
@@ -292,11 +285,6 @@ export function projectHistoryPoint(
     text.length > BRANCH_SNIPPET_CHARS
       ? `${text.slice(0, BRANCH_SNIPPET_CHARS - 1)}…`
       : text;
-  const target = {
-    ...entry,
-    role: entry.type === "message" ? entry.message.role : undefined,
-  };
-  const edit = isBranchEditTarget(target);
   return {
     id: entry.id,
     parentId: entry.parentId,
@@ -310,7 +298,7 @@ export function projectHistoryPoint(
     timestamp: entry.timestamp,
     active,
     leaf,
-    canEdit: edit,
+    canEdit: isBranchEditTarget(entry),
     canFork: role === "user",
   };
 }
@@ -406,11 +394,7 @@ export function boundedEditableText(
   entry: SessionEntry,
   maxChars: number,
 ): string {
-  const target = {
-    ...entry,
-    role: entry.type === "message" ? entry.message.role : undefined,
-  };
-  if (!isBranchEditTarget(target))
+  if (!isBranchEditTarget(entry))
     throw requestError("That entry is not editable", 409);
   const content = branchEntryContent(entry);
   const text =

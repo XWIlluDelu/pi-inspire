@@ -66,6 +66,7 @@ import {
 } from "./operation-receipts.js";
 import { resolveProjectDirectory } from "./paths.js";
 import { installedPiChangelog } from "./pi-changelog.js";
+import { getAgentDir } from "./pi-runtime.js";
 import type { PreferencesStore } from "./preferences.js";
 import {
   invalidateProjectFiles,
@@ -879,7 +880,10 @@ export function createInspireServer(deps: AppDependencies): {
       "'" +
       value.replaceAll("'", process.platform === "win32" ? "''" : "'\\''") +
       "'";
-    const command = `pi --session ${quote(session.path)}`;
+    const agentDir = process.env.PI_CODING_AGENT_DIR
+      ? ` --agent-dir ${quote(resolve(getAgentDir()))}`
+      : "";
+    const command = `pi --session ${quote(session.path)}${agentDir}`;
     const projectDirectoryMissing = await resolveProjectDirectory(
       session.cwd,
     ).then(
@@ -1008,18 +1012,8 @@ export function createInspireServer(deps: AppDependencies): {
     await deps.runtime.clearPending(body.sessionId);
     return { ok: true };
   });
-  jsonRoute(
-    app,
-    routes.cycleModel,
-    async ({ body: { sessionId, direction } }) => {
-      if (direction !== 1)
-        throw requestError(
-          "This Pi version exposes only forward model cycling over RPC. Select a model in the picker instead.",
-          409,
-          { code: "PI_CAPABILITY_UNAVAILABLE" },
-        );
-      return (await deps.runtime.cycleModel(sessionId)) ?? null;
-    },
+  jsonRoute(app, routes.cycleModel, ({ body }) =>
+    deps.runtime.cycleModel(body.sessionId),
   );
   jsonRoute(app, routes.setModel, ({ body }) =>
     deps.runtime.setModel(body.sessionId, body.provider, body.modelId),

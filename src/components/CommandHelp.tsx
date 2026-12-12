@@ -133,13 +133,7 @@ export function CommandHelp({
     {
       title: "Models",
       rows: [
-        [
-          [
-            modelCycleShortcut("next-model"),
-            modelCycleShortcut("previous-model"),
-          ],
-          "Next / previous common model",
-        ],
+        [modelCycleShortcut("next-model"), "Next model"],
         [modelCycleShortcut("thinking"), "Cycle supported thinking levels"],
       ],
     },
