@@ -78,7 +78,7 @@ describe("branch request view ownership", () => {
       branchActionId: null,
       branchTreeError: null,
       error: null,
-      sessionActionError: "selection failed",
+      sessionActionError: { message: "selection failed" },
     });
   });
 

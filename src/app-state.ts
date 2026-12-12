@@ -43,6 +43,8 @@ interface ContextUsage {
   percent: number | null;
 }
 
+export type SessionSelectionAction = "open" | "create" | "deselect";
+
 export type NativeCommandActivityStatus =
   | "running"
   | "success"
@@ -221,9 +223,7 @@ export interface AppState extends WorkspaceBrowserState, FileInspectionState {
   /** Current operation, retained after failure so retry copy stays truthful. */
   sessionListOperation: "reset" | "older" | "refresh" | null;
   sessionListError: string | null;
-  /** Selection failures stay with the session navigation/start surface rather
-   * than competing with transcript integrity errors in the topbar. */
-  sessionActionError: string | null;
+  sessionActionError: { action: SessionSelectionAction; message: string } | null;
   /** Downloads outlive their dialog; reopening observes the same pending export. */
   exportingSessions: Record<
     string,

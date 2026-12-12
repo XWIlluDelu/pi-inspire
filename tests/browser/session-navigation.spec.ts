@@ -91,7 +91,7 @@ test("search pages to older sessions and moves focus through keyboard selection"
   }
   await expect(empty).toContainText("No sessions");
   await search.fill("failed-fixture-query");
-  await expect(page.locator(".nav__pagination-status")).toContainText(
+  await expect(page.locator(".nav__pagination-status")).toHaveText(
     "Search is unavailable",
   );
   await expect(empty).toBeHidden();

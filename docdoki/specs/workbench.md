@@ -242,7 +242,7 @@ Give daily Pi work a conversation-centered interface with accessible session, fi
   and searching/clearing leaves both active-session and start drafts intact.
 
 - Older chronological history is reached with an explicit `Load older sessions` control, never
-  implicit scrolling. It reports the number of server rows consumed out of the query total, exposes
+  implicit scrolling. Once the total is known it reports server rows consumed out of that total, exposes
   loading/retry/end states to keyboard and assistive technology, and sits below the chronological
   groups before Hidden. Search and explicit refresh restart at offset zero. Loading older appends
   in server order. Supplemental reads cover pending and confirmed curation, plus selected and live
@@ -294,8 +294,9 @@ Give daily Pi work a conversation-centered interface with accessible session, fi
 
   A missing project directory offers the explicit creation path in [[session-continuity]]. An
   invalid or inaccessible directory instead shows its own retryable error and blocks Start, even
-  when a model was chosen manually. Failed open/create operations stay in the navigation and start
-  surfaces without replacing a transcript integrity error.
+  when a model was chosen manually. Creation errors stay with the form. A failed switch shows one
+  dismissible notice even with navigation closed. The next selection clears it. Neither replaces
+  a transcript integrity error.
 
 - Type a project directory or browse the Host filesystem through authenticated, session-independent
   reads. Paths use the Host's separators. POSIX exposes `/`; Windows lists assigned drive names

@@ -52,12 +52,13 @@ it.each([404, 409] as const)(
     });
     const { store } = await initStore();
     await vi.waitFor(() => expect(ids(store)).toEqual(["s1", "s9"]));
+    await store.catalog.load("session");
     await store.openSession("s9");
     expect(store.getState()).toMatchObject({
       sessionId: "s1",
       sessionSelectionPending: false,
       error: null,
-      sessionActionError: error,
+      sessionActionError: { action: "open", message: error },
     });
     await vi.waitFor(() =>
       expect(ids(store)).toEqual(removed ? ["s1"] : ["s1", "s9"]),
@@ -254,21 +255,31 @@ it.each([false, true])(
   },
 );
 
-it("keeps renamed shortcuts current outside the sidebar search", async () => {
+it("keeps shortcuts current across searches, renames and refreshes", async () => {
+  const renamed = { ...recent, title: "Renamed" };
   const { store } = await installCatalog(
-    ({ query }) => summary(query ? [] : [recent]),
+    ({ query }) => {
+      if (!query) return summary([recent]);
+      const hit = { ...renamed, matchSnippet: "notes" };
+      return summary(query === "notes" ? [hit] : []);
+    },
     {
-      routes: (url) =>
-        url === "/api/sessions/rename" ? { body: { ok: true } } : undefined,
+      routes: (url) => {
+        if (url === "/api/sessions/refresh" || url === "/api/sessions/rename")
+          return { body: { ok: true } };
+        if (url === "/api/sessions/by-id") return summary([]);
+      },
     },
   );
   await vi.waitFor(() => expect(ids(store)).toEqual([recent.id]));
-  await store.catalog.load("other project");
+  await store.catalog.load("notes");
+  await store.catalog.load("other");
+  expect(store.getState().sessions).toEqual([renamed]);
   await store.sessionManagement.renameSession(recent.id, "Updated");
-  expect(store.getState().sessions.map(({ title }) => title)).toEqual([
-    "Updated",
-  ]);
+  expect(store.getState().sessions).toEqual([{ ...recent, title: "Updated" }]);
   expect(store.getState().sessionMatches).toEqual([]);
+  await store.catalog.refresh();
+  await vi.waitFor(() => expect(ids(store)).toEqual([]));
 });
 
 it("applies a late rename only to the session it targeted", async () => {
