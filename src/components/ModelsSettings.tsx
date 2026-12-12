@@ -235,9 +235,11 @@ export function ModelsSettings({
             editor?.kind === "provider" &&
             !editor.value
           ) {
-            if (declarationsRef.current) declarationsRef.current.open = true;
             selectDeclaration(declarationKey(edit.id));
-            return () => addModelRef.current ?? addProviderRef.current;
+            return () => {
+              if (declarationsRef.current) declarationsRef.current.open = true;
+              return addModelRef.current ?? addProviderRef.current;
+            };
           }
           if (edit.kind === "model") {
             selectDeclaration(
@@ -285,8 +287,6 @@ export function ModelsSettings({
     return entry?.name ?? model.id;
   };
   const savedModel = snapshot?.saved.defaultModel;
-  const savedKey = savedModel && modelIdentityKey(savedModel);
-  const savedAvailable = Boolean(savedKey && models.available.has(savedKey));
   const preferencesUnavailable = readFailed || Boolean(snapshot?.settingsError);
   const configurationUnavailable = readFailed || Boolean(snapshot?.configError);
   const projectModelOverride = snapshot?.projectOverrides.some(
@@ -401,9 +401,9 @@ export function ModelsSettings({
     (count, provider) => count + provider.models.length,
     0,
   );
-  const customConfiguration = (
+  const customConfiguration = providersWithDeclarations.length > 0 && (
     <details
-      className="models-advanced-providers"
+      className="models-settings models-advanced-providers"
       key={settingsOwner}
       ref={declarationsRef}
     >
@@ -733,26 +733,23 @@ export function ModelsSettings({
                     description={
                       preferencesUnavailable
                         ? undefined
-                        : savedModel
-                          ? [
-                              !savedAvailable
-                                ? "Saved, but not in the current model list."
-                                : null,
-                              projectModelOverride && projectModel
-                                ? `This project uses ${modelName(projectModel)}.`
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(" ") || undefined
-                          : "Choose a model above to set it as the default."
+                        : !savedModel
+                          ? "Choose a model above to set it as the default."
+                          : projectModelOverride && projectModel
+                            ? `This project uses ${modelName(projectModel)}.`
+                            : undefined
+                    }
+                    status={
+                      savedModel &&
+                      !models.available.has(modelIdentityKey(savedModel))
+                        ? "Saved, but not in the current model list."
+                        : undefined
                     }
                   >
                     {savedModel ? (
                       <div
                         className="models-default-value"
-                        title={`${savedModel.provider}/${savedModel.id}${
-                          !savedAvailable ? " · Not currently available" : ""
-                        }`}
+                        title={`${savedModel.provider}/${savedModel.id}`}
                       >
                         <span className="models-default-value__identity">
                           <span className="models-default-value__name">
@@ -762,11 +759,6 @@ export function ModelsSettings({
                             {savedModel.provider}/{savedModel.id}
                           </span>
                         </span>
-                        {!savedAvailable ? (
-                          <span className="models-default-value__warning">
-                            · Not available now
-                          </span>
-                        ) : null}
                         <ConfigurationAction
                           label="Clear default model"
                           icon={X}
@@ -963,7 +955,7 @@ export function ModelsSettings({
               </button>
             }
           >
-            <div className="models-settings">{customConfiguration}</div>
+            {customConfiguration}
           </SettingsSection>
         ) : null}
       </div>

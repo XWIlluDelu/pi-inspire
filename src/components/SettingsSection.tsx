@@ -78,7 +78,7 @@ export function SettingsSection({
           <p className="settings__section-desc">{description}</p>
         ) : null}
       </div>
-      <div className="settings__card">{children}</div>
+      {children && <div className="settings__card">{children}</div>}
     </section>
   );
 }
