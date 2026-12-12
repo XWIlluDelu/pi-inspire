@@ -19,7 +19,7 @@ interface PackageNotice {
 const projectRoot = resolve(import.meta.dirname, "..");
 const licenseOverrides = new Map<string, string>([
   [
-    "@earendil-works/pi-tui@1.5.0",
+    "@earendil-works/pi-tui@1.10.0",
     resolve(projectRoot, "scripts/licenses/earendil-works-pi-MIT.txt"),
   ],
   [

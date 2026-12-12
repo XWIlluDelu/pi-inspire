@@ -14,7 +14,6 @@ import {
   type HostRootsResponse,
   isBusyRunState,
   type LiveTranscript,
-  type ModelOption,
   type ModelSelectionResponse,
   type PendingRecovery,
   type PromptAcceptedResponse,
@@ -770,7 +769,7 @@ export class AppStore {
       runtimeSettings: active?.runtimeSettings ?? null,
       readOnlyReason: active?.readOnlyReason ?? null,
       cwd,
-      model: (active?.model as AppState["model"]) ?? null,
+      model: active?.model ?? null,
       modelDiscovery: active?.modelDiscovery ?? null,
       thinkingLevel:
         typeof active?.thinkingLevel === "string"
@@ -778,9 +777,7 @@ export class AppStore {
           : this.state.thinkingLevel,
       commonModels:
         active?.commonModels ?? (sessionChanged ? [] : this.state.commonModels),
-      availableModels: Array.isArray(active?.availableModels)
-        ? (active.availableModels as ModelOption[])
-        : this.state.availableModels,
+      availableModels: active?.availableModels ?? this.state.availableModels,
       commands: Array.isArray(active?.commands)
         ? (active.commands as PiCommand[])
         : [],
@@ -2156,9 +2153,7 @@ export class AppStore {
     pending: Promise<void>;
   } | null = null;
 
-  private queueModelCycle = (
-    run: (owns: () => boolean) => Promise<void>,
-  ): Promise<void> => {
+  private queueModelCycle = (run: () => Promise<void>): Promise<void> => {
     const sessionId = this.state.sessionId;
     if (!sessionId) return Promise.resolve();
     const selection = this.selectionGeneration;
@@ -2178,7 +2173,7 @@ export class AppStore {
         transport,
         pending: Promise.resolve(),
       };
-    const guarded = () => (owns() ? run(owns) : Promise.resolve());
+    const guarded = () => (owns() ? run() : Promise.resolve());
     const result = this.modelCycleQueue.pending.then(guarded, guarded);
     this.modelCycleQueue.pending = result;
     return result;
@@ -2198,12 +2193,9 @@ export class AppStore {
     );
   };
 
-  cycleModel = (direction: 1 | -1): Promise<void> =>
-    this.queueModelCycle(async (owns) => {
-      const api = this.api,
-        sessionId = this.state.sessionId;
-      const selection = this.selectionGeneration;
-      if (!api || !sessionId || this.state.readOnlyReason) return;
+  cycleModel = (): Promise<void> =>
+    this.queueModelCycle(async () => {
+      if (this.state.readOnlyReason) return;
       if (this.visibleSessionIsExternal()) {
         this.notify(
           "info",
@@ -2211,26 +2203,13 @@ export class AppStore {
         );
         return;
       }
-      try {
-        // Pi owns scope order, thinking defaults and model_select effects.
-        await api.json("cycleModel", { body: { sessionId, direction } });
-        if (!owns()) return;
-        await this.resync(sessionId, selection);
-        if (owns() && this.state.model)
-          this.preferences.rememberModel({
-            provider: this.state.model.provider,
-            id: this.state.model.id,
-          });
-      } catch (error) {
-        if (!owns()) return;
-        if (error instanceof ApiError && error.status === 401)
-          this.handleAuthFailure();
-        else
-          this.notify(
-            "warning",
-            error instanceof Error ? error.message : "Failed to cycle model",
-          );
-      }
+      await this.reportSelectionChange(() =>
+        this.changeNativeSetting(
+          "model",
+          "Failed to cycle model",
+          (api, sessionId) => api.json("cycleModel", { body: { sessionId } }),
+        ),
+      );
     });
 
   cycleThinking = (): Promise<void> =>

@@ -44,7 +44,6 @@ async function harness() {
       skills: [],
       prompts: [],
       themes: [],
-      enableInstallTelemetry: false,
     }),
   );
   const moduleUrl = (name: string) =>

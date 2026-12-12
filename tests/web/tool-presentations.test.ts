@@ -255,6 +255,21 @@ describe("shipped Pi tool rules", () => {
       ]);
     },
   );
+  it("preserves the save failure when replacing Pi's trailing Bash notice", () => {
+    const presentation = toolPresentationRegistry.resolve({
+      call: call("bash", { command: "seq 3000" }),
+      result: result(
+        "3000\n\n[Showing lines 1001-3000 of 3000. Could not save the full output: ENOSPC]",
+        { truncation: { truncated: true }, fullOutputError: "ENOSPC" },
+      ),
+    });
+    expect(presentation?.blocks()?.at(-1)).toEqual({
+      type: "notice",
+      text: expect.stringContaining("ENOSPC"),
+      tone: "warning",
+    });
+  });
+
   it("keeps Codemode's native script, result image and full-output reader on the selected lazy rule", () => {
     const presentation = toolPresentationRegistry.resolve({
       call: call("codemode", {

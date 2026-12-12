@@ -172,6 +172,8 @@ export interface ModelOption {
   provider: string;
   id: string;
   name?: string;
+  rank?: number;
+  label?: string;
   reasoning?: boolean;
   virtual?: boolean;
   thinkingLevelMap?: Partial<Record<ThinkingLevel, string | null>>;
@@ -286,6 +288,8 @@ function modelOption(
     provider: model.provider,
     id: model.id,
     name: model.name,
+    rank: model.rank,
+    label: model.label,
     reasoning: model.reasoning,
     ...(model.api === "pi-virtual" ? { virtual: true } : {}),
     ...(model.thinkingLevelMap

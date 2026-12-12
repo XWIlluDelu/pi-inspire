@@ -79,7 +79,8 @@ describe("saved entry content", () => {
           output,
           exitCode: 7,
           cancelled: false,
-          truncated: false,
+          truncated: true,
+          fullOutputError: "No space left on device",
           excludeFromContext,
           timestamp: 1,
         },
@@ -90,6 +91,7 @@ describe("saved entry content", () => {
         `${excludeFromContext ? "!!" : "!"}printf shell-marker`,
       );
       expect(text).toContain("Exit 7");
+      expect(text).toContain("No space left on device");
       expect(text).toContain(
         excludeFromContext ? "Excluded from context" : "Included in context",
       );

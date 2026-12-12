@@ -15,6 +15,7 @@ import {
   ModelRuntime,
   SessionManager,
 } from "./pi-runtime.js";
+import { modelRefreshWarning } from "./pi-startup-diagnostics.js";
 
 // A short-lived SDK process, not an RPC worker: no bindExtensions, session_start,
 // prompt or persistent SessionManager. User factories still execute natively.
@@ -66,12 +67,11 @@ async function discover(cwd: string, validationPath?: string) {
   const refresh = await runtime.refresh({
     signal: AbortSignal.timeout(12_000),
   });
-  if (runtime.getError())
-    throw new Error("Pi model configuration could not load");
+  const warning = modelRefreshWarning(refresh, runtime.getError());
   const { session } = await createModelPreview(services);
   try {
     const loader = services.resourceLoader;
-    const models = (await runtime.getAvailable()).map(modelOption);
+    const models = runtime.getAvailableSnapshot().map(modelOption);
     const defaults = {
       cwd,
       model: defaultModelOption(session.model),
@@ -89,8 +89,7 @@ async function discover(cwd: string, validationPath?: string) {
       warnings.push(
         "Some Pi extensions could not load; their models may be unavailable.",
       );
-    if (refresh.aborted || refresh.errors.size)
-      warnings.push("Model refresh incomplete; showing Pi's available models.");
+    if (warning) warnings.push(warning);
     return {
       models,
       enabledModelPatterns: settings.getEnabledModels() ?? [],

@@ -46,11 +46,11 @@ uncertain delivery survive Host restarts and session deletion. See [uploaded-fil
 Search includes earlier and alternate history. Open a point to preview it, then **Back to history**
 to restore the search and position. **Switch branch…** in the title menu opens the same outline.
 
-- **Continue / Edit in this session** changes the continuation point. **Carry branch summary**
-  includes a summary with optional instructions. A confirmation protects an existing draft when an
-  edit would replace it. Pi's skip-summary-prompt setting also applies here. Input added while a
-  summary is pending stays in the draft. **Restore saved position** in the notice or palette
-  returns to the latest saved point.
+- **Continue / Edit in this session** changes the continuation point. Edit reopens the selected
+  input in the composer, even at the tip of the branch. Confirm before replacing a draft.
+  **Carry branch summary** accepts optional instructions. Pi's skip-summary-prompt setting
+  applies here. Input added while a summary is pending stays in the draft. **Restore saved
+  position** in the notice or palette returns to the latest saved point.
 - **Fork into new session** copies up to the selected user input and restores that input's text
   and saved images for editing. **Clone into new session** includes its selected endpoint and opens
   an empty draft. The title menu and palette can also clone the current branch.
@@ -63,10 +63,11 @@ recorded history while the source continues running. For extension lifecycle dif
 
 ## Models and thinking
 
-The picker displays cached choices while refreshing the current worker's catalog. A failed refresh
-keeps cached choices available. Selecting a model follows Pi's effort defaults unless you chose a
-level explicitly. For example, an explicit `xhigh` becomes `high` on a model that supports through
-`high`. New sessions inherit visible model and effort choices or preview Pi's workspace defaults.
+The picker and `/model` search Pi's labels as well as names and IDs. Pi's rank helps order similar
+matches. A refresh keeps cached choices visible and reports configuration and provider errors.
+New sessions inherit visible choices or preview Pi's workspace defaults. In New, a manually chosen
+effort is preserved when supported. For example, `xhigh` becomes `high` on a model that supports
+up to `high`. Switching models in a running session follows Pi's effort defaults.
 A virtual **Router** stays selected when a physical model answers. If a router disappears,
 reopened sessions use Pi's physical-response recovery.
 
@@ -82,12 +83,10 @@ there. Project settings and per-model thinking preferences retain their native p
 `enabledModels` patterns and optional thinking suffixes. The picker lists matches first and
 keeps the rest searchable. Changing defaults leaves the open session's selection intact.
 
-**Next model**, **Previous model** and **Cycle thinking level** appear in palette search and
-`/hotkeys`. Their shortcuts are Ctrl+⌘+M/P/R on macOS and Alt+Shift+M/P/R elsewhere.
-Next model uses the owned worker's cycle order and effort defaults. Pi RPC currently lacks previous
-model cycling. For owned workers, Pi also performs the thinking cycle. An attached Pi uses the
-thinking setter for the same gesture. Cycle shortcuts work
-from a message draft and respect open completions, dialogs, other editors and composition input.
+**Next model** and **Cycle thinking level** appear in palette search and `/hotkeys`. Use
+Ctrl+⌘+M and Ctrl+⌘+R on macOS or Alt+Shift+M and Alt+Shift+R elsewhere. Pi controls the
+cycle order and effort defaults. With a connected terminal Pi, cycle models in the terminal.
+Shortcuts respect open completions, dialogs, other editors and composition input.
 
 Provider and model forms edit Pi's `models.json`, follow existing symlinks and preserve fields
 outside the form. Invalid files and concurrent edits are reported before saving. Removing a
@@ -115,8 +114,8 @@ file write. Repair a reported invalid settings file before Reload.
 Send `!pwd` to run a shell command through an Inspire-owned Pi and include its result in subsequent
 model context. Use `!!git status --short` to record and display output outside model context. Both
 use Pi's working directory and Bash extension hooks. The shell card streams output, shows exit or
-cancellation status, and offers **View full output** for truncated results. The input and result
-remain in History after reopening. Shell input accepts text only.
+cancellation status and offers **View full output** when Pi saves a truncated result. If saving
+fails, the card shows why. History retains the command and result. Shell input accepts text only.
 
 One native shell can run alongside model work or compaction. Send remains available during a
 shell-only run. **Stop** or Escape interrupts model work or compaction first, then a remaining
@@ -171,7 +170,8 @@ means the Host still has an older Pi version loaded. Reload the session to apply
 
 ## Sessions and terminal use
 
-Choose **Copy resume command** in the palette and run it in the project folder to open terminal Pi.
+Choose **Copy resume command** in the palette and paste it into a terminal. The command includes
+the Host's custom `--agent-dir` when set and changes to the original project folder if available.
 If the folder is missing, choose **Fork into another folder…** in Inspire to copy all saved
 branches to a workspace you select. In terminal Pi 1.5.2 or later, run the resume command in the
 new folder and choose **Fork**. A Pi worker started by Inspire, a connected native Pi and the

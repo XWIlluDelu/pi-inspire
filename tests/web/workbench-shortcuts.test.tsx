@@ -28,7 +28,6 @@ it.each([
   ({ mac, chord, hint, extra }) => {
     for (const [key, action] of [
       ["M", "next-model"],
-      ["P", "previous-model"],
       ["R", "thinking"],
     ] as const) {
       expect(
@@ -37,12 +36,12 @@ it.each([
       expect(modelCycleShortcut(action, mac)).toBe(`${hint}+${key}`);
     }
     for (const init of [
-      { key: "∏", code: "KeyP" },
-      { key: "Dead", code: "KeyP" },
+      { key: "µ", code: "KeyM" },
+      { key: "Dead", code: "KeyM" },
       ...extra,
     ]) {
       const event = new KeyboardEvent("keydown", {
-        key: "p",
+        key: "m",
         ...chord,
         ...init,
       });
@@ -99,7 +98,7 @@ describe("workbench keyboard ownership", () => {
     fireEvent.keyDown(within(palette).getByRole("combobox"), { key: "Escape" });
     fireEvent.change(draft, { target: { value: "Keep this draft" } });
     expect(fireEvent.keyDown(draft, chord)).toBe(false);
-    expect(model).toHaveBeenCalledExactlyOnceWith(1);
+    expect(model).toHaveBeenCalledExactlyOnceWith();
     expect(draft).toHaveValue("Keep this draft");
   });
 });

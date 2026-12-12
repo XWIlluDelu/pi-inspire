@@ -97,7 +97,6 @@ async function attachWorkspace(
     defaultModel: "offline",
     defaultThinkingLevel: "off",
     defaultProjectTrust: "never",
-    enableInstallTelemetry: false,
     retry: { enabled: false },
     compaction: { enabled: false },
   };
@@ -410,6 +409,7 @@ describe.skipIf(process.platform === "win32")("attach-control in Pi", () => {
     const fixture = await attachWorkspace();
     const { id, root, sessionFile, environment, registry, agent, settings } =
       fixture;
+    const sessionDir = join(root, "terminal-sessions");
     await writeFile(
       join(agent, "settings.json"),
       JSON.stringify({ ...settings, extensions: [resolve(ATTACH_PROMPT)] }),
@@ -430,6 +430,7 @@ describe.skipIf(process.platform === "win32")("attach-control in Pi", () => {
           ...environment,
           INSPIRE_PI_COMMAND: piInstallation.commandPath,
           INSPIRE_ATTACH_TEST_NATIVE: "1",
+          PI_CODING_AGENT_SESSION_DIR: sessionDir,
         },
       },
     );
@@ -450,8 +451,11 @@ describe.skipIf(process.platform === "win32")("attach-control in Pi", () => {
     expect(record.mode).toBe("tui");
     await vi.waitFor(async () =>
       expect(
-        JSON.parse(await readFile(join(root, "native-commands.json"), "utf8")),
-      ).toContain("mcp"),
+        JSON.parse(await readFile(join(root, "native-session.json"), "utf8")),
+      ).toMatchObject({
+        commands: expect.arrayContaining(["mcp"]),
+        sessionDir,
+      }),
     );
     terminal.write("gated run\r");
     const releaseRun = await holdNativeInput(root, "gated run");

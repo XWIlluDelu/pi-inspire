@@ -3,14 +3,11 @@ import { store } from "./store";
 
 export const modelCycles = {
   "next-model": { key: "M", title: "Next model" },
-  "previous-model": { key: "P", title: "Previous model" },
   thinking: { key: "R", title: "Cycle thinking level" },
 } as const;
 type ModelCycleAction = keyof typeof modelCycles;
 export function runModelCycle(action: ModelCycleAction) {
-  return action === "thinking"
-    ? store.cycleThinking()
-    : store.cycleModel(action === "next-model" ? 1 : -1);
+  return action === "thinking" ? store.cycleThinking() : store.cycleModel();
 }
 type ModelCycleKey = Pick<
   KeyboardEvent,

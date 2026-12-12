@@ -69,9 +69,9 @@ opens in a floating list near the caret and replaces the token at that caret.
 
 Up at the start of the first visual line recalls the preceding input. Down at the last visual
 line moves toward the latest input and restores the unsent draft on reaching it. Editing or sending
-the preview applies its text and artifacts after checking the owner
-and draft revision. Saved inputs come from the selected branch's retained user messages, including
-pre-compaction messages and reopened sessions.
+the preview checks the owner and draft revision. Recall keeps the 100 most recently used distinct
+inputs on the selected branch, including shell commands and pre-compaction inputs. Repeated text
+with different image data, media types or file paths remains distinct.
 
 Image-prompt recall omits Pi's appended dimension and coordinate-mapping notes from editable text
 while retaining the original image references. Mixed image and file prompts unwrap that suffix

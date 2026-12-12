@@ -109,7 +109,7 @@ async function queryModelWorker<Query extends ModelQuery>(
           new Error(
             timedOut
               ? "Pi model discovery timed out"
-              : "Pi model extensions could not load",
+              : "Pi model discovery failed",
           ),
         );
     });

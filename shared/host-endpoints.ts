@@ -545,18 +545,15 @@ export const hostEndpoints = {
     read,
   ),
   clearPending: ok("post", "/api/pending/clear", { body: clearPendingSchema }),
-  cycleModel: endpoint<unknown>()("post", "/api/control/model-cycle", {
-    body: z.strictObject({
-      sessionId: z.string().min(1),
-      direction: z.union([z.literal(1), z.literal(-1)]),
-    }),
+  cycleModel: modelSelection("post", "/api/control/model-cycle", {
+    body: sessionAddress.strict(),
   }),
   setModel: modelSelection("post", "/api/control/model", { body: modelSchema }),
   setThinkingLevel: modelSelection("post", "/api/control/thinking", {
     body: thinkingSchema,
   }),
   cycleThinkingLevel: modelSelection("post", "/api/control/thinking-cycle", {
-    body: z.strictObject({ sessionId: sessionIdField }),
+    body: sessionAddress.strict(),
   }),
   toolLoadout: endpoint<ToolLoadoutSnapshot>()(
     "get",

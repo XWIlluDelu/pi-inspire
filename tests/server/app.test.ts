@@ -89,7 +89,7 @@ describe("Host HTTP workflows", () => {
       local
         .get("/api/sessions/resume-command")
         .query({ sessionId: session.id });
-    const command = `pi --session '${session.path}'`;
+    const command = `pi --session '${session.path}' --agent-dir '${process.env.PI_CODING_AGENT_DIR}'`;
     const changeDirectory =
       process.platform === "win32" ? "Set-Location -LiteralPath" : "cd --";
     await resume().expect(200, {
