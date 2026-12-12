@@ -211,8 +211,10 @@ export const Nav = memo(function Nav({
         ]
       : catalog.all
   ).filter((section) => sectionSessions(section).length);
-  const showHidden = view === "all" && (hiddenOpen || searching);
   const hiddenSections = view === "all" ? catalog.hidden : [];
+  const hiddenSessions = hiddenSections.flatMap(sectionSessions);
+  const hasHidden = hiddenSessions.length > 0;
+  const showHidden = hasHidden && (hiddenOpen || searching);
   const searchResults = [
     ...displayed,
     ...(showHidden ? hiddenSections : []),
@@ -304,7 +306,6 @@ export const Nav = memo(function Nav({
       : sessionListOperation === "older"
         ? "Loading older sessions…"
         : "Loading sessions…";
-  const hiddenSessions = catalog.hidden.flatMap(sectionSessions);
   const hiddenClearReason = hiddenDeletionBlockReason(
     hiddenSessions,
     catalogState,
@@ -575,7 +576,7 @@ export const Nav = memo(function Nav({
           </div>
         ) : null}
         {displayed.length === 0 &&
-          (!showHidden || hiddenSessions.length === 0) &&
+          !showHidden &&
           !sessionListBusy &&
           !sessionListError && (
             <div className="empty-state">
@@ -598,7 +599,7 @@ export const Nav = memo(function Nav({
             </div>
           )}
       </div>
-      {hiddenSections.length > 0 && (
+      {hasHidden && (
         <section className="nav__group nav__group--hidden" aria-label="Hidden">
           <h2 className="nav__hidden-heading">
             <button
