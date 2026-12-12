@@ -70,7 +70,6 @@ it("repairs only addressed fields while keeping older settings and their unknown
   const repaired = await store.patch({
     palette: "wisteria",
     desktopSendKey: "mod-enter",
-    herdrEnabled: true,
     sessionActionOrder: ["export", "rename", "clone", "switch-branch"],
     recentModelIds: [{ ...identity, name: "Display name", reasoning: true }],
   });
@@ -81,7 +80,6 @@ it("repairs only addressed fields while keeping older settings and their unknown
     ...next,
     palette: "wisteria",
     desktopSendKey: "mod-enter",
-    herdrEnabled: true,
     sessionActionOrder: [
       "export",
       "rename",
@@ -100,7 +98,6 @@ it("repairs only addressed fields while keeping older settings and their unknown
     { sessionActionOrder: ["unknown"] },
     { futurePreference: false },
     { recentModelIds: [{ ...identity, id: "" }] },
-    { herdrEnabled: "yes" },
   ])
     await expect(store.patch(invalid)).rejects.toThrow();
   expect(await read()).toBe(original);

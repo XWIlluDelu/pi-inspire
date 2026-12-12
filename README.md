@@ -120,7 +120,7 @@ fixes, with platform-specific differences in features such as installation and n
 | Page Restart (launcher-owned or installed service) | Supported | Supported | Supported |
 | Native session Trash | Freedesktop Trash | `~/.Trash` | Recycle Bin |
 | Persistent systemd services | Yes | — | — |
-| Herdr enhancement and managed reverse SSH | Yes | — | — |
+| Managed reverse SSH | Yes | — | — |
 
 ### Persistent Linux service
 
@@ -137,13 +137,9 @@ lists changes and upgrade notes.
 - [MCP configuration](docs/mcp.md): scoped native server forms, protected values, and explicit Reload.
 - [Tool presentations](docs/tool-presentations.md): local JSON rules for custom tools and Thinking cards, including exact tool-name overrides.
 
-## Remote access and Herdr
+## Remote access
 
 [Reverse SSH](docs/ssh-reverse.md) connects a Linux Host to a user-controlled HTTPS edge. The browser and terminal use the same tunnel; Pi, session files, and project processes stay on the Host.
-
-Optional **Settings → System → Host → Herdr enhancement** places Inspire's Pi workers in Herdr
-panes; [Herdr worker placement](docs/host.md#herdr-worker-placement) lists the Linux
-prerequisites. Herdr is optional; Pi launches directly by default.
 
 ### Access and trust
 

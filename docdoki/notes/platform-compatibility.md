@@ -38,10 +38,8 @@ installation on macOS or Windows. Individual browser flows remain runnable throu
 
 Block Service Workers where interception must reach a test route. Keep real PTY, upload, download
 and clipboard checks on their native transports. Browser projects that start Pi live under the
-fixture home, which is reset before the next test Host starts.
-
-Vitest projects use private runtime directories. On Linux, only the Herdr scope tests link
-the user's systemd manager socket, so they can exercise cgroup cleanup with an isolated Pi registry.
+fixture home, which is reset before the next test Host starts. Vitest projects use private runtime
+directories for Host sockets and the Pi attach-control registry.
 
 ## Git and native file representation
 
@@ -122,10 +120,6 @@ self-conflict on a case-insensitive volume. `server/configuration-file.ts` takes
 lock while preserving both for symlinks and creation; it neither merges hardlinks by inode nor
 lowercases paths. Both editors still recheck target/revision before publishing. Native case-alias
 saves run only when the actual test volume supports them. See [[mcp]] and [[model-settings]].
-
-Herdr scope cleanup opens the verified cgroup directory before killing or polling. A directory
-removed after it is opened may return `ENODEV` rather than `ENOENT`; both mean that opened cgroup
-is gone. Re-resolving a reused pathname would inspect the wrong owner. See [[herdr-enhancement]].
 
 ## Host and terminal lifecycle evidence
 

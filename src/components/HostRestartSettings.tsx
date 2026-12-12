@@ -87,7 +87,6 @@ export function HostRestartSettings({
   return (
     <>
       <SettingField
-        id="settings-host-restart"
         label="Restart"
         description={
           unavailable ??

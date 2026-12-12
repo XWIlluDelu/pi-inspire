@@ -16,11 +16,6 @@ import {
   openDiagnosticLogger,
 } from "./diagnostics.js";
 import { GitInspectionService } from "./git-inspection.js";
-import {
-  defaultHerdrWorkerDirectory,
-  HerdrEnhancement,
-} from "./herdr-enhancement.js";
-import { HerdrWorkerRegistry } from "./herdr-worker-registry.js";
 import { HostRestartController } from "./host-restart.js";
 import { hostRestartBackend } from "./host-restart-backend.js";
 import {
@@ -157,14 +152,6 @@ diagnostics.record("info", "host_starting", { processId: process.pid });
 const preferences = new PreferencesStore(
   process.env.INSPIRE_PREFERENCES_PATH || undefined,
 );
-const herdr = new HerdrEnhancement({
-  enabled: (await preferences.read()).herdrEnabled,
-  registry: new HerdrWorkerRegistry(
-    defaultHerdrWorkerDirectory(root, host, port),
-  ),
-  diagnostics,
-});
-void herdr.initialize();
 const attachments = new AttachmentStore();
 const catalog = createHostSessionCatalog(process.cwd(), preferences);
 const modelMetadata = new ModelMetadataCatalog();
@@ -175,7 +162,6 @@ const attachControl: AttachControlRegistry = new AttachControlRegistry(
     record.tag !== undefined && runtime.ownWorkerTags().has(record.tag),
 );
 const runtime: RuntimeController = new RuntimeController(catalog, attachments, {
-  createProcess: (options) => herdr.createProcess(options),
   diagnostics,
   modelMetadata,
   connectExternalSession: async (sessionId, sessionFile, match, idleOnly) => {
@@ -297,7 +283,6 @@ const application = createInspireServer({
   terminal,
   version: packageJson.version,
   piVersion: piInstallation.version,
-  getHerdrStatus: () => herdr.status(),
   maintenanceRestart,
   hostRestart: new HostRestartController(
     runtime,
@@ -347,12 +332,6 @@ async function shutdown(reason: string, requestedExitCode = 0): Promise<void> {
     console.error("Failed to shut down cleanly", error);
     exitCode = 1;
   } finally {
-    try {
-      await herdr.close();
-    } catch (error) {
-      console.error("Failed to close the Herdr enhancement", error);
-      exitCode = 1;
-    }
     try {
       await diagnostics.close();
     } catch (error) {
