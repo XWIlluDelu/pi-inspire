@@ -186,28 +186,22 @@ export function ModelsSettings({
     void load();
     void refreshProviders();
   }, [active, load, refreshProviders]);
-  const focusedDestination = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    const key = `${destination?.focus ?? ""}/${destination?.query ?? ""}`;
-    if (
-      !active ||
-      !snapshot ||
-      !destination?.focus ||
-      focusedDestination.current === key
-    )
-      return;
-    const frame = requestAnimationFrame(() => {
-      document
-        .getElementById(
+  const modelsLoaded = snapshot !== null;
+  useLayoutEffect(() => {
+    if (!modelsLoaded) return;
+    // The model list can finish loading above an already active login form.
+    const target = destination?.focus
+      ? document.getElementById(
           destination.focus === "credentials"
             ? "settings-section-credentials"
             : "settings-section-models",
         )
-        ?.scrollIntoView({ block: "start" });
-      focusedDestination.current = key;
+      : document.activeElement?.closest("#settings-section-credentials");
+    target?.scrollIntoView({
+      block: destination?.focus ? "start" : "nearest",
+      behavior: "instant",
     });
-    return () => cancelAnimationFrame(frame);
-  }, [active, snapshot, destination]);
+  }, [modelsLoaded, destination]);
   const save = (patch: ModelPreferencesPatch, fromEditor = false) => {
     if (!snapshot || readFailed) return;
     return write(

@@ -34,6 +34,10 @@ function matchesProvider(
   return `${provider.id} ${provider.name}`.toLowerCase().includes(query);
 }
 
+function revealExpandedProvider(row: HTMLDivElement | null) {
+  row?.scrollIntoView({ block: "nearest", behavior: "instant" });
+}
+
 function RemoteLoginHelp({ instruction }: { instruction: string }) {
   return (
     <details className="models-remote">
@@ -238,9 +242,7 @@ function AuthenticationPanel({
       Boolean(provider.stored) !== discovering &&
       (!discovering || matchesProvider(provider, query.trim().toLowerCase())),
   );
-  const detail = providers.find((provider) => provider.id === view.provider);
-  const shownDetail =
-    detail && Boolean(detail.stored) !== discovering ? detail : undefined;
+  const shownDetail = listed.find((provider) => provider.id === view.provider);
   useEffect(() => {
     if (!discovering || attempt) return;
     const search = searchRef.current;
@@ -307,51 +309,55 @@ function AuthenticationPanel({
         aria-label={discovering ? "Available providers" : "Connected providers"}
       >
         {listed.map((provider) => {
+          const expanded = shownDetail === provider;
           const nameMatches = searchMatchRanges(provider.name, [query.trim()]);
           const idMatches =
             discovering && !nameMatches.length
               ? searchMatchRanges(provider.id, [query.trim()])
               : [];
           return (
-            <div key={provider.id} className="models-provider-login">
+            <div
+              key={provider.id}
+              className="models-provider-login"
+              ref={expanded ? revealExpandedProvider : undefined}
+            >
               <div className="models-provider-login__heading">
                 <div className="models-provider-login__copy">
-              <SearchMatchText
-                text={provider.name}
-                ranges={discovering ? nameMatches : []}
-              />
-              {idMatches.length > 0 && (
-                <code>
-                  <SearchMatchText text={provider.id} ranges={idMatches} />
-                </code>
-              )}
-              {provider.stored && (
-                <small>
-                  {provider.stored === "api_key"
-                    ? "API key saved"
-                    : "Signed in"}
-                </small>
-              )}
+                  <SearchMatchText
+                    text={provider.name}
+                    ranges={discovering ? nameMatches : []}
+                  />
+                  {idMatches.length > 0 && (
+                    <code>
+                      <SearchMatchText text={provider.id} ranges={idMatches} />
+                    </code>
+                  )}
+                  {provider.stored && (
+                    <small>
+                      {provider.stored === "api_key"
+                        ? "API key saved"
+                        : "Signed in"}
+                    </small>
+                  )}
                 </div>
                 <button
-              type="button"
-              className="button models-provider-disclosure"
-              aria-label={`${discovering ? "Set up" : "Manage"} ${provider.name}`}
-              aria-expanded={view.provider === provider.id}
-              disabled={busy}
-              onClick={() => {
-                setRemoving(null);
-                setView({
-                  kind: view.kind,
-                  provider:
-                    view.provider === provider.id ? undefined : provider.id,
-                });
-              }}
-            >
+                  type="button"
+                  className="button models-provider-disclosure"
+                  aria-label={`${discovering ? "Set up" : "Manage"} ${provider.name}`}
+                  aria-expanded={expanded}
+                  disabled={busy}
+                  onClick={() => {
+                    setRemoving(null);
+                    setView({
+                      kind: view.kind,
+                      provider: expanded ? undefined : provider.id,
+                    });
+                  }}
+                >
                   {discovering ? "Set up" : "Manage"}
                 </button>
               </div>
-              {shownDetail?.id === provider.id && providerDetail}
+              {expanded && providerDetail}
             </div>
           );
         })}
