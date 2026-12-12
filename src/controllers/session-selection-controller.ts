@@ -2,38 +2,25 @@ import type {
   ActiveSnapshot,
   ModelIdentity,
   NewSessionOptions,
-  SessionReadOnlyReason,
 } from "../../shared/contracts";
 import type { HostOperationIdentity } from "../../shared/host-operations";
 import { type Api, ApiError, ApiRequestCancelledError } from "../api";
+import type { AppState, SessionSelectionAction } from "../app-state";
 import { isTransientFailure } from "../recovery-backoff";
 
 export type SessionOpenResult = "opened" | "missing" | "retry" | "superseded";
 
-interface SessionSelectionState {
-  sessionId: string | null;
-  cwd: string | null;
-  openingSessionId: string | null;
-  sessionSelectionPending: boolean;
-  bootstrapped: boolean;
-  readOnlyReason?: SessionReadOnlyReason | null;
-}
-
 interface SessionSelectionControllerHost {
-  state(): SessionSelectionState;
+  state(): AppState;
   api(): Api | null;
   authorityId(): string | null;
-  patch(state: {
-    openingSessionId?: string | null;
-    sessionSelectionPending?: boolean;
-    startupPending?: false;
-    sessionActionError?: string | null;
-  }): void;
+  patch(state: Partial<AppState>): void;
   onOpenIntent(): void;
   applySnapshot(snapshot: ActiveSnapshot): void;
   ensureSessionVisible(sessionId: string): void;
-  rememberModel(model: ModelIdentity): void;
   refreshLoadedSessions(): Promise<void>;
+  sessionMissing(id: string): void;
+  rememberModel(model: ModelIdentity): void;
   notify(kind: "warning", text: string): void;
   handleAuthFailure(): void;
 }
@@ -114,16 +101,18 @@ export class SessionSelectionController {
       id,
       api,
       (signal) => api.json("openSession", { body: { id } }, signal),
-      "Failed to open session",
+      "open",
       "superseded",
       () => {
         this.host.ensureSessionVisible(id);
         return "opened";
       },
-      (error) =>
-        error instanceof ApiError && error.code === "SESSION_NOT_FOUND"
-          ? "missing"
-          : "retry",
+      (error) => {
+        if (!(error instanceof ApiError) || error.code !== "SESSION_NOT_FOUND")
+          return "retry";
+        this.host.sessionMissing(id);
+        return "missing";
+      },
     );
   }
 
@@ -134,7 +123,7 @@ export class SessionSelectionController {
       null,
       api,
       (signal) => api.json("deselectSession", {}, signal),
-      "Failed to open New session",
+      "deselect",
       false,
       (snapshot) => snapshot.active === null,
     );
@@ -197,7 +186,7 @@ export class SessionSelectionController {
             throw new Error("Couldn’t open the new session. Try again.");
           }
         },
-        "Failed to create session",
+        "create",
         null,
         (snapshot) => {
           const sessionId = snapshot.active?.sessionId ?? null;
@@ -216,7 +205,7 @@ export class SessionSelectionController {
     openingSessionId: string | null,
     api: Api,
     request: (signal: AbortSignal) => Promise<ActiveSnapshot>,
-    fallbackMessage: string,
+    action: SessionSelectionAction,
     staleResult: T,
     afterApply: (snapshot: ActiveSnapshot) => T,
     onFailure?: (error: unknown) => T,
@@ -236,23 +225,16 @@ export class SessionSelectionController {
       const snapshot = await request(observation.signal);
       if (!owns()) return staleResult;
       this.host.applySnapshot(snapshot);
-      this.host.patch({ sessionActionError: null });
       return afterApply(snapshot);
     } catch (error) {
-      if (owns()) {
-        if (error instanceof ApiError && error.status === 401)
-          this.host.handleAuthFailure();
-        else {
-          this.host.patch({
-            sessionActionError:
-              error instanceof Error ? error.message : fallbackMessage,
-          });
-          if (error instanceof ApiError && error.code === "SESSION_NOT_FOUND")
-            void this.host.refreshLoadedSessions();
-        }
-        return onFailure?.(error) ?? staleResult;
+      if (!owns()) return staleResult;
+      if (error instanceof ApiError && error.status === 401)
+        this.host.handleAuthFailure();
+      else {
+        const message = error instanceof Error ? error.message : `Failed to ${action} session`;
+        this.host.patch({ sessionActionError: { action, message } });
       }
-      return staleResult;
+      return onFailure?.(error) ?? staleResult;
     } finally {
       this.releaseOpening(observation);
     }

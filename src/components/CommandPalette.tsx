@@ -41,7 +41,7 @@ import {
 import { ButtonLabel } from "./ButtonLabel";
 import { ComposerInput } from "./ComposerInput";
 import { Modal } from "./Modal";
-import { visibleSessions } from "./nav-model";
+import { sessionShortcuts } from "./nav-model";
 import { OptionList, useOptionList } from "./OptionList";
 import { RenameSessionForm } from "./RenameSessionForm";
 import { SearchMatchText } from "./SearchMatchText";
@@ -313,14 +313,10 @@ export const CommandPalette = memo(function CommandPalette({
         });
     }
 
-    const visible = visibleSessions(state.sessions, state.prefs);
+    const visible = sessionShortcuts(state.sessions, state.prefs);
     const recentIds = new Set(
       visible
         .filter((session) => session.id !== state.sessionId)
-        .sort(
-          (left, right) =>
-            Date.parse(right.modified) - Date.parse(left.modified),
-        )
         .slice(0, 5)
         .map((session) => session.id),
     );

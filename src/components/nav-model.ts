@@ -108,15 +108,28 @@ interface Catalog {
 }
 
 /** Hiding applies to every session-entry surface, not just the sidebar. */
-export function visibleSessions(
+function partitionSessions(
   sessions: readonly SessionSummary[],
   curation: Pick<NavCuration, "hiddenProjectCwds" | "hiddenSessionIds">,
-): SessionSummary[] {
+) {
   const hiddenCwds = new Set(curation.hiddenProjectCwds);
   const hiddenIds = new Set(curation.hiddenSessionIds);
-  return sessions.filter(
-    (session) => !hiddenCwds.has(session.cwd) && !hiddenIds.has(session.id),
-  );
+  const visible: SessionSummary[] = [];
+  const hidden: SessionSummary[] = [];
+  const hiddenProjects: SessionSummary[] = [];
+  for (const session of sessions) {
+    if (hiddenCwds.has(session.cwd)) hiddenProjects.push(session);
+    else if (hiddenIds.has(session.id)) hidden.push(session);
+    else visible.push(session);
+  }
+  return { visible, hidden, hiddenProjects };
+}
+
+export function sessionShortcuts(
+  sessions: readonly SessionSummary[],
+  prefs: InspirePreferences,
+) {
+  return partitionSessions(sessions, prefs).visible.sort(byRecency);
 }
 
 /** Hidden folder, hidden session, pinned session, then pinned folder. */
@@ -125,10 +138,8 @@ export function buildSessionCatalog(
   curation: NavCuration,
 ): Catalog {
   const pinnedIds = new Set(curation.pinnedSessionIds);
-  const hiddenIds = new Set(curation.hiddenSessionIds);
   const pinnedCwds = new Set(curation.pinnedProjectCwds);
-  const hiddenCwds = new Set(curation.hiddenProjectCwds);
-  const visible = visibleSessions(sessions, curation);
+  const { visible, hidden, hiddenProjects } = partitionSessions(sessions, curation);
   const groupSection = (
     group: SessionGroup,
     hidden = false,
@@ -149,18 +160,8 @@ export function buildSessionCatalog(
       ...folderSections.filter(({ group }) => !pinnedCwds.has(group.cwd)),
     ],
     hidden: [
-      {
-        kind: "hidden",
-        sessions: sessions
-          .filter(
-            (session) =>
-              !hiddenCwds.has(session.cwd) && hiddenIds.has(session.id),
-          )
-          .sort(byRecency),
-      },
-      ...groupSessionsByCwd(
-        sessions.filter((session) => hiddenCwds.has(session.cwd)),
-      ).map((group) => groupSection(group, true)),
+      { kind: "hidden", sessions: hidden.sort(byRecency) },
+      ...groupSessionsByCwd(hiddenProjects).map((group) => groupSection(group, true)),
     ],
   };
 }

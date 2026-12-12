@@ -151,7 +151,13 @@ function entryRole(entry: SessionEntry): BranchNodeRole {
   return entry.type === "custom_message" ? "system" : "metadata";
 }
 
-function entryPreviewText(entry: SessionEntry): string {
+function entryPreviewText(entry: SessionEntry, search: string): string {
+  if (
+    entry.type === "session_info" &&
+    typeof entry.name === "string" &&
+    entry.name.toLocaleLowerCase().includes(search)
+  )
+    return entry.name;
   const content = branchEntryContent(entry);
   if (entry.type === "message" && entry.message.role === "user" && Array.isArray(content))
     return userMessagePreviewText(content);
@@ -350,7 +356,7 @@ export function projectSessionTree(
   while (start > 0 && nodes.length < BRANCH_TREE_MAX_NODES) {
     const entry = candidates[start - 1]!;
     const text = search
-      ? entryPreviewText(entry).replace(/\s+/g, " ")
+      ? entryPreviewText(entry, search).replace(/\s+/g, " ")
       : undefined;
     const node = nodeFor(entry, text?.trim());
     if (text !== undefined && search) {

@@ -89,6 +89,9 @@ export const Notices = memo(function Notices({
       viewId: source.view.viewId,
       restoreSavedLeafId: source.view.restoreSavedLeafId,
       notices: source.live.notices,
+      selectionError: source.sessionActionError?.action === "create"
+        ? null
+        : source.sessionActionError?.message,
       readOnlyReason: source.readOnlyReason,
       updateSnoozedUntil: source.updateSnoozedUntil,
       inspireUpdateCheck: source.inspireUpdateCheck,
@@ -156,10 +159,21 @@ export const Notices = memo(function Notices({
       window.removeEventListener("resize", measure);
     };
   });
-  if (state.notices.length === 0 && !updates && !state.restoreSavedLeafId)
+  if (
+    !state.selectionError && !state.notices.length &&
+    !updates && !state.restoreSavedLeafId
+  )
     return null;
   return (
     <div ref={ref} className="notices" aria-live="polite">
+      {state.selectionError && (
+        <NoticeCard
+          compact
+          kind="error"
+          text={state.selectionError}
+          onDismiss={store.dismissSessionError}
+        />
+      )}
       {state.restoreSavedLeafId ? (
         <EarlierBranchBanner
           key={`${state.sessionId}:${state.viewId}`}

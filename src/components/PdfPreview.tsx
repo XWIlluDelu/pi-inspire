@@ -620,13 +620,18 @@ export function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
             }}
           />
           <span className="pdf-preview__page-number" aria-live="polite">
-            {!needle
-              ? ""
-              : matches === null
-                ? "…"
-                : matches.length === 0
-                  ? "No matches"
-                  : `${current + 1} / ${matches.length}`}
+            {!needle ? null : matches === null ? (
+              "…"
+            ) : matches.length ? (
+              `${current + 1}/${matches.length}`
+            ) : (
+              <>
+                <span className="sr-only">No matches</span>
+                <span aria-hidden title="No matches">
+                  0/0
+                </span>
+              </>
+            )}
           </span>
           <button
             type="button"
@@ -706,7 +711,6 @@ export function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
                 <ChevronRight size={16} aria-hidden />
               </button>
             </span>
-            <span className="pdf-preview__spacer" />
             <span className="pdf-preview__group">
               <button
                 type="button"
@@ -736,7 +740,6 @@ export function PdfPreview({ blob, name }: { blob: Blob; name: string }) {
                 <Plus size={16} aria-hidden />
               </button>
             </span>
-            <span className="pdf-preview__spacer" />
             <button
               type="button"
               className="icon-button"

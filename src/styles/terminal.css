@@ -418,6 +418,11 @@
   text-align: right;
 }
 
+.terminal-search__error {
+  color: var(--warning-ink);
+  font-family: var(--font-sans);
+}
+
 .terminal-view__stage {
   position: relative;
   display: flex;

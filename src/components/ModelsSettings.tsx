@@ -33,6 +33,7 @@ import type {
   ProviderDeclaration,
   ProviderLoginOption,
 } from "../../shared/model-settings";
+import { formatCount } from "../format";
 import { thinkingLevelLabel, thinkingLevelOptions } from "../model-options";
 import { store, useAppState } from "../store";
 import { useConfigurationDocument } from "../use-configuration-document";
@@ -49,7 +50,7 @@ import { ModelForm, ProviderForm } from "./ModelDeclarationForms";
 import { ModelList } from "./ModelList";
 import { Dropdown } from "./Dropdown";
 import { ProviderAuthentication } from "./ProviderAuthentication";
-import { SettingField } from "./SettingsControls";
+import { revealSetting, SettingField } from "./SettingsControls";
 import { SettingsCardMessage, SettingsSection } from "./SettingsSection";
 
 type DeclarationEditor =
@@ -109,8 +110,6 @@ export function ModelsSettings({
     load: readSettings,
     write,
     edit: selection,
-    selected: selectedDeclaration,
-    select: selectDeclaration,
   } = configuration;
   const editingCommon = selection?.kind === "common" ? selection : null;
   const editor =
@@ -126,11 +125,9 @@ export function ModelsSettings({
   );
   const [authError, setAuthError] = useState<string | null>(null);
   const [providersLoading, setProvidersLoading] = useState(true);
-  const declarationsRef = useRef<HTMLDetailsElement>(null);
   const savedEntriesRef = useRef<HTMLDetailsElement>(null);
   const addProviderRef = useRef<HTMLButtonElement>(null);
   const defaultThinkingRef = useRef<HTMLButtonElement>(null);
-  const addModelRef = useRef<HTMLButtonElement>(null);
   const defaultGroupName = useId();
   const providerGeneration = useRef(0);
   const opened = useRef(false);
@@ -186,28 +183,22 @@ export function ModelsSettings({
     void load();
     void refreshProviders();
   }, [active, load, refreshProviders]);
-  const focusedDestination = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    const key = `${destination?.focus ?? ""}/${destination?.query ?? ""}`;
-    if (
-      !active ||
-      !snapshot ||
-      !destination?.focus ||
-      focusedDestination.current === key
-    )
-      return;
-    const frame = requestAnimationFrame(() => {
-      document
-        .getElementById(
+  const modelsLoaded = snapshot !== null;
+  useLayoutEffect(() => {
+    if (!modelsLoaded) return;
+    // The model list can finish loading above an already active login form.
+    const target = destination?.focus
+      ? document.getElementById(
           destination.focus === "credentials"
             ? "settings-section-credentials"
             : "settings-section-models",
         )
-        ?.scrollIntoView({ block: "start" });
-      focusedDestination.current = key;
+      : document.activeElement?.closest("#settings-section-credentials");
+    target?.scrollIntoView({
+      block: destination?.focus ? "start" : "nearest",
+      behavior: "instant",
     });
-    return () => cancelAnimationFrame(frame);
-  }, [active, snapshot, destination]);
+  }, [modelsLoaded, destination]);
   const save = (patch: ModelPreferencesPatch, fromEditor = false) => {
     if (!snapshot || readFailed) return;
     return write(
@@ -228,6 +219,19 @@ export function ModelsSettings({
       },
     );
   };
+  // The saved identity may no longer match the user's model search.
+  const focusDeclaration = (key: string) => () => {
+    const button = configuration.root.current?.querySelector<HTMLButtonElement>(
+      `[data-edit-key="${CSS.escape(key)}"]`,
+    );
+    for (
+      let group = button?.closest("details");
+      group;
+      group = group.parentElement?.closest("details")
+    )
+      group.open = true;
+    return button ?? null;
+  };
   const edit = async (edit: ModelConfigEdit) => {
     if (!snapshot || readFailed || snapshot.configError) return;
     const saved = await write(
@@ -240,27 +244,19 @@ export function ModelsSettings({
             edit.kind === "provider" &&
             editor?.kind === "provider" &&
             !editor.value
-          ) {
-            if (declarationsRef.current) declarationsRef.current.open = true;
-            selectDeclaration(declarationKey(edit.id));
-            return () => addModelRef.current ?? addProviderRef.current;
-          }
-          if (edit.kind === "model") {
-            selectDeclaration(
+          )
+            return focusDeclaration(declarationKey(edit.id));
+          if (edit.kind === "model" && edit.originalId !== edit.values.id)
+            return focusDeclaration(
               declarationKey(edit.provider, {
                 id: edit.values.id,
                 type: edit.values.type ?? edit.originalType,
               }),
             );
-          }
-          if (edit.kind === "remove-model") {
-            selectDeclaration(declarationKey(edit.provider));
-            return () => addModelRef.current ?? addProviderRef.current;
-          }
-          if (edit.kind === "remove-provider") {
-            selectDeclaration(undefined);
+          if (edit.kind === "remove-model")
+            return focusDeclaration(declarationKey(edit.provider));
+          if (edit.kind === "remove-provider")
             return () => addProviderRef.current;
-          }
         },
         onError: () =>
           configuration.root.current?.querySelector<HTMLElement>(
@@ -291,8 +287,6 @@ export function ModelsSettings({
     return entry?.name ?? model.id;
   };
   const savedModel = snapshot?.saved.defaultModel;
-  const savedKey = savedModel && modelIdentityKey(savedModel);
-  const savedAvailable = Boolean(savedKey && models.available.has(savedKey));
   const preferencesUnavailable = readFailed || Boolean(snapshot?.settingsError);
   const configurationUnavailable = readFailed || Boolean(snapshot?.configError);
   const projectModelOverride = snapshot?.projectOverrides.some(
@@ -344,7 +338,7 @@ export function ModelsSettings({
     configuration.open({ kind: "common", pattern, value: pattern }, opener);
     if (savedEntriesRef.current) {
       savedEntriesRef.current.open = true;
-      savedEntriesRef.current.scrollIntoView({ block: "nearest" });
+      revealSetting(savedEntriesRef.current);
     }
   };
   const commonEditorIndex = editingCommon
@@ -407,19 +401,17 @@ export function ModelsSettings({
     (count, provider) => count + provider.models.length,
     0,
   );
-  const customConfiguration = (
+  const customConfiguration = providersWithDeclarations.length > 0 && (
     <details
-      className="models-advanced-providers"
+      className="models-settings models-advanced-providers"
       key={settingsOwner}
-      ref={declarationsRef}
     >
       <DetailSummary
         className="models-advanced-providers__summary"
         aria-label="Custom provider declarations"
       >
-        {providersWithDeclarations.length}{" "}
-        {providersWithDeclarations.length === 1 ? "provider" : "providers"} ·{" "}
-        {modelCount} {modelCount === 1 ? "model" : "models"}
+        {formatCount(providersWithDeclarations.length, "provider")} ·{" "}
+        {formatCount(modelCount, "model")}
       </DetailSummary>
       <div className="models-declared-providers">
         {providersWithDeclarations.map((provider) => (
@@ -454,11 +446,7 @@ export function ModelsSettings({
                 type="button"
                 className="button"
                 aria-label={`Add model to ${provider.id}`}
-                ref={
-                  selectedDeclaration === declarationKey(provider.id)
-                    ? addModelRef
-                    : undefined
-                }
+                data-edit-key={declarationKey(provider.id)}
                 disabled={busy || configurationUnavailable}
                 onClick={(event) =>
                   openEditor(
@@ -476,9 +464,11 @@ export function ModelsSettings({
                 <div className="models-declared-models">
                   {provider.models.map((model) => {
                     const id = declarationLabel(provider.id, model);
+                    const key = declarationKey(provider.id, model);
                     return (
                       <ConfigurationDetail
-                        key={declarationKey(provider.id, model)}
+                        key={key}
+                        editKey={key}
                         label={`declared model ${id}`}
                         name={model.name || model.id}
                         description={<code>{id}</code>}
@@ -739,26 +729,21 @@ export function ModelsSettings({
                     description={
                       preferencesUnavailable
                         ? undefined
-                        : savedModel
-                          ? [
-                              !savedAvailable
-                                ? "Saved, but not in the current model list."
-                                : null,
-                              projectModelOverride && projectModel
-                                ? `This project uses ${modelName(projectModel)}.`
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(" ") || undefined
-                          : "Choose a model above to set it as the default."
+                        : projectModelOverride && projectModel
+                          ? `This project uses ${modelName(projectModel)}.`
+                          : !savedModel && "Choose a model above to set it as the default."
+                    }
+                    status={
+                      savedModel &&
+                      !models.available.has(modelIdentityKey(savedModel))
+                        ? "Saved, but not in the current model list."
+                        : undefined
                     }
                   >
                     {savedModel ? (
                       <div
                         className="models-default-value"
-                        title={`${savedModel.provider}/${savedModel.id}${
-                          !savedAvailable ? " · Not currently available" : ""
-                        }`}
+                        title={`${savedModel.provider}/${savedModel.id}`}
                       >
                         <span className="models-default-value__identity">
                           <span className="models-default-value__name">
@@ -768,11 +753,6 @@ export function ModelsSettings({
                             {savedModel.provider}/{savedModel.id}
                           </span>
                         </span>
-                        {!savedAvailable ? (
-                          <span className="models-default-value__warning">
-                            · Not available now
-                          </span>
-                        ) : null}
                         <ConfigurationAction
                           label="Clear default model"
                           icon={X}
@@ -781,7 +761,7 @@ export function ModelsSettings({
                         />
                       </div>
                     ) : (
-                      <span className="models-default-result models-default-result--muted">
+                      <span className="models-default-result">
                         {preferencesUnavailable ? "Unavailable" : "Not set"}
                       </span>
                     )}
@@ -969,7 +949,7 @@ export function ModelsSettings({
               </button>
             }
           >
-            <div className="models-settings">{customConfiguration}</div>
+            {customConfiguration}
           </SettingsSection>
         ) : null}
       </div>

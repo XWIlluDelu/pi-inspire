@@ -258,27 +258,23 @@ only used Unicode subsets and falling back cleanly to system CJK faces for rare 
 labels (`--font-label`: resource tabs, Settings section headings and command-palette
 group headings) share IBM Plex Sans SC in authored sentence case without tracking, using 500 (600
 for Settings sections, selected resource tabs and palette groups). Activity headings use Flux Mono
-SC at 11.5px and 400, uppercase
-with 0.08em tracking, never louder than the 12.5px tool rows they contain. The expanded summary's
-counts and tool names stay in authored case. Code-block language labels share that eyebrow.
-Reply headings use balanced wrapping and prose uses pretty wrapping, so no heading or paragraph
-ends on one stranded word. Markdown heading links use a trailing link mark instead of underlining
+SC at `--text-xs` and 400, uppercase with 0.08em tracking, quieter than the `--text-sm` tool rows.
+Summary counts and tool names retain their original case. Code-block language labels share the
+heading style. Reply headings and short settings hints use balanced wrapping. Prose uses pretty
+wrapping to reduce stranded words. Markdown heading links use a trailing link mark instead of underlining
 the heading or decorating its inline code. Forced colors keep a native underline. Task-list marks
 in prose are content, not controls: neutral ink and a quiet fill when checked, without the accent.
 Other headings also keep authored casing; technical identifiers keep their spelling.
 
-The type scale is 11.5, 12.5, 14, 15.5, 17, 21, 26 and 32px, with maximum weight 600. CJK running
-text has no tracking; short uppercase Latin labels may use restrained tracking. Compact, Comfortable
-and Large presets remap conversation prose, headings, code, reasoning, tables, drafts and text
-previews; interface controls keep fixed tiers. These tiers apply at every viewport width: path,
-search, picker, dialog and rename inputs retain their owning control's typography. Responsive
-layouts may enlarge control surfaces and touch targets without enlarging input text. Composer
-text follows the selected content-size preset without a narrow-screen minimum; Compact remains
-14px, Comfortable 15.5px and Large 17px. Browser-specific focus-zoom handling stays local to a
-demonstrated affected surface, such as the sidebar's existing iOS editing exception.
+`src/styles/foundation.css` defines the type scale and the Compact, Comfortable and Large presets.
+Maximum weight is 600. CJK running text has no tracking. Short uppercase Latin labels may use
+restrained tracking. The presets size conversation prose, headings, code, reasoning, tables,
+drafts and text previews. Composer text follows `--text-reading` without a narrow-screen minimum.
+Path, search, picker, dialog and rename inputs keep their control's typography at every width.
+Responsive layouts may enlarge touch targets independently. Focus-zoom handling stays local to
+affected surfaces such as sidebar editing on iOS.
 
-Reading tables use a separate data-text tier: 12.5px Compact, 14px Comfortable and 15.5px Large.
-They sit one step below prose, above the smaller tool/metadata tier, and keep semibold headings,
+Reading tables use `--text-reading-table`, between prose and metadata, with semibold headings,
 tabular numerals, quiet row rules and local horizontal scrolling.
 
 Activity disclosure marks and Settings icons align optically with uppercase letters. The nine-dot
@@ -390,15 +386,17 @@ status groups.
 ## Conversation surfaces
 
 User messages are right-aligned, content-sized bubbles with 14px corners, a borderless `--bg-prompt`
-fill and no accent edge; every dark palette keeps that fill a visible step above its stage. Copy/Fork fit to the bubble's left with an 8px gap and bottom-aligned targets; otherwise
-they wrap below at the same right edge with a 4px gap. This rule covers text and image-only bubbles
-without shrinking or rewrapping them; bubbles and attachments stay within the reading width.
-Actions use centered 13px glyphs, 24px mouse or 32px narrow/touch targets and a 4px inter-action
-gap; assistant response Copy uses the same target sizes. Visibility follows
+fill and no accent edge. Every dark palette keeps that fill a visible step above its stage.
+Copy/Fork fit to the bubble's left with an 8px gap or wrap below at the same right edge with a
+4px gap. Text and image-only bubbles keep their width within the reading area.
+Action targets are 24px wide for a mouse and 32px on narrow or touch screens, with centered
+13px glyphs and 4px between targets. Beside a bubble they align with its bottom edge and grow
+to the height of a single-line bubble, centering the glyphs on the last line. Wrapped actions
+and assistant response Copy stay square. Visibility follows
 [Action-button presentation](#action-button-presentation).
 
 User-bubble prose starts flush left and shares assistant prose's reading rhythm: the
-`--leading-reading` line height (1.6) and a 0.75em gap between paragraphs. Single line breaks and
+`--leading-reading` line height and a 0.75em gap between paragraphs. Single line breaks and
 automatic wrapping follow the same line height.
 
 Assistant prose and expanded Thinking use open reading flow. File references in prose read as links: accent mono text with a faint
@@ -639,16 +637,16 @@ Session, workspace and History search share an explicit clear control. It remain
 search is loading, restores input focus and does not add a second native clear button. Loading uses
 the leading icon slot without displacing Clear. Each search keeps its own query, Escape, navigation
 and IME semantics, surface geometry and loading announcements. Files and History inputs retain
-`--text-sm` (12.5px) text and 13px leading icons at every width, including placeholders and editing;
+`--text-sm` text and 13px leading icons at every width, including placeholders and editing;
 narrow layouts enlarge their control height, not their type. The sidebar keeps its compact 14px
 navigation labels with the localized WebKit editing exception defined above. Other search surfaces
 keep themed native clearing and their own keyboard rules.
 
-Session titles and visible project names/context emphasize matching text at weight 600, without
-changing colors, backgrounds, ellipsis or direct Pin/Hide controls. Visible token emphasis uses Pi's
-greedy subsequence projection, including its letter/digit swap; phrase emphasis preserves native
-whitespace normalization. Host result filtering remains under [[session-continuity]]. Regex queries
-and matches confined to hidden fields have no browser-side visible emphasis.
+Session titles and project labels emphasize matches at weight 600 and keep their existing colors
+and direct Pin/Hide controls. A narrow parent folder label favors the matching text when truncating.
+Visible token emphasis uses Pi's greedy subsequence projection, including its letter/digit swap.
+Phrase emphasis preserves native whitespace normalization. Host result filtering remains under
+[[session-continuity]]. Regex queries and matches confined to hidden fields have no visible emphasis.
 
 ## Command Palette
 

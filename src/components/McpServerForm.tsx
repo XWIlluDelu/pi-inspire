@@ -228,6 +228,7 @@ const oauthRegistrationOptions = [
 ] as const;
 const hasOAuthIdentity = (key: string) =>
   key === "clientId" || key === "clientName";
+const scopeLabels = { user: "User · all projects", project: "This project" };
 
 export function McpServerForm({
   entry,
@@ -432,17 +433,23 @@ export function McpServerForm({
               autoFocus
               placeholder="project-tools"
             />
-            <ConfigurationSelect<McpConfigScope>
-              label="Configuration target"
-              value={scope}
-              disabled={busy}
-              options={snapshot.files.map(({ scope }) => ({
-                value: scope,
-                label:
-                  scope === "user" ? "User · all projects" : "This project",
-              }))}
-              onChange={setScope}
-            />
+            {snapshot.files.length > 1 ? (
+              <ConfigurationSelect<McpConfigScope>
+                label="Configuration target"
+                value={scope}
+                disabled={busy}
+                options={snapshot.files.map(({ scope }) => ({
+                  value: scope,
+                  label: scopeLabels[scope],
+                }))}
+                onChange={setScope}
+              />
+            ) : (
+              <div className="models-form__field">
+                Configuration target
+                <span className="models-status">{scopeLabels[scope]}</span>
+              </div>
+            )}
           </>
         )}
         <p className="models-status models-form__wide mcp-path">{file.path}</p>
@@ -557,11 +564,11 @@ export function McpServerForm({
         <DetailSummary>
           {policyOnly ? "Project policy" : "Advanced configuration"}
         </DetailSummary>
-        <p className="models-status">
-          {policyOnly
-            ? "Connection settings come from the user configuration."
-            : "Blank credential fields keep saved values."}
-        </p>
+        {policyOnly && (
+          <p className="models-status">
+            Connection settings come from the user configuration.
+          </p>
+        )}
         <div className="models-form__grid">
           {!policyOnly ? (
             <>

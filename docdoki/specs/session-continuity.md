@@ -192,6 +192,8 @@ Keep chronological base pages separate from hydration. Advance pagination only b
 `response.offset + response.sessions.length`; identity deduplication does not change that cursor.
 Query changes and explicit refresh replace the generation and abort its pending HTTP observation
 and content search. Generation checks also reject late replies from transports that ignore abort.
+Search results update known shortcuts by ID. Excerpts belong to the current query. An explicit
+refresh rechecks other loaded shortcuts in the background. A search miss alone never removes one.
 
 Curation changes reclassify known rows synchronously and request newly curated off-page IDs and
 exact cwds. A catalog refresh also rechecks existing pins and folders for renames and moves.

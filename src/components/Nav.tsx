@@ -64,7 +64,7 @@ export const Nav = memo(function Nav({
 }) {
   const catalogState = useAppState(
     (state) => ({
-      sessions: state.sessions,
+      sessions: state.sessionMatches ?? state.sessions,
       pinnedSessionIds:
         state.desiredPreferences.pinnedSessionIds ??
         state.prefs.pinnedSessionIds,
@@ -92,7 +92,6 @@ export const Nav = memo(function Nav({
       sessionListHydrating: state.sessionListHydrating,
       sessionListOperation: state.sessionListOperation,
       sessionListError: state.sessionListError,
-      sessionActionError: state.sessionActionError,
       curationPending: state.curationPending,
       clearingHidden: state.clearingHidden,
       deletingSessionId: state.deletingSessionId,
@@ -119,7 +118,6 @@ export const Nav = memo(function Nav({
     sessionListHydrating,
     sessionListOperation,
     sessionListError,
-    sessionActionError,
     curationPending,
     clearingHidden,
   } = catalogState;
@@ -211,8 +209,10 @@ export const Nav = memo(function Nav({
         ]
       : catalog.all
   ).filter((section) => sectionSessions(section).length);
-  const showHidden = view === "all" && (hiddenOpen || searching);
   const hiddenSections = view === "all" ? catalog.hidden : [];
+  const hiddenSessions = hiddenSections.flatMap(sectionSessions);
+  const hasHidden = hiddenSessions.length > 0;
+  const showHidden = hasHidden && (hiddenOpen || searching);
   const searchResults = [
     ...displayed,
     ...(showHidden ? hiddenSections : []),
@@ -283,7 +283,10 @@ export const Nav = memo(function Nav({
       const { name } = section.group;
       nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
     }
-  const shownBaseRows = Math.min(sessionListNextOffset, sessionListTotal);
+  const listStatus = [
+    sessionListTotal > 0 && `Showing ${sessionListNextOffset} of ${sessionListTotal}`,
+    sessionListError,
+  ].filter(Boolean).join(" · ");
   const hasOlderSessions = sessionListNextOffset < sessionListTotal;
   const sessionListBusy =
     sessionListLoading || sessionListLoadingOlder || sessionListHydrating;
@@ -304,7 +307,6 @@ export const Nav = memo(function Nav({
       : sessionListOperation === "older"
         ? "Loading older sessions…"
         : "Loading sessions…";
-  const hiddenSessions = catalog.hidden.flatMap(sectionSessions);
   const hiddenClearReason = hiddenDeletionBlockReason(
     hiddenSessions,
     catalogState,
@@ -519,11 +521,6 @@ export const Nav = memo(function Nav({
           </span>
         </div>
       </div>
-      {sessionActionError ? (
-        <p className="nav__error" role="alert">
-          {sessionActionError}
-        </p>
-      ) : null}
       <div
         ref={listRef}
         className={`nav__list nav__list--${view}`}
@@ -535,15 +532,10 @@ export const Nav = memo(function Nav({
       >
         {displayed.map(renderSection)}
         {showSessionListActivity ? (
-          <div className="nav__pagination">
-            <span
-              className="nav__pagination-status"
-              role="status"
-              aria-live="polite"
-            >
-              Showing {shownBaseRows} of {sessionListTotal}
-              {sessionListError ? ` · ${sessionListError}` : ""}
-            </span>
+          <div className="nav__pagination" aria-live="polite">
+            {listStatus && (
+              <span className="nav__pagination-status">{listStatus}</span>
+            )}
             {sessionListError ? (
               <button
                 type="button"
@@ -575,7 +567,7 @@ export const Nav = memo(function Nav({
           </div>
         ) : null}
         {displayed.length === 0 &&
-          (!showHidden || hiddenSessions.length === 0) &&
+          !showHidden &&
           !sessionListBusy &&
           !sessionListError && (
             <div className="empty-state">
@@ -593,12 +585,14 @@ export const Nav = memo(function Nav({
                     : "Nothing needs you"
                   : searching
                     ? "No sessions found"
-                    : "No sessions yet"}
+                    : hasHidden
+                      ? "No visible sessions"
+                      : "No sessions yet"}
               </span>
             </div>
           )}
       </div>
-      {hiddenSections.length > 0 && (
+      {hasHidden && (
         <section className="nav__group nav__group--hidden" aria-label="Hidden">
           <h2 className="nav__hidden-heading">
             <button
