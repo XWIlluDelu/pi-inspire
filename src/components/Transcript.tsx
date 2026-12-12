@@ -18,7 +18,7 @@ import {
 } from "../../shared/contracts";
 import { type ActivityTool, type ChatMessage } from "../events";
 import { isComposingKeyboardEvent } from "../keyboard-input";
-import { resourceReferenceFromEventTarget } from "../resources";
+import { resourceReferenceFromClick } from "../resources";
 import { store } from "../store";
 import { transcriptProjectionKey } from "../transcript-projection-key";
 import { EmptyState } from "./EmptyState";
@@ -292,7 +292,7 @@ export const Transcript = memo(function Transcript({
   // rows. Elements that must not bubble (tool-card summaries) stop propagation
   // and call store.openResource themselves.
   const onClick = (event: React.MouseEvent) => {
-    const reference = resourceReferenceFromEventTarget(event.target);
+    const reference = resourceReferenceFromClick(event);
     if (!reference) return;
     event.preventDefault();
     // Ctrl/⌘+click reveals the file on the Host desktop, as in Files.

@@ -25,7 +25,7 @@ import {
 import { selectedRunState } from "../app-state";
 import { copyLoader } from "../content-copy";
 import { isComposingKeyboardEvent } from "../keyboard-input";
-import { resourceReferenceFromEventTarget } from "../resources";
+import { resourceReferenceFromClick } from "../resources";
 import { hasDraftInput } from "../session-drafts";
 import { shallowEqual, store, useAppState } from "../store";
 import type { HistoryReadingState } from "../workbench-session";
@@ -1038,7 +1038,7 @@ export function BranchTree({
               savedReading.save?.();
             }}
             onClick={(event) => {
-              const reference = resourceReferenceFromEventTarget(event.target);
+              const reference = resourceReferenceFromClick(event);
               if (!reference) return;
               event.preventDefault();
               void store.openResource(reference);

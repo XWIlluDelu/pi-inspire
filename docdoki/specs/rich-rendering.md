@@ -15,7 +15,7 @@ covers:
   - tests/web/rich-text.test.tsx
   - tests/web/rich-text-streaming.test.tsx
   - tests/web/rich-text-worker.test.tsx
-  - tests/browser/{rich-text-delimiters,filesystem-files,custom-message,rich-text-layout}.spec.ts
+  - tests/browser/{rich-text-delimiters,inline-file-references,filesystem-files,custom-message}.spec.ts
   - tests/fixtures/rich-text-benchmark.tsx
   - scripts/benchmark-rich-text.mjs
 area: "Conversation & Content"
@@ -34,11 +34,14 @@ thinking, documents, and extension Markdown share one rendering authority with d
   (lazy-loaded with `securityLevel: "strict"` and Diagram/Source toggle), inline mathematics,
   and display mathematics. Streaming keeps incomplete fences, links, tables, and math readable.
   Read-only task markers hang beside a dedicated text column: wrapped lines, additional paragraphs,
-  and nested lists keep their text alignment and hierarchy. Original Markdown and read-only
-  checkbox semantics remain intact. Ordinary entries in mixed lists keep their bullets or
-  ordered numbers and share the content column with task entries.
+  and nested lists keep their text alignment and hierarchy. Empty checkbox outlines and completed
+  marks stay legible in light and dark themes. Original Markdown and read-only checkbox semantics
+  remain intact. Ordinary entries in mixed lists keep their bullets or ordered numbers and share
+  the content column with task entries.
   Table columns honor authored alignment, preserve whole-word minimum widths and wrap at word
-  boundaries. Wide tables scroll within the reading column.
+  boundaries. Short CJK table headers break across lines without stranding a final character when
+  a balanced break fits. When a long value forces local scrolling, adjacent columns still have room
+  for a two-character CJK label. Wide tables scroll within the reading column.
   Inline mathematics keeps its natural text baseline and visible script/fraction extents, without
   becoming an independent scroll container. Display mathematics scrolls locally only when the
   expression exceeds the available reading width. Chat and Markdown file previews share this rule.
@@ -53,10 +56,14 @@ thinking, documents, and extension Markdown share one rendering authority with d
   by a slash and ordinal suffixes, remain valid.
 - Raw HTML-shaped source, including generic types such as `Array<T>`, renders as inert text; it is
   never interpreted as elements or silently discarded.
-- Inline code and code blocks share the current reading code size. Code in headings follows the
-  heading scale. Blocks preserve whitespace, identify their language, highlight syntax, and
-  copy the original source. Parsed `pre` structure determines block identity: unlabeled, indented,
-  and incomplete fences keep block/copy behavior. Only inline code can become a file-reference button.
+- Inline code follows the surrounding text size, including in headings, with a slight reduction
+  and a legibility floor. Its text and background shift together for optical alignment without
+  affecting line spacing or wrapping. Code blocks use the reading code size, preserve whitespace,
+  identify their language, highlight syntax, and copy the original source. Parsed `pre` structure
+  determines block identity: unlabeled, indented, and incomplete fences keep block/copy behavior.
+  Only inline code can become a file-reference button. Wrapped paths share the surrounding text
+  flow, so punctuation can follow the final path segment on its line. Enter and Space open the
+  same local preview as a click.
   Markdown fences, notebook code, file source and tool output share a code surface. Git and tool
   diffs use the same line renderer with optional number gutters and change markers.
 - Final rendering equals a fresh render of the complete source. Parse the whole document so later

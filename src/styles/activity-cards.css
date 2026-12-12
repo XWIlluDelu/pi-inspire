@@ -63,6 +63,9 @@ summary.disclosure-row::-webkit-details-marker { display: none; }
   display: grid;
   gap: var(--space-2);
 }
+.shell-execution .activity-reader {
+  background: var(--bg-context);
+}
 .shell-execution__output { --reader-max-height: 24rem; }
 .shell-execution__output:not([tabindex]) { --reader-max-height: none; }
 .shell-execution__status[data-error] {
@@ -543,7 +546,7 @@ span.tool-resource { color: var(--muted); }
 }
 
 @media (hover: hover) {
-  summary.child-call__row:hover { background: var(--bg-inset); }
+  summary.child-call__row:hover { background: var(--hover-tint); }
 }
 
 .child-call__row > .detail-summary__label {
@@ -862,6 +865,35 @@ details > .activity-reader { margin-top: var(--space-1); }
   color: var(--accent-deep);
 }
 
+.rich-text :is(h1, h2, h3, h4, h5, h6) a:any-link {
+  text-decoration: none;
+}
+
+/* An inline mark keeps the heading and its code free of link decoration.
+   A word joiner and nonbreaking space keep the mark with the label. */
+.rich-text :is(h1, h2, h3, h4, h5, h6) a:any-link::after {
+  content: "\2060\00a0" / "";
+  padding-inline-end: 0.9em;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 0.72em no-repeat;
+  opacity: 0.72;
+}
+
+.rich-text :is(h1, h2, h3, h4, h5, h6) a:any-link:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+
+/* Forced colors can suppress the mark's fill. Keep a native link cue there. */
+@media (forced-colors: active) {
+  .rich-text :is(h1, h2, h3, h4, h5, h6) a:any-link {
+    text-decoration: underline;
+  }
+
+  .rich-text :is(h1, h2, h3, h4, h5, h6) a:any-link::after {
+    content: none;
+  }
+}
+
 .rich-text ul,
 .rich-text ol {
   margin: var(--space-2) 0;
@@ -869,6 +901,7 @@ details > .activity-reader { margin-top: var(--space-1); }
 }
 
 .rich-text table {
+  --table-cell-pad-x: var(--space-3);
   border-collapse: collapse;
   margin: var(--space-3) 0;
   font-size: var(--text-reading-table);
@@ -881,18 +914,32 @@ details > .activity-reader { margin-top: var(--space-1); }
   overflow-x: auto;
 }
 
+.ctx .rich-text table {
+  --table-cell-pad-x: var(--space-2);
+}
+
+@media (max-width: 600px) {
+  .rich-text table {
+    --table-cell-pad-x: var(--space-2);
+  }
+}
+
 /* Hairline row separators only; semibold header; no zebra. */
 .rich-text th,
 .rich-text td {
+  min-width: calc(2.25em + var(--table-cell-pad-x) * 2);
   border: 0;
   border-bottom: 1px solid var(--hairline);
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--table-cell-pad-x);
   text-align: start;
+  vertical-align: top;
 }
 
 .rich-text th {
   font-weight: 600;
   color: var(--ink);
+  vertical-align: bottom;
+  text-wrap: balance;
 }
 
 .rich-text blockquote {
@@ -924,11 +971,6 @@ details > .activity-reader { margin-top: var(--space-1); }
 }
 
 /* Normal flow preserves paragraph margins and nested-list hierarchy. */
-.rich-text .contains-task-list input[type="checkbox"]:checked {
-  border-color: var(--hairline-strong);
-  background: var(--bg-inset);
-}
-
 .rich-text__task-content {
   margin-left: var(--task-indent);
 }
@@ -943,7 +985,10 @@ details > .activity-reader { margin-top: var(--space-1); }
 /* Task markers share the choice skin, but remain normal-weight document
    content rather than faded unavailable form actions. */
 .rich-text .contains-task-list input[type="checkbox"] {
-  /* A task mark in prose is content, not a control: neutral ink, no accent. */
+  /* A task mark in prose is content, not a control: neutral ink, no accent.
+     A muted neutral boundary keeps unchecked boxes legible across themes. */
+  border-color: color-mix(in srgb, var(--muted) 80%, transparent);
+  background: transparent;
   color: var(--body);
   width: 13px;
   height: 13px;
@@ -953,15 +998,19 @@ details > .activity-reader { margin-top: var(--space-1); }
   cursor: default;
 }
 
+.rich-text .contains-task-list input[type="checkbox"]:checked {
+  border-color: var(--muted);
+  background: color-mix(in srgb, var(--body) 12%, transparent);
+}
+
 .inline-code {
   background: var(--bg-inset);
   border-radius: var(--radius-xs);
   padding: 1px var(--space-1);
-  font-size: var(--text-reading-code);
-}
-
-.rich-text :is(h1, h2, h3, h4, h5, h6) .inline-code {
-  font-size: 0.9em;
+  font-size: max(0.9em, 12px);
+  /* Align the inline code box optically with adjacent text without changing line layout. */
+  position: relative;
+  top: -0.06em;
 }
 
 .rich-text--thinking {
@@ -1030,11 +1079,15 @@ details > .activity-reader { margin-top: var(--space-1); }
   padding: var(--space-3);
   overflow-x: auto;
   display: flex;
-  justify-content: center;
 }
 
 .mermaid-block__diagram svg {
-  max-width: 100%;
+  flex: 0 0 auto;
+  margin-inline: auto;
+  /* Keep wide diagrams readable by scrolling horizontally once labels would
+     shrink past ~85% of their authored size, while small diagrams stay centered. */
+  width: min(100%, var(--mermaid-width, 100%));
+  min-width: calc(var(--mermaid-width, 0px) * 0.85);
   height: auto;
 }
 

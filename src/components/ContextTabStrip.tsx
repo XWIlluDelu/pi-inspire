@@ -47,26 +47,41 @@ function selector(tab: DockTab) {
   return `[data-dock-tab="${CSS.escape(tabKey(tab))}"]`;
 }
 
-function DockTabButton({
+function DockTabSelect({
   tab,
-  onClose,
+  focusable,
   drag,
   hidden,
 }: {
   tab: DockTab;
+  focusable: boolean;
   drag: React.RefObject<string | null>;
   hidden: boolean;
-  onClose(hadFocus: boolean): void;
 }) {
   const terminal = tab.kind === "terminal" ? tab : null;
   const rename = terminal?.rename;
   return (
-    <div
-      className="dock-tab"
+    <button
+      type="button"
+      id={terminal ? `terminal-tab-${terminal.id}` : undefined}
+      className="dock-tab dock-tab__select"
+      role="tab"
       hidden={hidden}
+      aria-selected={tab.selected}
       data-selected={tab.selected || undefined}
+      data-renaming={rename ? true : undefined}
       data-tab-key={tabKey(tab)}
+      data-terminal-focus-trigger={terminal ? true : undefined}
+      data-dock-tab={tabKey(tab)}
       draggable={Boolean(terminal && !rename)}
+      aria-label={`${tab.label}${terminal?.unread ? ", new output" : ""}${terminal?.bell ? ", bell" : ""}`}
+      aria-controls={tab.panel}
+      aria-keyshortcuts={
+        terminal
+          ? "Control+Shift+ArrowLeft Control+Shift+ArrowRight Meta+Shift+ArrowLeft Meta+Shift+ArrowRight"
+          : undefined
+      }
+      tabIndex={focusable && !rename ? 0 : -1}
       onDragStart={(event) => {
         if (!terminal || rename) return;
         drag.current = terminal.id;
@@ -90,8 +105,59 @@ function DockTabButton({
         );
         drag.current = null;
       }}
-      role="presentation"
+      onClick={(event) => {
+        if (tab.kind === "file" && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          tab.reveal();
+        } else tab.select();
+      }}
+      onDoubleClick={terminal?.beginRename}
+      onKeyDown={(event) => {
+        if (
+          !terminal ||
+          isComposingKeyboardEvent(event.nativeEvent) ||
+          !event.shiftKey ||
+          !(event.ctrlKey || event.metaKey) ||
+          (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+        )
+          return;
+        event.preventDefault();
+        terminal.move(event.key === "ArrowRight" ? 1 : -1);
+      }}
+      title={terminal ? `${tab.label} — ${tab.title}` : tab.title}
     >
+      {!terminal ? (
+        <FileText size={13} aria-hidden />
+      ) : (
+        <span
+          className={`terminal-tab__status terminal-tab__status--${terminal.status}`}
+          aria-hidden
+        />
+      )}
+      <span className="dock-tab__label">{tab.label}</span>
+      {terminal?.bell && (
+        <Bell className="terminal-tab__bell" size={10} aria-hidden />
+      )}
+      {terminal?.unread && (
+        <span className="terminal-tab__unread" aria-hidden />
+      )}
+    </button>
+  );
+}
+
+function DockTabActions({
+  tab,
+  hidden,
+  onClose,
+}: {
+  tab: DockTab;
+  hidden: boolean;
+  onClose(hadFocus: boolean): void;
+}) {
+  const terminal = tab.kind === "terminal" ? tab : null;
+  const rename = terminal?.rename;
+  return (
+    <div className="dock-tab__slot" hidden={hidden} data-tab-key={tabKey(tab)}>
       {rename ? (
         <input
           className="text-field dock-tab__rename"
@@ -109,61 +175,7 @@ function DockTabButton({
             else if (event.key === "Escape") rename.cancel();
           }}
         />
-      ) : (
-        <button
-          type="button"
-          id={terminal ? `terminal-tab-${terminal.id}` : undefined}
-          className="dock-tab__select"
-          role="tab"
-          aria-selected={tab.selected}
-          data-terminal-focus-trigger={terminal ? true : undefined}
-          data-dock-tab={tabKey(tab)}
-          aria-label={`${tab.label}${terminal?.unread ? ", new output" : ""}${terminal?.bell ? ", bell" : ""}`}
-          aria-controls={tab.panel}
-          aria-keyshortcuts={
-            terminal
-              ? "Control+Shift+ArrowLeft Control+Shift+ArrowRight Meta+Shift+ArrowLeft Meta+Shift+ArrowRight"
-              : undefined
-          }
-          tabIndex={tab.selected ? 0 : -1}
-          onClick={(event) => {
-            if (tab.kind === "file" && (event.ctrlKey || event.metaKey)) {
-              event.preventDefault();
-              tab.reveal();
-            } else tab.select();
-          }}
-          onDoubleClick={terminal?.beginRename}
-          onKeyDown={(event) => {
-            if (
-              !terminal ||
-              isComposingKeyboardEvent(event.nativeEvent) ||
-              !event.shiftKey ||
-              !(event.ctrlKey || event.metaKey) ||
-              (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
-            )
-              return;
-            event.preventDefault();
-            terminal.move(event.key === "ArrowRight" ? 1 : -1);
-          }}
-          title={terminal ? `${tab.label} — ${tab.title}` : tab.title}
-        >
-          {!terminal ? (
-            <FileText size={13} aria-hidden />
-          ) : (
-            <span
-              className={`terminal-tab__status terminal-tab__status--${terminal.status}`}
-              aria-hidden
-            />
-          )}
-          <span className="dock-tab__label">{tab.label}</span>
-          {terminal?.bell && (
-            <Bell className="terminal-tab__bell" size={10} aria-hidden />
-          )}
-          {terminal?.unread && (
-            <span className="terminal-tab__unread" aria-hidden />
-          )}
-        </button>
-      )}
+      ) : null}
       <button
         type="button"
         className="icon-button dock-tab__close"
@@ -181,9 +193,11 @@ function DockTabButton({
 
 export function ContextTabStrip({
   tabs,
+  label,
   collapseOverflow,
 }: {
   tabs: readonly DockTab[];
+  label: string;
   collapseOverflow: boolean;
 }) {
   const stripRef = useRef<HTMLDivElement>(null);
@@ -198,8 +212,10 @@ export function ContextTabStrip({
   const activeSelector = selected ? selector(selected) : null;
   const focusTab = (target: string) =>
     requestAnimationFrame(() =>
-      stripRef.current
-        ?.closest('[role="tablist"]')
+      (
+        stripRef.current?.closest(".ctx__header") ??
+        stripRef.current?.closest('[role="tablist"]')
+      )
         ?.querySelector<HTMLElement>(target)
         ?.focus(),
     );
@@ -285,6 +301,9 @@ export function ContextTabStrip({
     setMenuOpen(false);
     focusTab(selector(tab));
   };
+  const focusableTab =
+    selected ?? tabs.find((tab) => !overflow.includes(tabKey(tab)));
+  const focusableTabKey = focusableTab ? tabKey(focusableTab) : null;
   return (
     <div
       className="dock-tabs"
@@ -292,19 +311,31 @@ export function ContextTabStrip({
       data-collapse-overflow={collapseOverflow || undefined}
     >
       <div className="dock-tabs__scroll" ref={stripRef}>
-        {tabs.map((tab) => (
-          <DockTabButton
-            key={tabKey(tab)}
-            tab={tab}
-            drag={drag}
-            hidden={overflow.includes(tabKey(tab)) && !tab.selected}
-            onClose={(hadFocus) => {
-              tab.close();
-              if (tab.kind === "file" && hadFocus)
-                focusTab('[role="tab"][aria-selected="true"]');
-            }}
-          />
-        ))}
+        <div className="dock-tabs__list" role="tablist" aria-label={label}>
+          {tabs.map((tab) => (
+            <DockTabSelect
+              key={tabKey(tab)}
+              tab={tab}
+              focusable={tab.selected || tabKey(tab) === focusableTabKey}
+              drag={drag}
+              hidden={overflow.includes(tabKey(tab)) && !tab.selected}
+            />
+          ))}
+        </div>
+        <div className="dock-tabs__actions">
+          {tabs.map((tab) => (
+            <DockTabActions
+              key={tabKey(tab)}
+              tab={tab}
+              hidden={overflow.includes(tabKey(tab)) && !tab.selected}
+              onClose={(hadFocus) => {
+                tab.close();
+                if (tab.kind === "file" && hadFocus)
+                  focusTab('[role="tab"][aria-selected="true"]');
+              }}
+            />
+          ))}
+        </div>
       </div>
       {overflow.length > 0 && (
         <ChoicePanel

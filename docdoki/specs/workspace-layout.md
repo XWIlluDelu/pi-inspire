@@ -130,7 +130,8 @@ completion behavior are unchanged.
   conversation shows its normalized first prompt (or `New session` before any prompt); that
   fallback is never promoted into session metadata or OS-visible titles. The heading truncates at
   its available width. Beside it, the project location appears as folder name or full path per a
-  global preference. On mobile, the location stays visible as text and truncates to fit.
+  global preference. On mobile, keep the location as text and use spare header space before
+  truncating it. Long locations must still leave room for the session title and trailing actions.
   Clicking copies the absolute path, and Ctrl/⌘+click shows the project folder in the Host's file
   manager.
 
@@ -141,7 +142,7 @@ completion behavior are unchanged.
   stays current while the contextual pane is closed. [[resource-preview]] defines when the workbench
   refreshes the summary, list and selected comparison.
 
-  Only projection-conflict/recovery and extension status capsules occupy the leading cluster
+  Only projection-conflict/recovery and extension status occupy the leading cluster
   immediately after identity. The selected session's ordinary running, retrying and compacting
   state belongs to the composer (its semantic border/halo, Steer/Queue and Stop), with explicit
   state-owned retry/compaction text in the adjacent activity surface rather than command-owned
@@ -156,8 +157,9 @@ completion behavior are unchanged.
   outcome visibility when navigation hides the list, using text rather than color alone.
 
   Session title, project, Git and extension status form one leading cluster. Project, Git and
-  extension labels use 11.5px Flux Mono SC. All four controls share quiet pill-shaped hover and
-  pressed feedback. Extension status also has a faint resting fill. Secondary labels truncate
+  extension labels use 11.5px Flux Mono SC. All four controls are transparent at rest and share
+  quiet pill-shaped hover and pressed feedback; extension status keeps active pill feedback while
+  its popover is open. Secondary labels truncate
   as space shrinks. A compact desktop header can hide the project label. On mobile,
   Git yields space to the project location by showing the branch glyph and numeric count.
   Git shows up to `99+` changes, with the exact change and conflict counts and branch in the

@@ -9,7 +9,7 @@ covers:
   - src/styles/{settings-overlays,responsive}.css
   - tests/server/{preferences,update-checker,update-coordinator}.test.ts
   - tests/web/{preferences,session-actions,settings-navigation,system-versions,notices,update-controller,attention,modal-focus}.test.ts*
-  - tests/browser/{settings-layout,loading-states}.spec.ts
+  - tests/browser/settings-navigation.spec.ts
 area: "Visual & Preferences"
 ---
 
@@ -52,7 +52,8 @@ confirmed global persistence. Detailed persistence limitations stay in [[pi-inte
 acknowledgment is never labelled Saved.
 
 System lists Pi, Extensions and Inspire in that order. Pi's Docs and Changelog links share its label
-row; update commands reuse the file/path click-to-copy presentation without a persistent copy icon.
+row. Version-list links remain identifiable without hover; update commands use the file/path
+click-to-copy presentation without a persistent copy icon.
 `Herdr enhancement` shares the Host/restart card with the Restart action that applies it under
 [[herdr-enhancement]]. Footer utilities present INSΠRE version,
 optional install action, and Reset preferences on a single line.

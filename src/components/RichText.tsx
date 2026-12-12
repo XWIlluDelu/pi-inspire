@@ -6,6 +6,7 @@ import {
   cloneElement,
   Fragment,
   isValidElement,
+  type KeyboardEvent,
   memo,
   type ReactNode,
   startTransition,
@@ -22,6 +23,7 @@ import {
   isLocalResourceReference,
 } from "../../shared/resource-references";
 import { isDocumentFileReference } from "../document-resources";
+import { isComposingKeyboardEvent } from "../keyboard-input";
 import { parseRichText } from "../rich-text-parser";
 import {
   type RichTextSnapshot,
@@ -90,6 +92,24 @@ function TaskCheckbox({ checked }: { checked?: boolean }) {
       disabled
     />
   );
+}
+
+/** Match keyboard activation on inline file-reference spans without attaching
+ * per-reference listeners or refs inside rendered Markdown trees. */
+function inlineFileReferenceTarget(
+  event: KeyboardEvent<HTMLDivElement>,
+): HTMLElement | null {
+  if (
+    event.defaultPrevented ||
+    isComposingKeyboardEvent(event.nativeEvent) ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    !(event.target instanceof HTMLElement)
+  )
+    return null;
+  return event.target.closest<HTMLElement>('.file-ref--code[role="button"]');
 }
 
 // These renderers consume only sanitized HAST. Local references stay delegated
@@ -169,15 +189,19 @@ const components: Components = {
       return (
         <RichTextMath value={text} display={classes.includes("math-display")} />
       );
+    // Native <button> is an atomic inline-block box and pushes trailing
+    // punctuation onto a new line when a path wraps; an inline role="button"
+    // stays in one text flow with delegated keyboard handling on .rich-text.
     if (!linked && isLocalResourceReference(text))
       return (
-        <button
-          type="button"
+        <span
+          role="button"
+          tabIndex={0}
           className="file-ref file-ref--code"
           data-file-path={diagnosticResourceReference(text)}
         >
           <code className="inline-code">{text}</code>
-        </button>
+        </span>
       );
     return <code className="inline-code">{text}</code>;
   },
@@ -306,6 +330,7 @@ export const RichText = memo(function RichText({
   const asynchronous =
     text.length >= ASYNC_MARKDOWN_MIN_CHARS && typeof Worker !== "undefined";
   const owner = useRef({}).current;
+  const spaceTarget = useRef<HTMLElement | null>(null);
   const [parsed, setParsed] = useState<RichTextSnapshot | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const synchronous = useMemo(
@@ -372,6 +397,30 @@ export const RichText = memo(function RichText({
     <div
       className={`rich-text rich-text--${variant} ${inline ? "rich-text--inline" : ""}`}
       aria-busy={pending || undefined}
+      onKeyDown={(event) => {
+        const target = inlineFileReferenceTarget(event);
+        if (!target) return;
+        if (event.key === "Enter") {
+          if (event.repeat) return;
+          event.preventDefault();
+          target.click();
+        } else if (event.key === " ") {
+          event.preventDefault();
+          spaceTarget.current = target;
+        }
+      }}
+      onKeyUp={(event) => {
+        if (event.key !== " ") return;
+        const pressed = spaceTarget.current;
+        spaceTarget.current = null;
+        const target = inlineFileReferenceTarget(event);
+        if (!target || target !== pressed) return;
+        event.preventDefault();
+        target.click();
+      }}
+      onBlur={() => {
+        spaceTarget.current = null;
+      }}
     >
       {content}
       {tail && <span style={{ whiteSpace: "pre-wrap" }}>{tail}</span>}

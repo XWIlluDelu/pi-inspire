@@ -113,6 +113,11 @@
   --accent-fill: var(--accent);
   --accent-tint: color-mix(in srgb, var(--accent) 9%, transparent);
   --selection: color-mix(in srgb, var(--accent) 22%, transparent);
+  /* Neutral interaction tints darken light surfaces and lift dark surfaces. */
+  --hover-tint: color-mix(in srgb, var(--ink) 7%, transparent);
+  --active-tint: color-mix(in srgb, var(--ink) 12%, transparent);
+  --surface-hover: color-mix(in srgb, var(--bg-surface), var(--ink) 5%);
+  --surface-active: color-mix(in srgb, var(--bg-surface), var(--ink) 10%);
   /* Solid controls keep their foreground/background pair through every state.
      Decorative hover accents are not necessarily readable under small text. */
   --solid-state-shade: #000;
@@ -652,6 +657,11 @@ textarea {
   color: var(--ink);
 }
 
+:where(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent-focus);
   outline-offset: 2px;
@@ -742,11 +752,6 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   font: var(--text-sm)/var(--leading-ui) var(--font-sans);
 }
 
-.search-field input::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
 .search-field__icon {
   display: inline-flex;
   flex: none;
@@ -776,9 +781,11 @@ input[type="search"]::-webkit-search-cancel-button:hover {
     color var(--dur-micro) var(--ease-standard);
 }
 
-.search-field__clear:hover {
-  background: var(--bg-inset);
-  color: var(--ink);
+@media (hover: hover) {
+  .search-field__clear:hover {
+    background: var(--hover-tint);
+    color: var(--ink);
+  }
 }
 
 @media (pointer: coarse) {
@@ -1020,20 +1027,23 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   flex-shrink: 0;
 }
 
-.button:hover {
-  border-color: var(--hairline-strong);
-  background: var(--bg-inset);
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    border-color: var(--hairline-strong);
+    background: var(--surface-hover);
+  }
 }
 
 .button:active:not(:disabled) {
-  background: var(--bg-control);
+  background: var(--surface-active);
   border-color: var(--line-strong);
 }
 
 .button:disabled {
-  background: var(--bg-inset);
+  background: transparent;
   color: var(--faint);
   border-color: var(--hairline);
+  opacity: 0.58;
   cursor: default;
 }
 
@@ -1043,14 +1053,16 @@ input[type="search"]::-webkit-search-cancel-button:hover {
   background: transparent;
 }
 
-.button--quiet:hover:not(:disabled) {
-  border-color: transparent;
-  background: var(--bg-inset);
+@media (hover: hover) {
+  .button--quiet:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--hover-tint);
+  }
 }
 
 .button--quiet:active:not(:disabled) {
   border-color: transparent;
-  background: var(--bg-control);
+  background: var(--active-tint);
 }
 
 .button--primary {
@@ -1070,7 +1082,8 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 }
 
 .button--primary:disabled {
-  background: var(--bg-inset);
+  border-color: var(--hairline);
+  background: var(--bg-context);
   color: var(--faint);
 }
 
@@ -1092,7 +1105,7 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 
 .button--danger:disabled {
   border-color: var(--hairline);
-  background: var(--bg-inset);
+  background: var(--bg-context);
   color: var(--faint);
 }
 
@@ -1121,13 +1134,13 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 
 @media (hover: hover) {
   .icon-button:hover:where(:not(:disabled, .icon-button--active)) {
-    background: var(--bg-inset);
+    background: var(--hover-tint);
     color: var(--ink);
   }
 }
 
 .icon-button:active:where(:not(:disabled, .icon-button--active)) {
-  background: var(--bg-control);
+  background: var(--active-tint);
   color: var(--ink);
 }
 

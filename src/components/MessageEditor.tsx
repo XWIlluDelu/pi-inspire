@@ -122,22 +122,27 @@ export function MessageEditor({
         }}
       />
       {header}
-      <AttachmentList
-        sessionId={sessionId}
-        items={draft.attachments}
-        disabled={disabled}
-        onRemove={(id) => {
-          if (beforeEdit()) store.composer.removeAttachment(id, sessionId);
-        }}
-        onRetry={sessionId ? store.composer.retryAttachment : undefined}
-      />
-      <ProjectFileChips
-        paths={draft.projectFiles}
-        disabled={disabled}
-        onRemove={(path) => {
-          if (beforeEdit()) store.composer.removeProjectFile(path, sessionId);
-        }}
-      />
+      {draft.attachments.length > 0 || draft.projectFiles.length > 0 ? (
+        <div className="composer__tray">
+          <AttachmentList
+            sessionId={sessionId}
+            items={draft.attachments}
+            disabled={disabled}
+            onRemove={(id) => {
+              if (beforeEdit()) store.composer.removeAttachment(id, sessionId);
+            }}
+            onRetry={sessionId ? store.composer.retryAttachment : undefined}
+          />
+          <ProjectFileChips
+            paths={draft.projectFiles}
+            disabled={disabled}
+            onRemove={(path) => {
+              if (beforeEdit())
+                store.composer.removeProjectFile(path, sessionId);
+            }}
+          />
+        </div>
+      ) : null}
       {beforeInput}
       <ComposerInput
         {...input}

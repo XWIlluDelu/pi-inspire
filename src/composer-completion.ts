@@ -174,18 +174,33 @@ export function commandArgumentCandidates(
   }));
 }
 
+export interface CommandAvailability {
+  busy?: boolean;
+  external?: boolean;
+}
+
 export function commandUsageHint(
   value: string,
   includeNativeCommands = true,
+  availability: CommandAvailability = {},
 ): string | null {
-  const match = /^\/([A-Za-z][A-Za-z0-9:_-]*)\s/u.exec(value);
+  const match = /^\/([A-Za-z][A-Za-z0-9:_-]*)(\s|$)/u.exec(value);
   if (!match) return null;
   const command = nativeCommand(match[1]!);
-  if (
-    !command?.argumentHint ||
-    (!includeNativeCommands && command.name !== "compact")
-  )
+  if (!command || (!includeNativeCommands && command.name !== "compact"))
     return null;
+  if (command.requiresIdleOwnedPi) {
+    if (availability.external) {
+      return (
+        command.terminalGuidance ??
+        `Run /${command.name} in the original Pi terminal.`
+      );
+    }
+    if (availability.busy) {
+      return `Wait for the current Pi operation to finish before running /${command.name}.`;
+    }
+  }
+  if (!match[2] || !command.argumentHint) return null;
   return `/${command.name} ${command.argumentHint} — ${command.usage ?? command.description}${command.execution === "terminal" ? " (Terminal only)" : ""}`;
 }
 

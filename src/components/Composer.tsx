@@ -324,6 +324,10 @@ export const Composer = memo(function Composer() {
         commands: state.commands,
         models: state.availableModels,
         activeModel,
+        commandAvailability: {
+          busy,
+          external: Boolean(native?.external),
+        },
         completionScope: inputKey,
         placeholder: terminalQueueOnly
           ? "Draft a message or queue it in the Pi terminal…"

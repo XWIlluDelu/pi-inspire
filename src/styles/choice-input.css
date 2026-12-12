@@ -7,9 +7,9 @@
   width: 14px;
   height: 14px;
   margin: 0;
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid color-mix(in srgb, var(--muted) 80%, transparent);
   border-radius: var(--radius-xs);
-  background: var(--bg-control);
+  background: transparent;
   color: var(--accent-deep);
   cursor: inherit;
 }

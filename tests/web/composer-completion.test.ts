@@ -162,6 +162,23 @@ describe("composer caret completion", () => {
     ).toEqual([]);
     expect(commandUsageHint("/model foo", false)).toBeNull();
     expect(commandUsageHint("/review foo")).toBeNull();
+    expect(commandUsageHint("/compact ")).toContain("/compact [instructions]");
+    expect(commandUsageHint("/compact", true, { busy: true })).toBe(
+      "Wait for the current Pi operation to finish before running /compact.",
+    );
+    expect(commandUsageHint("/compact ", true, { busy: true })).toBe(
+      "Wait for the current Pi operation to finish before running /compact.",
+    );
+    expect(
+      commandUsageHint("/compact ", true, { busy: true, external: true }),
+    ).toBe("Run /compact in the original Pi terminal.");
+    expect(commandUsageHint("/reload", true, { busy: true })).toBe(
+      "Wait for the current Pi operation to finish before running /reload.",
+    );
+    expect(commandUsageHint("/reload ", true, { external: true })).toBe(
+      "Run /reload in the original Pi terminal.",
+    );
+    expect(commandUsageHint("/reload ")).toBeNull();
   });
 
   it("ranks basename and directory matches locally", () => {

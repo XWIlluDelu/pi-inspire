@@ -8,14 +8,27 @@ export interface ResourceRow extends SessionResourceReference {
   name: string;
 }
 
-/** Find the nearest RichText-owned file control for delegated click handling. */
-export function resourceReferenceFromEventTarget(
-  target: EventTarget | null,
-): string | null {
-  if (!(target instanceof Element)) return null;
-  return (
-    target.closest<HTMLElement>("[data-file-path]")?.dataset.filePath ?? null
-  );
+/** Find the nearest RichText-owned file control for delegated click handling.
+ * Ignores pointer clicks that finish a non-collapsed text selection on it. */
+export function resourceReferenceFromClick(event: {
+  detail: number;
+  target: EventTarget | null;
+}): string | null {
+  if (!(event.target instanceof Element)) return null;
+  const control = event.target.closest<HTMLElement>("[data-file-path]");
+  if (!control) return null;
+  if (event.detail > 0) {
+    const selection = window.getSelection();
+    if (
+      selection &&
+      !selection.isCollapsed &&
+      selection.toString() &&
+      (control.contains(selection.anchorNode) ||
+        control.contains(selection.focusNode))
+    )
+      return null;
+  }
+  return control.dataset.filePath ?? null;
 }
 
 export function resourceRows(

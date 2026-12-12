@@ -8,10 +8,10 @@ export function handleDockTabKey(event: KeyboardEvent<HTMLElement>) {
     target.getAttribute("role") !== "tab"
   )
     return;
+  const container =
+    target.closest(".ctx__header") ?? target.closest('[role="tablist"]');
   const tabs = [
-    ...(target
-      .closest('[role="tablist"]')
-      ?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []),
+    ...(container?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []),
   ].filter((tab) => !tab.closest("[hidden]"));
   const index = tabs.indexOf(target as HTMLButtonElement);
   if (index < 0) return;

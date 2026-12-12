@@ -1,5 +1,5 @@
 import { Code2, Workflow } from "lucide-react";
-import { memo, useEffect, useId, useState } from "react";
+import { type CSSProperties, memo, useEffect, useId, useState } from "react";
 import { CodeView } from "./CodeView";
 import { ActivityHeader } from "./transcript-activity-visibility";
 
@@ -7,6 +7,16 @@ type MermaidApi = (typeof import("mermaid"))["default"];
 
 let mermaidPromise: Promise<MermaidApi> | null = null;
 let initializedTheme: "dark" | "default" | null = null;
+
+function svgViewBoxWidth(svg: string): number | null {
+  const match =
+    /\bviewBox=["']\s*-?[\d.eE+-]+[\s,]+-?[\d.eE+-]+[\s,]+([\d.eE+-]+)[\s,]+[\d.eE+-]+\s*["']/i.exec(
+      svg,
+    );
+  if (!match) return null;
+  const width = Number(match[1]);
+  return Number.isFinite(width) && width > 0 ? width : null;
+}
 
 function documentTheme(): "dark" | "default" {
   return typeof document !== "undefined" &&
@@ -84,6 +94,11 @@ export const RichTextMermaid = memo(function RichTextMermaid({
     };
   }, [code, renderId, showSource, theme]);
 
+  const diagramWidth = svg ? svgViewBoxWidth(svg) : null;
+  const diagramStyle = diagramWidth
+    ? ({ "--mermaid-width": `${diagramWidth}px` } as CSSProperties)
+    : undefined;
+
   return (
     <div className="code-block mermaid-block">
       <ActivityHeader
@@ -108,6 +123,7 @@ export const RichTextMermaid = memo(function RichTextMermaid({
       {!showSource && svg ? (
         <div
           className="mermaid-block__diagram"
+          style={diagramStyle}
           // Mermaid runs with securityLevel: "strict" (DOMPurify-sanitized SVG).
           dangerouslySetInnerHTML={{ __html: svg }}
         />

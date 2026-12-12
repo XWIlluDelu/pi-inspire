@@ -1298,12 +1298,11 @@ export const WorkspaceDock = memo(function WorkspaceDock({
       <div
         className="pane-toolbar ctx__header"
         ref={recoverModalFocus}
-        role="tablist"
-        aria-label={showingContext ? "Context tabs" : "Project terminals"}
         onKeyDown={handleDockTabKey}
       >
         <ContextTabStrip
           tabs={showingContext ? [...context.files, ...tabs] : tabs}
+          label={showingContext ? "Open tabs" : "Project terminals"}
           collapseOverflow={Boolean(showingContext)}
         />
         {showingContext ? context.tools : null}

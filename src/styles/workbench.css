@@ -30,7 +30,7 @@
 }
 
 .activity__pending:is(:hover, :focus-visible) {
-  background: var(--bg-inset);
+  background: var(--surface-hover);
   color: var(--ink);
 }
 
@@ -159,11 +159,19 @@ body.pane-resizing .nav {
   background: var(--bg-rail);
 }
 
-.ctx__tools {
+.ctx__tools,
+.ctx__modes {
   display: flex;
   align-items: center;
   gap: 2px;
+}
+
+.ctx__tools {
   margin-inline-start: auto;
+}
+
+.ctx__modes {
+  min-width: 0;
 }
 
 .ctx__header .ctx__close { display: none; }
@@ -184,8 +192,25 @@ body.pane-resizing .nav {
 }
 
 .dock-tabs__scroll {
+  position: relative;
   overflow: auto hidden;
   scrollbar-width: none;
+}
+
+.dock-tabs__list {
+  display: flex;
+  gap: 2px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.dock-tabs__actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
 }
 
 .dock-tab-option.picker__row {
@@ -196,13 +221,22 @@ body.pane-resizing .nav {
 }
 .dock-tab-option small { color: var(--muted); }
 
-.dock-tab {
+.dock-tab,
+.dock-tab__slot {
   flex: none;
   width: var(--dock-tab-width);
-  display: flex;
-  align-items: stretch;
+}
+
+.dock-tab {
+  background: transparent;
   color: var(--muted);
   border-radius: var(--radius-control);
+}
+
+.dock-tab__slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .dock-tab[data-selected="true"],
@@ -216,19 +250,18 @@ body.pane-resizing .nav {
 }
 
 .dock-tab__select {
-  flex: 1;
-  min-width: 0;
   display: flex;
   align-items: center;
   gap: 5px;
-  padding-inline: 8px;
+  padding-inline: 8px calc(var(--pane-tool-size) + 2px);
   border: 0;
-  border-radius: inherit;
-  background: transparent;
-  color: inherit;
   font-size: var(--text-sm);
   text-align: start;
   cursor: pointer;
+}
+
+.dock-tab__select[data-renaming="true"] > * {
+  visibility: hidden;
 }
 
 .dock-tab__label {
@@ -239,7 +272,7 @@ body.pane-resizing .nav {
 }
 
 .dock-tab__select > svg { flex: none; }
-.dock-tab :is(button, input):focus-visible { outline-offset: -2px; }
+.dock-tabs__scroll :is(button, input):focus-visible { outline-offset: -2px; }
 
 .dock-tab .terminal-tab__status { margin-inline: 4px; }
 
@@ -252,10 +285,14 @@ body.pane-resizing .nav {
   margin-inline: 20px 4px;
   padding: 2px 5px;
   font-size: var(--text-sm);
+  pointer-events: auto;
 }
 
 .dock-tabs > .choice-panel,
-.dock-tab__close.icon-button { align-self: center; }
+.dock-tab__close.icon-button {
+  align-self: center;
+  pointer-events: auto;
+}
 
 .ctx__tools .ctx__mode[data-counted] {
   width: auto;
@@ -349,16 +386,17 @@ body.pane-resizing .nav {
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-xs);
-  padding: 2px var(--space-2);
+  padding: 1px var(--space-2);
   background: transparent;
-  color: var(--body);
+  color: var(--muted);
   font: 500 var(--text-xs)/var(--leading-ui) var(--font-sans);
   cursor: pointer;
   transition:
     color var(--dur-micro) var(--ease-standard),
     background var(--dur-micro) var(--ease-standard),
+    border-color var(--dur-micro) var(--ease-standard),
     box-shadow var(--dur-micro) var(--ease-standard);
 }
 
@@ -368,7 +406,8 @@ body.pane-resizing .nav {
 
 .segmented button[aria-pressed="true"],
 .segmented button[aria-selected="true"] {
-  background: var(--bg-surface);
+  background: var(--bg-raised);
+  border-color: color-mix(in srgb, var(--line-strong) 55%, var(--hairline));
   box-shadow: var(--shadow-1);
   font-weight: 600;
 }
@@ -416,7 +455,7 @@ body.pane-resizing .nav {
 }
 .file-search-controls > .icon-button[aria-pressed="true"] {
   color: var(--accent-deep);
-  background: var(--bg-inset);
+  background: var(--accent-tint);
 }
 
 /* These controls touch the clipped index edge; keep keyboard outlines inside. */
@@ -432,6 +471,12 @@ body.pane-resizing .nav {
   min-height: calc(var(--index-search-height) + var(--space-2));
   padding: var(--space-2) var(--space-3) 0;
   margin-block-end: var(--space-1);
+}
+
+.res__index-header.file-search-controls > .icon-button {
+  width: var(--index-search-height);
+  height: var(--index-search-height);
+  margin-right: 0;
 }
 
 .res__index-header > .icon-button {
@@ -539,7 +584,7 @@ body.pane-resizing .nav {
 
 @media (hover: hover) {
   .file-row:hover:where(:not([aria-current="true"])) {
-    background: var(--bg-inset);
+    background: var(--hover-tint);
     color: var(--ink);
   }
 }
@@ -1040,8 +1085,8 @@ body.pane-resizing .nav {
   justify-content: center;
 }
 
-.res__preview-media img,
-.res__preview-media video {
+.image-preview--file > img,
+.res__preview-media > video {
   max-width: 100%;
   max-height: 100%;
   border-radius: var(--radius-sm);
@@ -1294,10 +1339,30 @@ body.pane-resizing .nav {
   padding: var(--space-4) 0 0;
 }
 
-@container (max-width: 360px) {
+@container (max-width: 520px) {
+  .notebook-preview__cell,
+  .notebook-preview__output {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .notebook-preview__prompt {
-    min-width: 3.5rem;
-    padding-right: var(--space-2);
+    min-width: 0;
+    max-width: none;
+    padding: 0 0 var(--space-1);
+    text-align: left;
+  }
+
+  .notebook-preview__prompt:empty {
+    display: none;
+  }
+
+  .notebook-preview__cell--markdown .notebook-preview__cell-body {
+    padding: 0;
+  }
+
+  .notebook-preview__unsupported,
+  .notebook-preview__more {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1339,12 +1404,8 @@ body.pane-resizing .nav {
 }
 
 .file-ref--code {
-  max-width: 100%;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font: inherit;
-  text-align: inherit;
+  display: inline;
+  border-radius: var(--radius-xs);
   cursor: pointer;
 }
 
@@ -1359,7 +1420,7 @@ body.pane-resizing .nav {
   text-underline-offset: 0.22em;
 }
 
-.file-ref--code:hover .inline-code {
+.file-ref--code:is(:hover, :focus-visible) .inline-code {
   text-decoration-color: currentColor;
 }
 
@@ -1513,6 +1574,16 @@ body.pane-resizing .nav {
   background: var(--bg-file-surface);
 }
 
+/* PDF owns its own top toolbar; share that single row with the file actions
+   instead of reserving an empty strip above it. */
+.file-preview:has(> .file-preview__content > .pdf-preview:first-child > .pdf-preview__toolbar)
+  > .floating-pane-actions.file-preview__actions {
+  position: absolute;
+  inset-block-start: calc(var(--space-2) - 3px);
+  inset-inline-end: var(--space-3);
+  margin: 0;
+}
+
 .floating-pane-actions__toggle {
   flex: 0 0 auto;
 }
@@ -1529,6 +1600,10 @@ body.pane-resizing .nav {
 
 .floating-pane-actions__buttons[hidden] { display: none; }
 
-.dock-tab[hidden] { display: none; }
+.dock-tab[hidden],
+.dock-tab__slot[hidden] { display: none; }
 .dock-tabs[data-collapse-overflow] .dock-tabs__scroll { overflow: hidden; }
-.dock-tabs[data-collapse-overflow] .dock-tab { max-width: 100%; }
+.dock-tabs[data-collapse-overflow] .dock-tabs__list,
+.dock-tabs[data-collapse-overflow] .dock-tabs__actions { max-width: 100%; }
+.dock-tabs[data-collapse-overflow] .dock-tab,
+.dock-tabs[data-collapse-overflow] .dock-tab__slot { max-width: 100%; }
