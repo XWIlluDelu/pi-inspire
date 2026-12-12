@@ -1,7 +1,8 @@
 # Flux Mono SC
 
-This web bundle uses version `0.100`, built by the font project's
-`tools/build_web.py`. The stylesheet records each shard's Unicode ranges.
+This web bundle uses release `v1.0.1` (OpenType version `1.001`), built by the
+font project's `tools/build_web.py` and extracted from `FluxMonoSC-1.0.1.zip`.
+The stylesheet records each shard's Unicode ranges.
 [`SHA256SUMS`](flux-mono-sc/SHA256SUMS) records the distributed file hashes.
 
 The build assigns public zero- and one-cell mappings to `core`. It assigns
@@ -13,7 +14,8 @@ fall back to system fonts.
 
 | Source input | SHA-256 |
 | --- | --- |
+| `FluxMonoSC-1.0.1.zip` | `f59e87ec0e4f6ef1b95e920e2e360d571eed678c9a98753587dc821805986d2b` |
 | `policies/regular-widths.tsv` | `a64791db9734a6c9f7589ad5233b426e6d7651ea4b280046d3433b11d50e52fb` |
 | `policies/web-shards.json` | `6693796b956dd8df142269b5877a79354adb56c6165a5923e980321a46bd6b15` |
-| `artifacts/regular/FluxMonoSC-Regular.ttf` | `f6e7f6fc28ceb85879702cbdf2a23221201ae20793dd1f2c25c789e3162f6687` |
-| `artifacts/medium/FluxMonoSC-Medium.ttf` | `8c4678626804040cc550fe3b18b0f62a05ffd6aeac1c030876377acd9a4327bb` |
+| `artifacts/regular/FluxMonoSC-Regular.ttf` | `c6e7695ff7f24afffd358ebea811ad962d1d468c0035866fe463a6dd9f273625` |
+| `artifacts/medium/FluxMonoSC-Medium.ttf` | `ed75ccb02764f9967e3d752b375f191196b80d78255118f010cf20776f5c85ab` |
