@@ -297,6 +297,7 @@ export class AppStore {
   });
   readonly sessionManagement = new SessionManagementController({
     ...this.controllerHost,
+    sessionRenamed: this.catalog.renamed,
     preserveLoadedSessions: (query, offset, total) =>
       this.catalog.preserve(query, offset, total),
     forgetSessions: (sessionIds) => this.forgetSessions(sessionIds),

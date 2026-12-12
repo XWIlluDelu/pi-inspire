@@ -253,7 +253,7 @@ test("catalog search follows curation and reviews the exact Hidden selection", a
   await search.press("ArrowDown");
   await expect(selected).toHaveText("Independent hidden session");
   await search.press("ArrowUp");
-  await search.fill("session");
+  await search.fill("Geometry");
   await search.press("Enter");
   await expect(
     page.getByRole("form", { name: "Start a session" }),
@@ -267,12 +267,16 @@ test("catalog search follows curation and reviews the exact Hidden selection", a
       palette.getByRole("option", { name: /^Geometry session/ }),
     ).toBeVisible();
     await expect(
+      palette.getByRole("option", { name: /^Residual session/ }),
+    ).toBeVisible();
+    await expect(
       palette.getByRole("option", {
         name: /^Reports session|^Archived measurement/,
       }),
     ).toHaveCount(0);
   }
   await page.keyboard.press("Escape");
+  await expect(search).toHaveValue("Geometry");
   await search.fill("");
   await expect(
     nav.getByRole("button", { name: "calibration", exact: true }),

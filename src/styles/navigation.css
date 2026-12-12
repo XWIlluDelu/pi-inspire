@@ -346,8 +346,6 @@
 
 .nav__list {
   flex: 1;
-  /* Keep a group heading and a complete cross-project row, including insets. */
-  min-height: 104px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -355,6 +353,11 @@
   /* Compact navigation keeps its original gutter. Desktop aligns row surfaces
      with the controls while preserving their existing icon/text axes below. */
   padding: 0 var(--space-3) var(--space-3) var(--space-2);
+}
+
+.nav__list:not(:empty) {
+  /* Keep a group heading and a complete cross-project row, including insets. */
+  min-height: 104px;
 }
 
 /* Selection and curation are separate buttons within the same row. */
@@ -491,7 +494,7 @@
 
 /* Ellipsis lives on the inner text span so the dot's halo is not clipped
    by the truncation box. */
-.nav__list .search-match {
+.nav .search-match {
   font-weight: 600;
 }
 
@@ -1050,8 +1053,11 @@ button.workspace-tree__status {
 .nav__group.nav__group--hidden {
   flex: 0 1 auto;
   min-height: 44px;
-  max-height: 40%;
   gap: 0;
+}
+
+.nav__list:not(:empty) + .nav__group--hidden {
+  max-height: 40%;
 }
 
 .nav__group--hidden:has(.nav__hidden-content) {

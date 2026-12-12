@@ -108,7 +108,7 @@ interface Catalog {
 }
 
 /** Hiding applies to every session-entry surface, not just the sidebar. */
-export function visibleSessions(
+function visibleSessions(
   sessions: readonly SessionSummary[],
   curation: Pick<NavCuration, "hiddenProjectCwds" | "hiddenSessionIds">,
 ): SessionSummary[] {
@@ -117,6 +117,13 @@ export function visibleSessions(
   return sessions.filter(
     (session) => !hiddenCwds.has(session.cwd) && !hiddenIds.has(session.id),
   );
+}
+
+export function sessionShortcuts(
+  sessions: readonly SessionSummary[],
+  prefs: InspirePreferences,
+) {
+  return visibleSessions(sessions, prefs).sort(byRecency);
 }
 
 /** Hidden folder, hidden session, pinned session, then pinned folder. */

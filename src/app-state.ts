@@ -208,9 +208,10 @@ export interface AppState extends WorkspaceBrowserState, FileInspectionState {
   /** Current session synchronization/projection error. Operation feedback
    * stays local or uses Notices. Attention conflicts are warnings. */
   errorSeverity: "error" | "warning";
-  /** Rendered union of chronological catalog pages and separately hydrated
-   * curated/live identities. Only the chronological pages advance the cursor. */
+  /** Loaded identities for session actions and shortcuts. Only navigation
+   * narrows these to the current search, including an empty result. */
   sessions: SessionSummary[];
+  sessionMatches: SessionSummary[] | null;
   sessionQuery: string;
   sessionListTotal: number;
   sessionListNextOffset: number;
@@ -331,6 +332,7 @@ export function createInitialAppState(): AppState {
     nextNativeCommandId: 1,
     errorSeverity: "error",
     sessions: [],
+    sessionMatches: null,
     sessionQuery: "",
     sessionListTotal: 0,
     sessionListNextOffset: 0,

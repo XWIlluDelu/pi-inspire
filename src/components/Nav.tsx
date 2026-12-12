@@ -64,7 +64,7 @@ export const Nav = memo(function Nav({
 }) {
   const catalogState = useAppState(
     (state) => ({
-      sessions: state.sessions,
+      sessions: state.sessionMatches ?? state.sessions,
       pinnedSessionIds:
         state.desiredPreferences.pinnedSessionIds ??
         state.prefs.pinnedSessionIds,
@@ -594,7 +594,9 @@ export const Nav = memo(function Nav({
                     : "Nothing needs you"
                   : searching
                     ? "No sessions found"
-                    : "No sessions yet"}
+                    : hasHidden
+                      ? "No visible sessions"
+                      : "No sessions yet"}
               </span>
             </div>
           )}
