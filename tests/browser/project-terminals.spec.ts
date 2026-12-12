@@ -766,6 +766,14 @@ test("terminal search, last output, and asynchronous paste follow the active tab
   ).toBeDisabled();
   await searchInput.fill("absent text");
   await expect(result).toHaveText("0/0");
+  await page.getByRole("button", { name: "Use regular expression" }).click();
+  await searchInput.fill("测量[");
+  await searchInput.press("Enter");
+  await expect(searchInput).toHaveAttribute("aria-invalid", "true");
+  await expect(result).toHaveText("Invalid");
+  await searchInput.fill("测量[一]");
+  await expect(result).toHaveText("1/1");
+  expect(await page.pageErrors()).toEqual([]);
   await searchInput.press("Escape");
   await expect(searchInput).toBeHidden();
   await expect(input).toBeFocused();

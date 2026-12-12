@@ -1,4 +1,8 @@
-import { type ISearchOptions, SearchAddon } from "@xterm/addon-search";
+import {
+  type ISearchOptions,
+  type ISearchResultChangeEvent,
+  SearchAddon,
+} from "@xterm/addon-search";
 import type { IMarker, ITerminalAddon, Terminal } from "@xterm/xterm";
 
 /** xterm cannot parse modern translucent CSS colors, even though canvas can.
@@ -24,9 +28,9 @@ export type TerminalSearchQuery = Pick<
   "caseSensitive" | "regex" | "wholeWord"
 > & { query: string; open: boolean };
 
-export function terminalSearchOptions(
-  query: TerminalSearchQuery,
-): ISearchOptions {
+export type TerminalSearchResult = ISearchResultChangeEvent | "invalid";
+
+function terminalSearchOptions(query: TerminalSearchQuery): ISearchOptions {
   const style = getComputedStyle(document.documentElement);
   const color = (name: string, fallback: string) =>
     style.getPropertyValue(name).trim() || fallback;
@@ -49,8 +53,8 @@ export function terminalSearchOptions(
 /** Express word boundaries in the search pattern so an embedded partial word
  * cannot make xterm skip the other candidates on that line (notably in reverse).
  * Use its space/punctuation word separators, not JavaScript word boundaries. */
-function searchRequest(term: string, options?: ISearchOptions) {
-  if (!term || !options?.wholeWord) return { term, options };
+function searchRequest(term: string, options: ISearchOptions) {
+  if (!options.wholeWord) return { term, options };
   const separators = " ~!@#$%^&*()+`-=[]{}|\\;:\"',./<>?";
   const escapedSeparators = separators.replace(/[\\\]^-]/g, "\\$&");
   const pattern = options.regex
@@ -76,13 +80,17 @@ function searchRequest(term: string, options?: ISearchOptions) {
  * restoring selection afterward (which would destroy rectangular selections). */
 export class TerminalSearchAddon implements ITerminalAddon {
   private readonly addon = new SearchAddon();
-  readonly onDidChangeResults = this.addon.onDidChangeResults;
   private navigating = false;
   private match:
     | { marker: IMarker; column: number; length: number }
     | undefined;
   private colors: ISearchOptions["decorations"];
-  private requestKey: string | undefined;
+
+  constructor(
+    private readonly onResult: (result: TerminalSearchResult) => void,
+  ) {
+    this.addon.onDidChangeResults(onResult);
+  }
 
   activate(terminal: Terminal): void {
     const passivePosition = () => {
@@ -136,65 +144,42 @@ export class TerminalSearchAddon implements ITerminalAddon {
     );
   }
 
-  findNext(term: string, options?: ISearchOptions): boolean {
-    return this.navigate("findNext", term, options);
-  }
-
-  findPrevious(term: string, options?: ISearchOptions): boolean {
-    return this.navigate("findPrevious", term, options);
-  }
-
-  private navigate(
-    direction: "findNext" | "findPrevious",
-    term: string,
-    options?: ISearchOptions,
-  ): boolean {
-    this.colors = options?.decorations;
-    this.navigating = true;
+  search(
+    query: TerminalSearchQuery,
+    action: "next" | "previous" | "edit" | "theme",
+  ): void {
+    if (!query.open || !query.query) return;
+    const { term, options } = searchRequest(
+      query.query,
+      terminalSearchOptions(query),
+    );
+    // Root style changes include pane sizes. Only repaint changed colors.
+    if (
+      action === "theme" &&
+      JSON.stringify(this.colors) === JSON.stringify(options.decorations)
+    )
+      return;
+    this.colors = options.decorations;
+    // The addon does not reliably invalidate highlights for option-only changes.
+    if (action === "theme" || action === "edit") this.addon.clearDecorations();
+    this.navigating = action !== "theme";
+    options.incremental = action === "edit";
     try {
-      const found = this.search(direction, term, options);
-      if (!found) this.clearMatch();
-      return found;
+      const find = action === "previous" ? "findPrevious" : "findNext";
+      if (!this.addon[find](term, options)) this.clearMatch();
+    } catch (error) {
+      if (!query.regex || !(error instanceof SyntaxError)) throw error;
+      this.clearMatch();
+      this.onResult("invalid");
     } finally {
       this.navigating = false;
     }
-  }
-
-  private search(
-    direction: "findNext" | "findPrevious",
-    term: string,
-    options?: ISearchOptions,
-  ): boolean {
-    const request = searchRequest(term, options);
-    const key = JSON.stringify([
-      request.term,
-      !!request.options?.caseSensitive,
-      !!request.options?.regex,
-      !!request.options?.wholeWord,
-    ]);
-    // The addon does not reliably invalidate highlights for option-only changes.
-    if (key !== this.requestKey) this.addon.clearDecorations();
-    this.requestKey = key;
-    return this.addon[direction](request.term, request.options);
-  }
-
-  refreshTheme(query: TerminalSearchQuery): void {
-    if (!query.open || !query.query) return;
-    const options = terminalSearchOptions(query);
-    // Root style changes also include pane sizes. Do not rescan the buffer
-    // unless search colors actually changed.
-    if (JSON.stringify(this.colors) === JSON.stringify(options.decorations))
-      return;
-    this.colors = options.decorations;
-    this.addon.clearDecorations();
-    if (!this.search("findNext", query.query, options)) this.clearMatch();
   }
 
   clearDecorations(): void {
     this.addon.clearDecorations();
     this.clearMatch();
     this.colors = undefined;
-    this.requestKey = undefined;
   }
 
   private clearMatch(): void {
