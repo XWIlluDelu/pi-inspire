@@ -56,12 +56,16 @@ function SessionAge({
   );
 }
 
-function searchParentContext(cwd: string, query: string): string {
+function searchParentContext(cwd: string, query: string, showContext = false) {
   const parent = parentSegment(cwd);
-  return sessionSearchMatchRanges(parent, query).length > 0 &&
-    sessionSearchMatchRanges(projectNameFromCwd(cwd), query).length === 0
-    ? parent
-    : "";
+  if (!parent) return;
+  const matches = sessionSearchMatchRanges(parent, query);
+  if (
+    showContext ||
+    (matches.length &&
+      !sessionSearchMatchRanges(projectNameFromCwd(cwd), query).length)
+  )
+    return { parent, matches, end: matches.at(-1)?.end ?? parent.length };
 }
 
 type Curation = {
@@ -213,7 +217,7 @@ export const SessionRow = memo(function SessionRow({
   const projectName = projectNameFromCwd(session.cwd);
   const parentContext =
     showProject && titleMatches.length === 0
-      ? searchParentContext(session.cwd, searchQuery)
+      ? searchParentContext(session.cwd, searchQuery)?.parent
       : "";
   const projectLabel = parentContext
     ? `${parentContext}/${projectName}`
@@ -374,9 +378,7 @@ export function ProjectGroup({
   const activeInside = group.sessions.some(
     (session) => session.id === selectedSessionId,
   );
-  const context = showContext
-    ? parentSegment(group.cwd)
-    : searchParentContext(group.cwd, searchQuery);
+  const context = searchParentContext(group.cwd, searchQuery, showContext);
   return (
     <section className="nav__group" aria-labelledby={headingId}>
       <h2
@@ -405,10 +407,15 @@ export function ProjectGroup({
           {context ? (
             <span className="nav__group-context">
               @
-              <SearchMatchText
-                text={context}
-                ranges={sessionSearchMatchRanges(context, searchQuery)}
-              />
+              <span>
+                <bdi>
+                  <SearchMatchText
+                    text={context.parent.slice(0, context.end)}
+                    ranges={context.matches}
+                  />
+                </bdi>
+              </span>
+              <span>{context.parent.slice(context.end)}</span>
             </span>
           ) : null}
           <span className="nav__group-count" aria-hidden>
