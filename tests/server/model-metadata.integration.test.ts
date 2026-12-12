@@ -6,9 +6,11 @@ import {
   queryModelMetadata,
 } from "../../server/model-metadata.js";
 import { ModelSettingsService } from "../../server/model-settings.js";
+import { refreshWorkerCatalog } from "../../server/worker-status-request.js";
 import { hostServices } from "../fixtures/host-services.js";
 import { closeHostApiFixture, hostApiFixture } from "./fixtures/host-api.js";
 import { modelWorkflowFixture } from "./fixtures/model-workflow.js";
+import { nativeBridgeWorker } from "./fixtures/native-pi.js";
 
 let root: string;
 afterEach(async () => {
@@ -183,6 +185,40 @@ it("discovers native global/trusted-project registrations and resolves defaults 
     await closeHostApiFixture(host);
   }
 }, 120_000);
+
+it("keeps extension models and reports malformed models.json without exposing its contents", async () => {
+  const f = await modelWorkflowFixture();
+  root = f.root;
+  await writeFile(
+    join(f.agent, "models.json"),
+    '{"providers":{"x":{"apiKey":PRIVATE_KEY}}}',
+  );
+  const catalog = await queryModelMetadata(f.trusted);
+  expect(
+    catalog.models.some((model) => model.provider === "project-native"),
+  ).toBe(true);
+  const { rpc, bridge } = nativeBridgeWorker(
+    f,
+    "tests/fixtures/pi-model-workflow-extension.ts",
+  );
+  const warnings: string[] = [];
+  rpc.on("event", (event) => {
+    if (event.method === "notify") warnings.push(event.message);
+  });
+  try {
+    await rpc.start();
+    const { sessionId } = await rpc.request<{ sessionId: string }>({
+      type: "get_state",
+    });
+    const refreshed = await refreshWorkerCatalog(rpc, bridge, sessionId);
+    expect(refreshed).toContain("models.json");
+    expect(refreshed).not.toContain("PRIVATE");
+    expect(warnings).toContain(refreshed);
+    expect(catalog.warning).toBe(refreshed);
+  } finally {
+    await rpc.stop();
+  }
+}, 20_000);
 
 it("validates model edits over extension providers in the selected trusted workspace and explicit agent directory", async () => {
   const f = await modelWorkflowFixture();

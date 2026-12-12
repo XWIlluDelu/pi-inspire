@@ -102,7 +102,8 @@ processes match the viewed branch, leave the session in the others before taking
 
 **Input during a run.** Start `inspire pi` in the project directory to use Steer and Follow up
 from the browser. To resume a session, use `inspire pi --session <session.jsonl>`. Relative
-paths start in the calling directory. From another project with a source installation, invoke
+paths and Pi's configured session directory resolve from the calling directory, even when opening
+a session file stored elsewhere. From another project with a source installation, invoke
 `node /path/to/inspire/inspire.mjs pi` there. This terminal uses Pi's native UI, saved trust,
 model scope and built-in MCP. Pi confirms each queued or handled input. With a regular `pi`
 process, send browser input while idle and queue busy input from the terminal. Both keep

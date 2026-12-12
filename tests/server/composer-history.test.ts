@@ -47,7 +47,7 @@ const image = (mimeType: string) => ({
   data: "cGl4ZWxz",
 });
 
-it("retains newest-first user prompts and drops only consecutive duplicate entries", () => {
+it("recalls each distinct prompt once in order of most recent use", () => {
   expect(
     composerHistoryEntries([
       user("one-again", "one"),
@@ -65,7 +65,7 @@ it("retains newest-first user prompts and drops only consecutive duplicate entri
       user("one-first", "  one  "),
     ]),
   ).toEqual(
-    ["one", "two parts", "one"].map((text) => ({
+    ["one", "two parts"].map((text) => ({
       text,
       images: [],
       files: [],
@@ -75,7 +75,7 @@ it("retains newest-first user prompts and drops only consecutive duplicate entri
 
 it("skips projection of artifacts outside the retained prompt limit", () => {
   function* recent() {
-    for (let index = MAX_COMPOSER_HISTORY_ENTRIES; index >= 0; index--)
+    for (let index = MAX_COMPOSER_HISTORY_ENTRIES; index > 0; index--)
       yield user(String(index), `recent-${index}`);
     throw new Error("Obsolete prompts should not be visited");
   }
@@ -96,15 +96,22 @@ it("recalls mixed and image-only prompts with original artifact coordinates and 
   ]);
   const history = composerHistoryEntries([
     user("image-repeat", [image("image/webp")]),
-    user("image-first", [image("image/webp")]),
     mixed,
+    user("image-other", [{ ...image("image/webp"), data: "b3RoZXI=" }]),
+    user("image-first", [image("image/webp")]),
   ]);
-  expect(history).toHaveLength(2);
+  expect(history).toHaveLength(3);
   expect(history[0]).toMatchObject({
     text: "",
     images: [{ mimeType: "image/webp", size: 6 }],
     files: [],
   });
+  expect(history[0]?.images[0]?.reference).toBe(
+    "pi-history-image://image-repeat/0",
+  );
+  expect(history[2]?.images[0]?.reference).toBe(
+    "pi-history-image://image-other/0",
+  );
   expect(history[1]).toEqual({
     text: "Inspect",
     images: [

@@ -192,7 +192,7 @@ afterEach(async () => {
 
 describe("native Pi History and branch workflows", () => {
   it.each(["user", "custom_message"] as const)(
-    "restores the exact saved %s position before opening the next worker",
+    "edits the current %s from its parent and restores the exact saved position",
     async (type) => {
       const { path, source, runtime, workers, open, navigate } = await fixture([
         {
@@ -217,7 +217,10 @@ describe("native Pi History and branch workflows", () => {
             },
       ]);
       await open();
-      const earlier = await navigate("older", "switch");
+      const earlier = await navigate("saved", "edit");
+      expect(earlier.editorText).toBe(
+        type === "user" ? "Unanswered question" : "Saved extension message",
+      );
       expect(earlier.snapshot.active).toMatchObject({
         durableLeafId: "saved",
         effectiveLeafId: "older",

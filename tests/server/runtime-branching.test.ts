@@ -232,6 +232,20 @@ async function fixture({
   };
 }
 
+it("keeps a clone discoverable when the project changes sessionDir after opening", async () => {
+  const f = await fixture({ cold: true });
+  const cwd = join(fixtureWorkspace, "workspace");
+  vi.stubEnv("PI_CODING_AGENT_SESSION_DIR", "");
+  await mkdir(join(cwd, ".pi"));
+  await writeFile(
+    join(cwd, ".pi/settings.json"),
+    '{"sessionDir":"new-sessions"}',
+  );
+  const copy = await f.runtime.cloneBranch(await f.address());
+  const reopened = await new SessionCatalog(cwd).get(copy.sessionId);
+  expect(reopened?.path).toBe(copy.snapshot.active!.sessionFile);
+});
+
 it("forks the whole saved tree after a retained session's workspace moves", async () => {
   const f = await fixture({
     extra: [

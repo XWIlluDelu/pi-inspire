@@ -582,6 +582,7 @@ export function BranchTree({
           ? "Recover this session before continuing"
           : null;
   const updating = state.loading || (state.stale && !state.error);
+  const canNavigate = selected && (selected.canEdit || !selected.leaf);
   const sameSessionBlocked =
     blocked ??
     (updating
@@ -1128,7 +1129,7 @@ export function BranchTree({
                     aria-label="This session"
                   >
                     <h3>This session</h3>
-                    {!tree.skipSummaryPrompt && !selected.leaf ? (
+                    {!tree.skipSummaryPrompt && canNavigate ? (
                       <div className="history-summary">
                         <label title="Include a summary of the branch you're leaving">
                           <input
@@ -1159,7 +1160,7 @@ export function BranchTree({
                       type="button"
                       className="button"
                       disabled={
-                        Boolean(sameSessionBlocked) || !detail || selected.leaf
+                        Boolean(sameSessionBlocked) || !detail || !canNavigate
                       }
                       title={
                         selected.canEdit

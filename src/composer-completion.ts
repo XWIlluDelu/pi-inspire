@@ -7,7 +7,11 @@ import {
 } from "../shared/commands";
 import type { ModelOption } from "../shared/contracts";
 import type { ProjectFileResult } from "./api";
-import { resolveModelMetadata, supportedThinkingLevels } from "./model-options";
+import {
+  modelCaption,
+  resolveModelMetadata,
+  supportedThinkingLevels,
+} from "./model-options";
 
 export type { PiCommand } from "../shared/commands";
 
@@ -167,10 +171,11 @@ export function commandArgumentCandidates(
   return fuzzyFilter(
     [...models],
     token.query,
-    (model) => `${model.provider}/${model.id} ${model.name ?? ""}`,
+    (model) => `${model.provider}/${model.id} ${modelCaption(model)}`,
+    (model) => (model.rank ?? 0) * 5, // Pi's half-word-boundary penalty per rank.
   ).map((model) => ({
     value: `${model.provider}/${model.id}`,
-    hint: model.name,
+    hint: modelCaption(model),
   }));
 }
 

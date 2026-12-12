@@ -152,10 +152,10 @@ extension authors own scheduling and permissions.
 
 ## Startup and resource diagnostics
 
-Recognized extension-load and invalid-settings failures identify the resource and repair/disable
-or Reload action, including when Pi falls back to in-memory settings. Browser diagnostics are
-sanitized, bounded summaries from stderr; exception bodies, stacks, source excerpts and unrelated
-stderr stay in Host diagnostics. Unknown stderr is not structured runtime state.
+Recognized extension-load and settings failures identify the resource and corrective action.
+Startup, discovery and model refresh use fixed messages for model configuration, provider and
+availability failures. Browser diagnostics omit raw errors and file excerpts, which can include
+credentials. Unknown stderr is not structured runtime state.
 
 The internal bridge reads public `ctx.isProjectTrusted()` at `session_start`, including reload.
 When trust skips protected project settings/resources, direct the user to terminal `/trust` and
@@ -170,7 +170,8 @@ is recorded in [[pi-capability-gaps]].
 `!` and `!!` use the selected worker's native `bash` RPC with `excludeFromContext`, preserving Pi's
 cwd, `user_bash` hooks, extension results/custom operations and execution policy. Id-tagged
 `bash_execution_update` deltas belong to their matching request. The live preview is bounded; the
-final result preserves exit status, cancellation, truncation and full-output path.
+final result preserves exit status, cancellation and truncation. Both direct and tool shell
+results show Pi's full-output link or the reason saving failed, independently of exit status.
 
 Pi owns the durable `BashExecutionMessage` and context inclusion. Results produced during agent
 streaming may remain live until Pi flushes them at `agent_end`; the Host reconciles live and durable

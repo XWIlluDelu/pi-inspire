@@ -4,15 +4,16 @@ import {
   fileResourceReference,
   isResourceReferenceText,
 } from "../../shared/resource-references";
+import {
+  fullOutputWarning,
+  shellCommand,
+  shellContext,
+  shellRecordParts,
+  shellStatus,
+} from "../../shared/shell-record";
 import { stripTerminalSequences } from "../ansi";
 import { copyLoader } from "../content-copy";
 import type { ChatMessage } from "../events";
-import {
-  shellCommand,
-  shellContext,
-  shellCopyText,
-  shellStatus,
-} from "../shell-record";
 import { CodeView } from "./CodeView";
 import { PiLoader } from "./PiLoader";
 import { ActivityHeader, ActivityText } from "./transcript-activity-visibility";
@@ -57,7 +58,7 @@ export const BashExecution = memo(function BashExecution({
             ? undefined
             : {
                 getContent: copyLoader(async () =>
-                  shellCopyText(message, message.output ?? ""),
+                  shellRecordParts(message).join("\n"),
                 ),
                 label: "shell result",
               }
@@ -91,7 +92,8 @@ export const BashExecution = memo(function BashExecution({
         <div className="tool-notice">
           {previewTruncated
             ? "Showing the latest streamed output."
-            : "Pi truncated the recorded output."}
+            : "Pi truncated the recorded output."}{" "}
+          {fullOutputWarning(message.fullOutputError)}
           {fullOutput && isResourceReferenceText(fullOutput) && (
             <button
               type="button"

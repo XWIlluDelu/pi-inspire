@@ -99,7 +99,6 @@ it("projects native raw-JS Codemode and generic descendants live and after reope
     join(agent, "settings.json"),
     JSON.stringify({
       defaultProjectTrust: "never",
-      enableInstallTelemetry: false,
       cacheWarming: "off",
       compaction: { enabled: false },
       retry: { enabled: false },

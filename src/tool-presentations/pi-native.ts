@@ -1,4 +1,5 @@
 import { jsonRecord } from "../../shared/json-record";
+import { fullOutputWarning } from "../../shared/shell-record";
 import { stripTerminalSequences } from "../ansi";
 import { parseUnifiedDiff } from "../diff";
 import { type ChatMessage, toolResultText } from "../events";
@@ -439,10 +440,10 @@ function shellRule(name: "bash" | "powershell"): ToolPresentationRule {
           ];
           if (!input.result) return blocks;
           const details = detailsOf(input);
-          const truncated = Boolean(jsonRecord(details?.truncation)?.truncated);
+          const notice = truncationNotice(details, "Output");
           const output = stripStructuredTrailingNotice(
             toolResultText(input.result),
-            truncated,
+            Boolean(notice),
           );
           blocks.push({
             type: "terminal",
@@ -450,13 +451,15 @@ function shellRule(name: "bash" | "powershell"): ToolPresentationRule {
             text: stripTerminalSequences(output.text) || "(no output)",
             error: Boolean(input.result.isError),
           });
-          const notice = truncationNotice(details, "Output");
           const fullOutputPath =
             details && stringValue(details, "fullOutputPath");
+          const warning = fullOutputWarning(
+            details && stringValue(details, "fullOutputError"),
+          );
           if (notice)
             blocks.push({
               type: "notice",
-              text: notice,
+              text: warning ? `${notice}. ${warning}` : notice,
               tone: "warning",
               ...(fullOutputPath
                 ? {

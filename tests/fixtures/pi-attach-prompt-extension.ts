@@ -23,8 +23,11 @@ export default function attachPromptFixture(pi: ExtensionAPI) {
   if (process.env.INSPIRE_ATTACH_TEST_NATIVE === "1")
     pi.on("session_start", async (_event, ctx) => {
       await writeFile(
-        join(ctx.cwd, "native-commands.json"),
-        JSON.stringify(pi.getCommands().map(({ name }) => name)),
+        join(ctx.cwd, "native-session.json"),
+        JSON.stringify({
+          commands: pi.getCommands().map(({ name }) => name),
+          sessionDir: ctx.sessionManager.getSessionDir(),
+        }),
       );
     });
   pi.on("input", async (event, ctx) => {

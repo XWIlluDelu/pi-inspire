@@ -28,13 +28,8 @@ function thinkingLevelMap(value: unknown): ModelOption["thinkingLevelMap"] {
   return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
-type PiModel = {
-  provider: string;
-  id: string;
-  name?: string;
-  reasoning?: boolean;
+type PiModel = Omit<ModelOption, "thinkingLevelMap"> & {
   api?: string;
-  virtual?: boolean;
   thinkingLevelMap?: unknown;
 };
 
@@ -44,6 +39,8 @@ export function modelOption(model: PiModel): ModelOption {
     provider: model.provider,
     id: model.id,
     name: model.name,
+    rank: model.rank,
+    label: model.label,
     reasoning: model.reasoning,
     ...(model.api === "pi-virtual" || model.virtual ? { virtual: true } : {}),
     ...(map ? { thinkingLevelMap: map } : {}),
@@ -62,8 +59,7 @@ export function defaultModelOption(
   return modelOption(model);
 }
 
-/** Metadata reads never grant project trust. Native saved parent decisions and
- * the global non-interactive default determine which project settings load. */
+/** Honor saved trust decisions and Pi's global default without prompting. */
 export function modelSettings(cwd: string, agentDir = getAgentDir()) {
   const settings = SettingsManager.create(cwd, agentDir, {
     projectTrusted: false,
@@ -95,24 +91,33 @@ export function modelThinkingPreferences(
   };
 }
 
-/** Build one native preview after the service factory has registered providers.
- * Use Pi CLI's enabled-model scope for the model/thinking defaults. */
-export async function createModelPreview(services: AgentSessionServices) {
-  const { modelRuntime, settingsManager, cwd } = services;
+/** Resolve the enabled models and new-session default after provider registration. */
+export async function configuredModelScope(
+  { modelRuntime, settingsManager }: AgentSessionServices,
+  signal?: AbortSignal,
+) {
   const patterns = settingsManager.getEnabledModels() ?? [];
-  const scoped = patterns.length
-    ? (await resolveModelScopeWithDiagnostics(patterns, modelRuntime))
-        .scopedModels
+  const scopedModels = patterns.length
+    ? (
+        await resolveModelScopeWithDiagnostics(patterns, modelRuntime, {
+          signal,
+        })
+      ).scopedModels
     : [];
   const selected =
-    scoped.find(
+    scopedModels.find(
       ({ model }) =>
         model.provider === settingsManager.getDefaultProvider() &&
         model.id === settingsManager.getDefaultModel(),
-    ) ?? scoped[0];
+    ) ?? scopedModels[0];
+  return { scopedModels, selected };
+}
+
+export async function createModelPreview(services: AgentSessionServices) {
+  const { selected } = await configuredModelScope(services);
   return createAgentSessionFromServices({
     services,
-    sessionManager: SessionManager.inMemory(cwd),
+    sessionManager: SessionManager.inMemory(services.cwd),
     noTools: "all",
     model: selected?.model,
     thinkingLevel: selected?.thinkingLevel,

@@ -34,7 +34,7 @@ function messageEvidence(message: Record<string, unknown>): string {
     : role === "bashExecution"
       ? [
           "role", "command", "output", "exitCode", "cancelled", "truncated",
-          "fullOutputPath", "excludeFromContext", "__inspireBashRunning",
+          "fullOutputPath", "fullOutputError", "excludeFromContext", "__inspireBashRunning",
         ]
       : null;
   const value = keys

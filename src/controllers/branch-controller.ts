@@ -12,12 +12,12 @@ import type {
 } from "../../shared/contracts";
 import { MAX_COMPOSER_HISTORY_ENTRIES } from "../../shared/contracts";
 import type { SessionHistoryQuery } from "../../shared/history-query";
+import { shellRecordParts } from "../../shared/shell-record";
 import { type Api, ApiError } from "../api";
 import type { AppState } from "../app-state";
 import type { ComposerHistoryScope } from "../composer-history";
 import type { CopyContent } from "../content-copy";
 import { RecoveryBackoff, readScope } from "../recovery-backoff";
-import { shellCopyText } from "../shell-record";
 
 type BranchControllerState = Pick<
   AppState,
@@ -253,7 +253,12 @@ export class BranchController {
         );
       }
       const text = chunks.join("");
-      return { text: shell ? shellCopyText(shell, text) : text, images };
+      return {
+        text: shell
+          ? shellRecordParts({ ...shell, output: text }).join("\n")
+          : text,
+        images,
+      };
     }, signal);
   }
 

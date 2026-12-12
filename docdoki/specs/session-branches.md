@@ -6,7 +6,7 @@ covers:
   - server/session-{tree,projection,fork,fork-worker,export}.ts
   - server/generated-exports.ts
   - server/extensions/inspire-branch-bridge.ts
-  - shared/{branch-node-actions,branch-bridge-protocol}.ts
+  - shared/branch-bridge-protocol.ts
   - src/controllers/branch-controller.ts
   - src/components/{BranchTree,SessionActionsMenu,EarlierBranchBanner,AppTopbar}.tsx
   - server/attachments.ts
@@ -47,14 +47,14 @@ read through the conversation scrollport and Prompt Map under [[conversation]].
 
 Copy and image reads bind to the selected immutable entry and transcript view throughout.
 The Host delivers long text in bounded chunks and returns images in their original part order.
-Leaving the view retires its reads. Shell Copy includes retained command, status and output.
-The authorized full-log button resolves Pi's separate file reference.
+Leaving the view retires its reads. Shell Copy includes command, status, output and any save
+failure. The full-log action requires Pi's separate file reference.
 
 ## Same-file navigation
 
-Use supported Pi operations for naming, switching, compaction and navigation. Native edit moves
-before the selected entry and returns its text without submitting, including a root user's null
-parent and native custom-message targets. Successful targets need not become the resulting leaf.
+Native Edit moves to the parent of a user or custom message and returns its text without
+submitting. This includes the current leaf and a root message with a null parent. Restore saved
+position returns to the saved leaf itself. Extension callbacks may append further entries.
 
 Watch uses the same addressed navigation command and carries the inspected branch revision. It
 selects a readable saved route and can observe an external Pi while leaving an unstarted local
@@ -137,14 +137,15 @@ directory from the Host. Bind the picker to its original session and view. Recov
 whole admitted Pi tree, including alternate branches and metadata, into Pi's session directory for
 the chosen workspace. It opens an empty Composer and keeps the source file, draft and worker state.
 Generate the new header with Pi's public SessionManager. Record the real source file as its parent.
-Stage beside the final path and check destination availability again before publication.
+Check destination availability again before publication.
 
 ### Snapshot and publication
 
 Capture a fresh conflict-free committed source prefix and retained endpoint. A worker thread reads
 and hashes exactly that prefix through the shared JSONL reader, applies Pi's entry migration in
 memory, and runs the installed Pi's in-memory `SessionManager` branch operation. The real source
-path supplies parent provenance. The thread writes the complete destination into private staging,
+path supplies parent provenance. All copies use the destination workspace's current Pi session
+directory, including after a storage setting changes. Stage the full file beside its final path,
 including header-only output. Source work and pending input continue while the copy runs.
 Appends and partial trailing writes beyond the admitted prefix stay outside the copy.
 

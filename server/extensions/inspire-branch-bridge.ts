@@ -27,6 +27,7 @@ import {
 } from "../../shared/worker-checkpoint.js";
 import { nativeEntryDigest } from "../native-entry-digest.js";
 import { userMessageEvidence } from "../pending-image-evidence.js";
+import { modelRefreshWarning } from "../pi-startup-diagnostics.js";
 import { registerProviderAuthBridge } from "./provider-auth-bridge.js";
 import { registerToolLoadoutBridge } from "./tool-loadout-bridge.js";
 import { registerWorkerStatusCommand } from "./worker-status-command.js";
@@ -278,8 +279,8 @@ export default function inspireBranchBridge(pi: ExtensionAPI): void {
     },
   );
 
-  // Catalog refresh is independent of branch navigation and active agent work.
-  // ModelRuntime retains extension providers and owns authentication/network policy.
+  // The Host may time out before Pi finishes reading models.json. A retry
+  // must not start a second refresh against the same registry in that window.
   let refreshing: Promise<string | undefined> | undefined;
   registerWorkerStatusCommand(
     pi,
@@ -288,37 +289,22 @@ export default function inspireBranchBridge(pi: ExtensionAPI): void {
       suffix: MODEL_REFRESH_SUFFIX,
       description: "model catalog refresh",
     },
-    async (_request, ctx, emit) => {
-      let ok = true;
+    async (_request, { modelRegistry }, emit) => {
       let warning: string | undefined;
       try {
-        refreshing ??= (async () => {
-          const controller = new AbortController();
-          const timer = setTimeout(
-            () => controller.abort(),
-            MODEL_REFRESH_TIMEOUT_MS,
-          );
-          try {
-            const result = await ctx.modelRegistry.refresh({
-              signal: controller.signal,
-            });
-            return result.aborted
-              ? "Model refresh timed out; showing cached models"
-              : result.errors.size
-                ? "Some model catalogs could not refresh; showing available models"
-                : ctx.modelRegistry.getError();
-          } finally {
-            clearTimeout(timer);
-          }
-        })().finally(() => {
-          refreshing = undefined;
-        });
+        refreshing ??= modelRegistry
+          .refresh({ signal: AbortSignal.timeout(MODEL_REFRESH_TIMEOUT_MS) })
+          .then((result) =>
+            modelRefreshWarning(result, modelRegistry.getError()),
+          )
+          .finally(() => {
+            refreshing = undefined;
+          });
         warning = await refreshing;
-      } catch (error) {
-        ok = false;
-        warning = boundedError(error);
+      } catch {
+        return emit({ ok: false });
       }
-      emit({ ok, ...(warning ? { warning: warning.slice(0, 300) } : {}) });
+      emit({ ok: true, warning });
     },
   );
 

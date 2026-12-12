@@ -76,6 +76,8 @@ export interface ModelIdentity {
  * cross the host boundary. */
 export interface ModelOption extends ModelIdentity {
   name?: string;
+  rank?: number;
+  label?: string;
   reasoning?: boolean;
   virtual?: boolean;
   thinkingLevelMap?: Partial<Record<ThinkingLevel, string | null>>;
@@ -1052,6 +1054,7 @@ export interface SavedShellDetails {
   cancelled?: boolean;
   truncated?: boolean;
   fullOutputPath?: string;
+  fullOutputError?: string;
   excludeFromContext?: boolean;
 }
 
@@ -1144,7 +1147,7 @@ export interface ActiveSnapshot {
     cwd: string;
     /** History remains readable when its execution environment is unavailable. */
     readOnlyReason?: SessionReadOnlyReason;
-    model: unknown;
+    model: ModelOption | null;
     /** Read-only selection waits for native registration metadata. */
     modelDiscovery?: "loading" | "unavailable";
     thinkingLevel: string;
@@ -1168,7 +1171,7 @@ export interface ActiveSnapshot {
     /** Settings that affect the live Pi session rather than INSΠRE chrome. */
     runtimeSettings?: PiRuntimeSettings;
     /** Omitted until the current Pi catalog is known. An empty array is a known empty catalog. */
-    availableModels?: unknown[];
+    availableModels?: ModelOption[];
     commonModels?: import("./model-settings.js").CommonModelOption[];
     commands: unknown[];
   };
