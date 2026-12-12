@@ -31,6 +31,7 @@
   --ctx-w: clamp(340px, 38vw, 760px);
   --topbar-h: 44px;
   --pane-tool-size: 28px;
+  --search-height: 34px;
   --window-titlebar-height: 0px;
   --app-height: calc(100dvh - var(--window-titlebar-height));
   --activity-copy-size: 24px;
@@ -708,7 +709,7 @@ input[type="search"]::-webkit-search-cancel-button:hover {
 .search-field {
   display: flex;
   min-width: 0;
-  height: var(--search-height, 34px);
+  height: var(--search-height);
   align-items: center;
   gap: var(--space-2);
   border: 1px solid var(--search-border, var(--hairline));

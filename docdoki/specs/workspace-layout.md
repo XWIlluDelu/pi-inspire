@@ -157,7 +157,7 @@ completion behavior are unchanged.
   outcome visibility when navigation hides the list, using text rather than color alone.
 
   Session title, project, Git and extension status form one leading cluster. Project, Git and
-  extension labels use 11.5px Flux Mono SC. All four controls are transparent at rest and share
+  extension labels use Flux Mono SC at `--text-xs`. All four controls are transparent at rest and share
   quiet pill-shaped hover and pressed feedback; extension status keeps active pill feedback while
   its popover is open. Secondary labels truncate
   as space shrinks. A compact desktop header can hide the project label. On mobile,

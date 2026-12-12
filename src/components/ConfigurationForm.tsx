@@ -22,6 +22,7 @@ import type {
 } from "../../shared/configuration-fields";
 import { ButtonLabel } from "./ButtonLabel";
 import { Dropdown } from "./Dropdown";
+import { revealSetting } from "./SettingsControls";
 
 export function ConfigurationAction({
   label,
@@ -41,13 +42,13 @@ export function ConfigurationAction({
   );
 }
 
-/** One declaration detail is mounted for the selected identity. */
 export function ConfigurationDetail({
   label,
   name,
   description,
   children,
   edit,
+  editKey,
   remove,
   disabled,
 }: {
@@ -56,13 +57,10 @@ export function ConfigurationDetail({
   description: ReactNode;
   children?: ReactNode;
   edit?: MouseEventHandler<HTMLButtonElement>;
-  remove?: MouseEventHandler<HTMLButtonElement>;
+  editKey?: string;
+  remove: MouseEventHandler<HTMLButtonElement>;
   disabled?: boolean;
 }) {
-  const actions = [
-    { name: "Edit", Icon: Pencil, run: edit },
-    { name: "Remove", Icon: Trash2, run: remove },
-  ];
   return (
     <div className="models-detail" role="group" aria-label={label}>
       <div>
@@ -70,16 +68,19 @@ export function ConfigurationDetail({
         {description}
       </div>
       <div className="models-actions">
-        {remove &&
-          actions.map(({ name, Icon, run }) => (
-            <ConfigurationAction
-              key={name}
-              label={`${name} ${label}`}
-              icon={Icon}
-              disabled={disabled || !run}
-              onClick={run}
-            />
-          ))}
+        <ConfigurationAction
+          label={`Edit ${label}`}
+          icon={Pencil}
+          data-edit-key={editKey}
+          disabled={disabled || !edit}
+          onClick={edit}
+        />
+        <ConfigurationAction
+          label={`Remove ${label}`}
+          icon={Trash2}
+          disabled={disabled}
+          onClick={remove}
+        />
         {children}
       </div>
     </div>
@@ -158,7 +159,7 @@ export function ConfigurationConfirmation({
   onCancel: () => void;
 }) {
   return (
-    <div className="models-confirm" role="group" aria-label={label}>
+    <div className="models-confirm" role="group" aria-label={label} ref={revealSetting}>
       <p>{children}</p>
       <div className="models-actions">
         <button
@@ -203,11 +204,7 @@ function revealField(body: HTMLDivElement, input: Element | null) {
     // A tall textarea can exceed the viewport; retain native caret scrolling.
     if (available <= 0 || field.getBoundingClientRect().height > available)
       return;
-    field.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-      behavior: "instant",
-    });
+    revealSetting(field);
   });
 }
 

@@ -324,17 +324,6 @@
   }
 }
 
-.nav__error {
-  margin: calc(var(--space-3) * -1) var(--space-3) var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  color: var(--error-ink);
-  background: var(--error-tint);
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
-  font-size: var(--text-xs);
-  line-height: var(--leading-ui);
-}
-
 .nav__search {
   --search-height: 32px;
   --search-inset: calc(var(--space-1) - 1px);
@@ -346,8 +335,6 @@
 
 .nav__list {
   flex: 1;
-  /* Keep a group heading and a complete cross-project row, including insets. */
-  min-height: 104px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -355,6 +342,11 @@
   /* Compact navigation keeps its original gutter. Desktop aligns row surfaces
      with the controls while preserving their existing icon/text axes below. */
   padding: 0 var(--space-3) var(--space-3) var(--space-2);
+}
+
+.nav__list:not(:empty) {
+  /* Keep a group heading and a complete cross-project row, including insets. */
+  min-height: 104px;
 }
 
 /* Selection and curation are separate buttons within the same row. */
@@ -491,7 +483,7 @@
 
 /* Ellipsis lives on the inner text span so the dot's halo is not clipped
    by the truncation box. */
-.nav__list .search-match {
+.nav .search-match {
   font-weight: 600;
 }
 
@@ -938,20 +930,35 @@ button.workspace-tree__status {
   color: var(--faint);
 }
 
-.nav__group-name {
+.nav__group-name,
+.nav__group-context,
+.nav__group-context > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .nav__group-context {
-  min-width: 0;
   font-size: var(--text-xs);
   font-weight: 400;
   color: var(--faint);
-  opacity: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+/* Keep the last hit visible. The suffix yields space down to an ellipsis,
+   then the prefix elides from the left without reversing the folder name. */
+.nav__group-context:has(.search-match) {
+  display: flex;
+  margin-inline: calc(-1 * var(--space-1));
+}
+
+.nav__group-context > span:has(.search-match) {
+  direction: rtl;
+  text-align: start;
+}
+
+.nav__group-context > span + span {
+  flex: 1 0 1em;
+  max-width: max-content;
 }
 
 .nav__row-main:disabled {
@@ -1035,8 +1042,11 @@ button.workspace-tree__status {
 .nav__group.nav__group--hidden {
   flex: 0 1 auto;
   min-height: 44px;
-  max-height: 40%;
   gap: 0;
+}
+
+.nav__list:not(:empty) + .nav__group--hidden {
+  max-height: 40%;
 }
 
 .nav__group--hidden:has(.nav__hidden-content) {

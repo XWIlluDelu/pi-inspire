@@ -80,9 +80,8 @@ export function ExportDialog({
               data-modal-autofocus={selectedFormat === "html" || undefined}
               onChange={() => setFormat("html")}
             />
-            <span className="export-dialog__format-copy">
-              <span>HTML</span> <small>Whole session</small>
-            </span>
+            <span>HTML</span>
+            <small>Whole session</small>
           </label>
           <label>
             <input
@@ -94,10 +93,8 @@ export function ExportDialog({
               data-modal-autofocus={selectedFormat === "jsonl" || undefined}
               onChange={() => setFormat("jsonl")}
             />
-            <span className="export-dialog__format-copy">
-              <span>JSONL</span>{" "}
-              <small>{readOnly ? "Saved branch" : "Current branch"}</small>
-            </span>
+            <span>JSONL</span>
+            <small>{readOnly ? "Saved branch" : "Current branch"}</small>
           </label>
         </fieldset>
         {readOnly ? (

@@ -788,17 +788,13 @@
 
 .completion {
   --picker-row-font: var(--font-mono);
+  container-type: inline-size;
   position: fixed;
   z-index: 42;
   min-width: 0;
   max-height: min(320px, 45dvh);
   overflow-y: auto;
-  padding: var(--space-1);
-  border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
-  background: var(--bg-raised);
-  box-shadow: var(--shadow-2);
-  animation: float-in var(--dur-standard) var(--ease-standard);
   display: flex;
   flex-direction: column;
 }
@@ -811,25 +807,14 @@
   font-weight: 600;
 }
 
-.completion__option {
-  display: grid;
-  grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-3);
-  cursor: pointer;
-}
+.completion__option { cursor: pointer; }
 
-.completion__title {
+.completion__title,
+.completion__option .picker__file-name {
   min-width: 0;
   overflow-wrap: anywhere;
   font-family: var(--picker-row-font);
-  font-size: var(--text-sm);
   font-weight: 500;
-}
-
-.completion__option .picker__file-name {
-  font: 500 var(--text-sm)/var(--leading-ui) var(--picker-row-font);
-  overflow-wrap: anywhere;
 }
 
 .completion__arguments {
@@ -854,10 +839,40 @@
   color: var(--error-ink);
 }
 
-@media (max-width: 600px) {
-  .completion .completion__option {
-    grid-template-columns: minmax(0, 1fr);
+@container (width > 560px) {
+  .completion__option {
+    --title-width: 220px;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .completion__title:not(:only-child) { flex: 0 0 var(--title-width); }
+
+  /* Let filenames use spare space without taking it from a long directory. */
+  .completion__option .picker__file-name:not(:only-child) {
+    flex-basis: 35ch;
+  }
+
+  .completion__option .picker__path {
+    flex-shrink: 0;
+    max-width: calc(100% - var(--title-width) - var(--space-3));
+  }
+}
+
+@container (width <= 560px) {
+  .completion__option {
+    flex-direction: column;
+    align-items: stretch;
     gap: var(--space-1);
+  }
+
+  @media (pointer: fine) {
+    .completion__option {
+      gap: 0;
+      padding-block: 2px;
+      line-height: 1.35;
+      min-height: 36px;
+    }
   }
 }
 

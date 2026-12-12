@@ -263,8 +263,9 @@ form emitted by POSIX shells; these advisory markers grant no resource authority
 
 Search opens without changing PTY dimensions. On narrow or touch layouts, Close stays beside the
 query while options and navigation flow below. The established keyboard order remains unchanged.
-Case/whole-word/regex option changes refresh match counts and decorations; partial words must not hide
-valid whole-word hits on the same line in either direction. Literal punctuation stays literal even with whole-word matching enabled.
+Case, whole-word and regex changes refresh match counts and decorations. Invalid patterns pause
+navigation and show an inline error until corrected. Partial words must not hide valid whole-word
+hits on the same line in either direction. Literal punctuation stays literal in whole-word mode.
 Workbench shortcut mode retains native clipboard and terminal search. On macOS, Control+C sends
 ETX with or without selected output; Command+C/V remain native copy/paste, and Control+V remains
 shell input. On Windows/Linux, selected Control+C stays native copy, unselected Control+C sends

@@ -91,7 +91,7 @@ test("search pages to older sessions and moves focus through keyboard selection"
   }
   await expect(empty).toContainText("No sessions");
   await search.fill("failed-fixture-query");
-  await expect(page.locator(".nav__pagination-status")).toContainText(
+  await expect(page.locator(".nav__pagination-status")).toHaveText(
     "Search is unavailable",
   );
   await expect(empty).toBeHidden();
@@ -210,8 +210,7 @@ test.describe("touch session drawer", () => {
       await expect(hiddenRow).toBeVisible();
       await expect(hiddenRow.locator('[aria-current="page"]')).toBeVisible();
       await action("Restore").tap();
-      await expect(hiddenRow).toHaveCount(0);
-      await drawer.getByRole("button", { name: "Hidden", exact: true }).tap();
+      await expect(hidden).toHaveCount(0);
       await expect(action("Pin")).toBeVisible();
       await expect(input).toHaveValue("Keep this touch draft");
       await row.locator(".nav__row-main").tap();
@@ -254,7 +253,7 @@ test("catalog search follows curation and reviews the exact Hidden selection", a
   await search.press("ArrowDown");
   await expect(selected).toHaveText("Independent hidden session");
   await search.press("ArrowUp");
-  await search.fill("session");
+  await search.fill("Geometry");
   await search.press("Enter");
   await expect(
     page.getByRole("form", { name: "Start a session" }),
@@ -268,12 +267,16 @@ test("catalog search follows curation and reviews the exact Hidden selection", a
       palette.getByRole("option", { name: /^Geometry session/ }),
     ).toBeVisible();
     await expect(
+      palette.getByRole("option", { name: /^Residual session/ }),
+    ).toBeVisible();
+    await expect(
       palette.getByRole("option", {
         name: /^Reports session|^Archived measurement/,
       }),
     ).toHaveCount(0);
   }
   await page.keyboard.press("Escape");
+  await expect(search).toHaveValue("Geometry");
   await search.fill("");
   await expect(
     nav.getByRole("button", { name: "calibration", exact: true }),

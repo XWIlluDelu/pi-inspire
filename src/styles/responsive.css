@@ -167,6 +167,7 @@
     line-height: var(--leading-ui);
   }
 
+  .composer__meta .model-picker__trigger,
   .composer__meta .thinking-select {
     min-height: 36px;
   }
@@ -188,7 +189,7 @@
 
   .welcome__row {
     min-height: 44px;
-    padding: 10px 19px;
+    padding-block: 10px;
   }
 
   .nav__search input[type="search"] {
@@ -283,6 +284,10 @@
     padding: var(--space-2) var(--space-3);
   }
 
+  .dialog.terminal-settings .settings__footer .button {
+    padding-inline: var(--space-2);
+  }
+
   .settings__footer-status {
     min-height: 20px;
   }
@@ -321,9 +326,16 @@
 }
 
 @media (max-width: 420px) {
-  .welcome__row-project {
-    display: none;
+  .welcome__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    row-gap: 0;
+    padding-block: 0;
   }
+
+  .welcome__row-project { max-width: none; }
+  .welcome__row small:last-child { grid-area: 1 / 2 / 3; }
 }
 
 /* Scroll containers keep their momentum to themselves. */

@@ -43,6 +43,8 @@ interface ContextUsage {
   percent: number | null;
 }
 
+export type SessionSelectionAction = "open" | "create" | "deselect";
+
 export type NativeCommandActivityStatus =
   | "running"
   | "success"
@@ -208,9 +210,10 @@ export interface AppState extends WorkspaceBrowserState, FileInspectionState {
   /** Current session synchronization/projection error. Operation feedback
    * stays local or uses Notices. Attention conflicts are warnings. */
   errorSeverity: "error" | "warning";
-  /** Rendered union of chronological catalog pages and separately hydrated
-   * curated/live identities. Only the chronological pages advance the cursor. */
+  /** Loaded identities for session actions and shortcuts. Only navigation
+   * narrows these to the current search, including an empty result. */
   sessions: SessionSummary[];
+  sessionMatches: SessionSummary[] | null;
   sessionQuery: string;
   sessionListTotal: number;
   sessionListNextOffset: number;
@@ -220,9 +223,7 @@ export interface AppState extends WorkspaceBrowserState, FileInspectionState {
   /** Current operation, retained after failure so retry copy stays truthful. */
   sessionListOperation: "reset" | "older" | "refresh" | null;
   sessionListError: string | null;
-  /** Selection failures stay with the session navigation/start surface rather
-   * than competing with transcript integrity errors in the topbar. */
-  sessionActionError: string | null;
+  sessionActionError: { action: SessionSelectionAction; message: string } | null;
   /** Downloads outlive their dialog; reopening observes the same pending export. */
   exportingSessions: Record<
     string,
@@ -331,6 +332,7 @@ export function createInitialAppState(): AppState {
     nextNativeCommandId: 1,
     errorSeverity: "error",
     sessions: [],
+    sessionMatches: null,
     sessionQuery: "",
     sessionListTotal: 0,
     sessionListNextOffset: 0,

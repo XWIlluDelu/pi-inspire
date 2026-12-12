@@ -71,12 +71,15 @@ test("interrupted calls stay neutral and nested failures remain keyboard-readabl
       },
     },
   );
-  await page.getByRole("button", { name: "Expand assistant activity" }).click();
+  // The interrupted calls follow the answer, separate from the earlier CodeMode run.
+  const expand = page.getByRole("button", { name: "Expand assistant activity" });
+  await expand.nth(1).click();
   for (const label of ["not executed", "no result"]) {
     const mark = page.getByLabel(label, { exact: true });
     await expect(mark).toHaveAttribute("data-status", "neutral");
     await expect(mark).toHaveCSS("animation-name", "none");
   }
+  await expand.click();
   const codeCard = page
     .locator(".card--tool")
     .filter({ hasText: "CodeMode" })

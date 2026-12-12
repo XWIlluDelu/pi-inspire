@@ -42,7 +42,7 @@ import { ThinkingControl } from "./ComposerThinkingControl";
 import { DirectoryPicker } from "./DirectoryPicker";
 import { MessageEditor } from "./MessageEditor";
 import { ModelSelector } from "./ModelSelector";
-import { visibleSessions } from "./nav-model";
+import { sessionShortcuts } from "./nav-model";
 import { PiLoader } from "./PiLoader";
 import { BrandLogo, Wordmark } from "./Wordmark";
 
@@ -88,7 +88,9 @@ export function Welcome({
       sessions: source.sessions,
       availableModels: source.availableModels,
       prefs: source.prefs,
-      sessionActionError: source.sessionActionError,
+      sessionCreationError: source.sessionActionError?.action === "create"
+        ? source.sessionActionError.message
+        : null,
     }),
     shallowEqual,
   );
@@ -115,18 +117,8 @@ export function Welcome({
     {},
   );
   const recent = useMemo(
-    () =>
-      visibleSessions(state.sessions, {
-        hiddenSessionIds: state.prefs.hiddenSessionIds,
-        hiddenProjectCwds: state.prefs.hiddenProjectCwds,
-      })
-        .sort((a, b) => Date.parse(b.modified) - Date.parse(a.modified))
-        .slice(0, 6),
-    [
-      state.sessions,
-      state.prefs.hiddenSessionIds,
-      state.prefs.hiddenProjectCwds,
-    ],
+    () => sessionShortcuts(state.sessions, state.prefs).slice(0, 6),
+    [state.sessions, state.prefs],
   );
   const effectiveDirectory = directory.trim();
   useEffect(() => {
@@ -641,9 +633,9 @@ export function Welcome({
           </div>
         )}
       </MessageEditor>
-      {state.sessionActionError ? (
+      {state.sessionCreationError ? (
         <p className="welcome__error" role="alert">
-          {state.sessionActionError}
+          {state.sessionCreationError}
         </p>
       ) : null}
 

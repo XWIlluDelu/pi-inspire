@@ -146,7 +146,8 @@ Give daily Pi work a conversation-centered interface with accessible session, fi
   state.
 
 - The Needs you bell sits beside the navigation collapse or close button and toggles the
-  session column. Hidden has its own disclosure docked at the bottom. Needs you is a flat
+  session column. Hidden appears at the bottom of All only when the current results
+  contain hidden sessions. Needs you is a flat
   cross-project list. Its count is green, or red when any session is waiting or failed.
   Needs you lists sessions waiting for input or recovery, then unseen failures, then unseen
   completions, newest activity first within each priority. Pinning changes the order in All.
@@ -215,7 +216,8 @@ Give daily Pi work a conversation-centered interface with accessible session, fi
 
 ### Search and pagination
 
-- Search stays in the sidebar. [[session-continuity]] owns catalog fields, query syntax and source
+- Search stays in the sidebar. Welcome and the command palette keep shortcuts to loaded, visible
+  sessions during search. [[session-continuity]] owns catalog fields, query syntax and source
   authority. When the title does not match, a returned message excerpt takes the place of the age.
   [[design-system]] owns visible match emphasis.
 
@@ -240,7 +242,7 @@ Give daily Pi work a conversation-centered interface with accessible session, fi
   and searching/clearing leaves both active-session and start drafts intact.
 
 - Older chronological history is reached with an explicit `Load older sessions` control, never
-  implicit scrolling. It reports the number of server rows consumed out of the query total, exposes
+  implicit scrolling. Once the total is known it reports server rows consumed out of that total, exposes
   loading/retry/end states to keyboard and assistive technology, and sits below the chronological
   groups before Hidden. Search and explicit refresh restart at offset zero. Loading older appends
   in server order. Supplemental reads cover pending and confirmed curation, plus selected and live
@@ -292,8 +294,9 @@ Give daily Pi work a conversation-centered interface with accessible session, fi
 
   A missing project directory offers the explicit creation path in [[session-continuity]]. An
   invalid or inaccessible directory instead shows its own retryable error and blocks Start, even
-  when a model was chosen manually. Failed open/create operations stay in the navigation and start
-  surfaces without replacing a transcript integrity error.
+  when a model was chosen manually. Creation errors stay with the form. A failed switch shows one
+  dismissible notice even with navigation closed. The next selection clears it. Neither replaces
+  a transcript integrity error.
 
 - Type a project directory or browse the Host filesystem through authenticated, session-independent
   reads. Paths use the Host's separators. POSIX exposes `/`; Windows lists assigned drive names

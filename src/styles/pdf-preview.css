@@ -11,6 +11,10 @@
   font: 500 var(--text-xs)/var(--leading-ui) var(--font-sans);
 }
 
+.pdf-preview__toolbar:not(.pdf-preview__toolbar--find) {
+  column-gap: var(--space-2);
+}
+
 .pdf-preview__group {
   display: inline-flex;
   align-items: center;
@@ -30,13 +34,6 @@
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.pdf-preview__spacer {
-  flex: 0 0 1px;
-  height: 16px;
-  margin-inline: var(--space-1);
-  background: var(--hairline);
 }
 
 .pdf-preview__fit.button {
@@ -143,14 +140,14 @@
 
 .pdf-preview__find-field {
   --search-height: var(--pane-tool-size);
-  flex: 1 1 96px;
-  min-width: 96px;
+  --search-inset: var(--space-1);
+  flex: 1 0 84px;
   max-width: 260px;
 }
 
 .pdf-preview__toolbar--find .pdf-preview__page-number {
   min-width: 0;
-  padding-inline: var(--space-1);
+  padding-inline: 2px;
 }
 
 .pdf-preview__toolbar--find .pdf-preview__page-number:empty {

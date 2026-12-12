@@ -41,7 +41,7 @@ confirmation.
 | --- | --- |
 | Models | Searchable rows with Common, Default and declaration actions. Clear removes the saved default. “Model default” clears explicit thinking. |
 | Login & API keys | Saved credentials and Connect provider, followed by method selection and login. |
-| Custom providers | Collapsed declarations with counts, Add provider and actions on the selected declaration. |
+| Custom providers | Add provider. Once a provider exists, a disclosure shows counts and actions on the selected declaration. |
 
 The picker and Settings share one virtualized list. Search, Up/Down and Home/End reach the full
 filtered results. In Settings, Enter or a click selects a model for inspection, and the detail
@@ -176,8 +176,9 @@ share the editor's document, selection, draft and async ownership rules. Switchi
 retains drafts, search and loaded data. Changing the session, prospective directory or Host
 connection retires file drafts and their pending responses. Hidden forms wait to take focus or scroll. Back and Cancel
 discard the draft and restore the browsing context and originating control. Creating a provider
-focuses Add model. Creating or renaming an available model selects the saved identity for
-inspection. Common and Default writes leave focus under the user's control.
+focuses Add model. Creating or renaming a model reveals and focuses its saved declaration's
+Edit button while preserving the search. Removal confirmations scroll into view without taking
+focus. Common and Default writes leave focus under the user's control.
 
 Candidate declarations are validated in the existing isolated metadata worker against the same
 agent directory, selected working directory and project-trust policy as Pi. Extension provider
