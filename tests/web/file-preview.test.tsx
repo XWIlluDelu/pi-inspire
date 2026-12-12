@@ -131,4 +131,40 @@ describe("Files reading continuity", () => {
       fireEvent.click(screen.getByRole("button", { name: "Preview" }));
     }
   });
+
+  it("explains unreadable image files and resets when another image loads", () => {
+    const broken = {
+      ...ready("broken-img"),
+      reference: "broken.png",
+      descriptor: {
+        ...ready("broken-img").descriptor,
+        reference: "broken.png",
+        workspacePath: "broken.png",
+        name: "broken.png",
+        mimeType: "image/png",
+        kind: "image" as const,
+      },
+      text: undefined,
+      objectUrl: "blob:broken",
+    };
+    const { rerender } = render(<FilePreview state={fileState(broken)} />);
+    fireEvent.error(screen.getByAltText("broken.png"));
+    expect(screen.getByText("Image preview unavailable")).toBeVisible();
+    expect(
+      screen.getByText(
+        "This image could not be decoded. Download to inspect the file.",
+      ),
+    ).toBeVisible();
+    rerender(
+      <FilePreview
+        state={fileState({
+          ...broken,
+          descriptor: { ...broken.descriptor, id: "ok-img", name: "ok.png" },
+          objectUrl: "blob:ok",
+        })}
+      />,
+    );
+    expect(screen.queryByText("Image preview unavailable")).toBeNull();
+    expect(screen.getByAltText("ok.png")).toBeVisible();
+  });
 });

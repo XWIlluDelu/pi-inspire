@@ -65,7 +65,10 @@ export const ContextPane = memo(function ContextPane({
     error?: string;
   } | null>(null);
   const [historyRefresh, setHistoryRefresh] = useState(0);
-  const historyReading = useMemo(() => store.historyReadingState(), [sessionId, cwd]);
+  const historyReading = useMemo(
+    () => store.historyReadingState(),
+    [sessionId, cwd],
+  );
   const [terminalReloadKey, setTerminalReloadKey] = useState(0);
   const resourceRequest = useRef<AbortController | null>(null);
   const changesScrollTop = useMemo(() => ({ current: 0 }), [sessionId, cwd]);
@@ -275,46 +278,54 @@ export const ContextPane = memo(function ContextPane({
       close: () => store.closeResourceTab(tab.reference),
     };
   });
+  const hasSelectedMode = CONTEXT_MODES.some(
+    ({ mode }) =>
+      state.contextMode === mode && (mode !== "files" || !activeFile),
+  );
   const tools = (
     <div className="ctx__tools">
-      {CONTEXT_MODES.map(({ mode, label, Icon }) => {
-        const selected =
-          state.contextMode === mode && (mode !== "files" || !activeFile);
-        const changesCount =
-          mode === "changes" ? (gitChangeCount(state.gitStatus) ?? 0) : 0;
-        return (
-          <button
-            type="button"
-            className="icon-button ctx__mode"
-            data-counted={changesCount > 0 || undefined}
-            key={mode}
-            role="tab"
-            aria-label={label}
-            title={
-              changesCount
-                ? `${label} (${changesCount} ${changesCount === 1 ? "change" : "changes"})`
-                : label
-            }
-            aria-selected={selected}
-            aria-controls={`context-${mode}-content`}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => {
-              if (mode === "files") store.showFileBrowser();
-              else store.openContextMode(mode);
-            }}
-          >
-            <Icon size={16} aria-hidden />
-            <span className="ctx__mode-label" aria-hidden="true">
-              {label}
-            </span>
-            {changesCount > 0 ? (
-              <span className="ctx__mode-count" aria-hidden="true">
-                {changesCount > 99 ? "99+" : changesCount}
+      <div className="ctx__modes" role="tablist" aria-label="Context views">
+        {CONTEXT_MODES.map(({ mode, label, Icon }) => {
+          const selected =
+            state.contextMode === mode && (mode !== "files" || !activeFile);
+          const changesCount =
+            mode === "changes" ? (gitChangeCount(state.gitStatus) ?? 0) : 0;
+          return (
+            <button
+              type="button"
+              className="icon-button ctx__mode"
+              data-counted={changesCount > 0 || undefined}
+              key={mode}
+              role="tab"
+              aria-label={label}
+              title={
+                changesCount
+                  ? `${label} (${changesCount} ${changesCount === 1 ? "change" : "changes"})`
+                  : label
+              }
+              aria-selected={selected}
+              aria-controls={`context-${mode}-content`}
+              tabIndex={
+                selected || (!hasSelectedMode && mode === "files") ? 0 : -1
+              }
+              onClick={() => {
+                if (mode === "files") store.showFileBrowser();
+                else store.openContextMode(mode);
+              }}
+            >
+              <Icon size={16} aria-hidden />
+              <span className="ctx__mode-label" aria-hidden="true">
+                {label}
               </span>
-            ) : null}
-          </button>
-        );
-      })}
+              {changesCount > 0 ? (
+                <span className="ctx__mode-count" aria-hidden="true">
+                  {changesCount > 99 ? "99+" : changesCount}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
       <button
         type="button"
         className="icon-button ctx__tool-gap"
@@ -381,9 +392,19 @@ export const ContextPane = memo(function ContextPane({
         <ChangesPane state={state} browseScrollTop={changesScrollTop} />
       </div>
     ) : state.contextMode === "history" ? (
-      <div className="ctx__content" id="context-history-content" role="tabpanel" aria-label="History">
+      <div
+        className="ctx__content"
+        id="context-history-content"
+        role="tabpanel"
+        aria-label="History"
+      >
         <BranchTree
-          key={JSON.stringify([sessionId, cwd, transcriptViewId, state.transcriptIncarnation])}
+          key={JSON.stringify([
+            sessionId,
+            cwd,
+            transcriptViewId,
+            state.transcriptIncarnation,
+          ])}
           readingState={historyReading}
           refreshKey={historyRefresh}
           onContextChange={isModal ? onClose : undefined}

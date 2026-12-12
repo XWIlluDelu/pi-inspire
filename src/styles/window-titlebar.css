@@ -119,7 +119,13 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-sm);
-    background: transparent;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--bg-rail) 12%,
+      var(--bg-rail) 88%,
+      transparent
+    );
     color: inherit;
     pointer-events: auto;
     cursor: pointer;

@@ -12,7 +12,7 @@ import {
   documentResourceReference,
   DocumentImageResources,
 } from "../document-resources";
-import { resourceReferenceFromEventTarget } from "../resources";
+import { resourceReferenceFromClick } from "../resources";
 import { store } from "../store";
 import { ImageGallery } from "./ImageGallery";
 import { ImagePreview } from "./ImagePreview";
@@ -126,7 +126,7 @@ function DocumentPreviewOwner({
               scrollToAnchor(event.currentTarget, href);
               return;
             }
-            const reference = resourceReferenceFromEventTarget(event.target);
+            const reference = resourceReferenceFromClick(event);
             if (!reference) return;
             const resolved = documentResourceReference(descriptor, reference);
             if (!resolved) return;

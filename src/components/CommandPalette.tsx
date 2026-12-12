@@ -527,6 +527,10 @@ export const CommandPalette = memo(function CommandPalette({
               }
               models={state.models}
               activeModel={state.model}
+              commandAvailability={{
+                busy: isBusyRunState(state.runState),
+                external: state.external,
+              }}
               completionScope={preparation.owner}
               disabled={preparationSending || !active}
               completionDisabled={preparationSending || !active}

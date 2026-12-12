@@ -288,8 +288,15 @@
   padding-inline: calc(var(--composer-content-inset) - var(--space-1));
 }
 
-.composer__input::placeholder {
-  color: var(--faint);
+.composer__usage {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-ui);
+  overflow-wrap: anywhere;
+}
+
+.composer .composer__usage {
+  padding-inline: var(--composer-content-inset);
 }
 
 .composer__delivery {
@@ -314,11 +321,6 @@
   justify-content: center;
   min-width: 72px;
   border-radius: calc(var(--radius-control) - 2px);
-}
-
-.composer__delivery .segmented button[aria-pressed="true"] {
-  background: var(--bg-surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
 }
 
 @media (max-width: 600px) {
@@ -601,6 +603,15 @@
 
 /* Attachments & project-file chips */
 
+.composer__tray {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: min(144px, 24dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .composer__attachments {
   list-style: none;
   margin: 0;
@@ -745,6 +756,10 @@
   color: var(--faint);
 }
 
+.picker__list .picker__file-name {
+  flex: 0 1 auto;
+}
+
 .picker__list .picker__file-name > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -753,6 +768,11 @@
 
 .picker__file-name .search-match {
   font-weight: 600;
+}
+
+.picker__list .picker__path.resource-path {
+  flex: 0 999 auto;
+  margin-inline-start: auto;
 }
 
 .picker__list .picker__path::before {
@@ -970,6 +990,10 @@
   color: var(--faint);
   font-size: var(--text-xs);
   white-space: nowrap;
+}
+
+.model-picker__badges > svg {
+  color: var(--accent-deep);
 }
 
 .model-picker__badge {

@@ -792,7 +792,9 @@ test("terminal search, last output, and asynchronous paste follow the active tab
   await page.getByRole("button", { name: "Refresh context pane" }).click();
   await refresh;
   await expect(terminalStatus(page)).toBeVisible();
-  const close = selected.locator("..").getByRole("button", { name: /^Close / });
+  const close = page
+    .locator(`[data-tab-key="terminal:${firstId}"]`)
+    .getByRole("button", { name: /^Close / });
   let confirmation: string | undefined;
   page.once("dialog", async (dialog) => {
     confirmation = dialog.message();

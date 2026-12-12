@@ -31,8 +31,12 @@
 .topbar__status {
   display: flex;
   align-items: center;
-  min-width: 0;
   gap: var(--space-1);
+}
+
+.topbar__ident,
+.topbar__status {
+  min-width: 0;
 }
 
 .topbar__workspace-meta {
@@ -53,13 +57,17 @@
 .topbar__project.button,
 .topbar__git.button,
 .topbar__extension-toggle.button {
-  min-width: 0;
   gap: var(--space-1);
   border-radius: var(--radius-pill);
   color: var(--muted);
   font: var(--text-xs)/var(--leading-ui) var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.topbar__project.button,
+.topbar__extension-toggle.button {
+  min-width: 0;
 }
 
 .topbar__project.button,
@@ -71,6 +79,7 @@
 .topbar__project {
   flex: 0 3 auto;
   position: relative;
+  overflow: hidden;
 }
 
 .topbar__project-icon { display: none; }
@@ -84,6 +93,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.topbar__project-label { max-width: 18ch; }
+.topbar__git-branch { max-width: 16ch; }
 
 .topbar__project.is-copied :is(.topbar__project-label, .topbar__project-icon) { opacity: 0; }
 
@@ -106,7 +118,7 @@
 }
 
 .topbar__git {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
 }
 
 .topbar__git-icon { align-self: center; }
@@ -137,23 +149,11 @@
 }
 
 @container (max-width: 600px) {
-  .topbar__workspace-meta {
-    flex-shrink: 0;
-  }
-
   .topbar__git {
     flex: 0 0 auto;
     max-width: none;
     padding: 1px var(--space-1);
     white-space: nowrap;
-  }
-
-  .topbar__git-branch {
-    display: none;
-  }
-
-  .topbar__git-count::before {
-    display: none;
   }
 }
 
@@ -226,12 +226,15 @@
   max-width: 100%;
   min-height: var(--header-control-height);
   padding: 0 var(--space-2);
-  background: color-mix(in srgb, var(--bg-control) 50%, transparent);
+}
+
+.topbar__extension-toggle.button[aria-expanded="true"] {
+  background: var(--active-tint);
+  color: var(--ink);
 }
 
 .topbar__extension-toggle .topbar__extension-icon {
   flex: none;
-  color: var(--muted);
 }
 
 .topbar__extension-text { max-width: 24ch; }
@@ -244,6 +247,11 @@
   .topbar__extension-text { display: none; }
   .topbar__extension-count { display: inline; }
   .topbar__extension-toggle.button { padding-inline: var(--space-1); }
+}
+
+.topbar .icon-button {
+  width: var(--header-control-height);
+  height: var(--header-control-height);
 }
 
 .topbar > .icon-button,
@@ -262,7 +270,8 @@
   .topbar__workspace-meta { flex: none; }
   .topbar__project-icon { display: block; }
   .topbar__project-label,
-  .topbar__git-branch { display: none; }
+  .topbar__git-branch,
+  .topbar__git-count::before { display: none; }
   .topbar__status { max-width: 19%; }
   .topbar__status:not(:empty) { min-width: 24px; }
 }
@@ -278,13 +287,25 @@
     line-height: 11px;
   }
 
-  .topbar__ident { gap: var(--space-1); }
-  .topbar__workspace-meta {
-    flex: none;
-    max-width: max(55%, 5rem);
+  .topbar__ident {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    grid-auto-columns: max-content;
+    gap: var(--space-1);
   }
+  .topbar__ident:not(:has(.topbar__project)) {
+    grid-template-columns: minmax(0, max-content);
+  }
+  .topbar__ident:has(.topbar__rename) {
+    display: flex;
+  }
+  .topbar__workspace-meta { display: contents; }
 
-  .topbar__project.button { display: inline-flex; }
+  .topbar__project.button {
+    display: inline-flex;
+    max-width: 100%;
+  }
   .topbar__project-label { display: block; }
 
   .topbar__git { flex: none; }
@@ -299,7 +320,6 @@
   .topbar__project.button,
   .topbar__git.button { min-width: 32px; justify-content: center; }
   .topbar__actions { gap: 0; }
-  .topbar .icon-button { width: 44px; height: 44px; }
 }
 
 @media (max-width: 360px) {
@@ -309,7 +329,7 @@
 @container (max-width: 340px) {
   .topbar__ident,
   .topbar__workspace-meta { gap: 2px; }
-  .topbar__project.button { min-width: var(--space-6); max-width: var(--space-8); }
+  .topbar__project.button { min-width: var(--space-6); }
   .topbar__extension-toggle.button { min-width: var(--space-6); }
   .topbar__extension-count { display: none; }
 }

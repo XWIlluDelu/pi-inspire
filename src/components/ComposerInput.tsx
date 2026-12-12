@@ -17,6 +17,7 @@ import type { ModelOption } from "../../shared/contracts";
 import type { ProjectFileResult } from "../api";
 import {
   type CaretCompletion,
+  type CommandAvailability,
   commandArgumentCandidates,
   commandUsageHint,
   type PiCommand,
@@ -192,6 +193,7 @@ export function ComposerInput({
   models = [],
   activeModel = null,
   includeNativeCommands = true,
+  commandAvailability,
   completionDisabled = false,
   disabled = false,
   completionScope,
@@ -214,6 +216,7 @@ export function ComposerInput({
   models?: readonly ModelOption[];
   activeModel?: ModelOption | null;
   includeNativeCommands?: boolean;
+  commandAvailability?: CommandAvailability;
   completionDisabled?: boolean;
   disabled?: boolean;
   completionScope?: string | null;
@@ -475,7 +478,11 @@ export function ComposerInput({
     onKeyDown?.(event);
   };
 
-  const usage = commandUsageHint(value, includeNativeCommands);
+  const usage = commandUsageHint(
+    value,
+    includeNativeCommands,
+    commandAvailability,
+  );
   return (
     <>
       <div

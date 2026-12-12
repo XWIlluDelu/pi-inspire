@@ -460,7 +460,10 @@ export class ResourceController {
     reference: string,
     signal: AbortSignal,
   ): Promise<Blob> {
-    if (!isLocalResourceReference(reference) || /^[\\/]{2}/.test(reference))
+    if (
+      !isEmbeddedImageReference(reference) &&
+      (!isLocalResourceReference(reference) || /^[\\/]{2}/.test(reference))
+    )
       throw new Error("The transcript image reference is unavailable");
     const scope = this.viewRead(
       (state) =>

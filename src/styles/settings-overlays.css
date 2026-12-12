@@ -11,7 +11,6 @@
   --set-control-h: 32px;
   --set-row-pad: 11px 16px;
   --set-row-min-h: 50px;
-  --set-choice-w: 264px;
   width: min(820px, 94vw);
   height: min(660px, 88dvh);
   max-height: 100%;
@@ -76,9 +75,11 @@
     border-color var(--dur-micro) var(--ease-standard);
 }
 
-.settings__nav-item:hover {
-  color: var(--ink);
-  background: var(--bg-control);
+@media (hover: hover) {
+  .settings__nav-item:not(.settings__nav-item--active):hover {
+    color: var(--ink);
+    background: var(--bg-control);
+  }
 }
 
 .settings__nav-item:focus-visible {
@@ -234,6 +235,7 @@
 /* The content scroller, not each card, bounds open setting menus. */
 .settings__card {
   container: settings-card / inline-size;
+  --set-choice-w: clamp(264px, 50cqi, 296px);
   border: 1px solid var(--line);
   border-radius: var(--radius-surface);
   background: var(--bg-surface);
@@ -262,8 +264,10 @@
   border-bottom: 0;
 }
 
-.session-action-order__row:hover:where(:not([data-dragging])) {
-  background: color-mix(in srgb, var(--bg-inset) 40%, transparent);
+@media (hover: hover) {
+  .session-action-order__row:hover:where(:not([data-dragging])) {
+    background: var(--hover-tint);
+  }
 }
 
 .session-action-order__row[data-dragging] {
@@ -550,25 +554,7 @@
   background: var(--accent-tint);
   border-color: var(--accent-deep);
   font-weight: 600;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
-}
-
-/* Scope this choice grammar to settings, including MCP's inline mode choices. */
-.dialog:is(.settings, .terminal-settings) .segmented button {
-  border: 1px solid transparent;
-}
-
-.dialog:is(.settings, .terminal-settings)
-  .segmented
-  button[aria-pressed="true"] {
-  background: var(--bg-surface);
-  border-color: var(--hairline);
-  font-weight: 600;
   box-shadow: var(--shadow-1);
-}
-
-.dialog:is(.settings, .terminal-settings) .segmented button:disabled {
-  color: var(--faint);
 }
 
 .palette-picker__swatch {
@@ -943,13 +929,11 @@
   max-height: 80dvh;
 }
 
-.command-help .dialog__header {
-  padding-inline: var(--space-4);
-}
-
-.command-help .dialog__header .icon-button {
-  min-width: 44px;
-  min-height: 44px;
+@media (pointer: coarse) {
+  .command-help .dialog__header .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .command-help__body {
@@ -1031,6 +1015,10 @@
 }
 
 @media (max-width: 600px) {
+  .command-help .dialog__header {
+    --dialog-header-padding: var(--space-3) var(--space-4);
+  }
+
   .command-help__grid {
     columns: 1;
   }
@@ -1390,8 +1378,10 @@
   padding-block: 5px;
 }
 
-.dirpicker__row:hover:where(:not(:disabled)) {
-  background: var(--bg-inset);
+@media (hover: hover) {
+  .dirpicker__row:hover:where(:not(:disabled)) {
+    background: var(--hover-tint);
+  }
 }
 
 .dirpicker__row svg {

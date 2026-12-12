@@ -290,20 +290,31 @@ test.describe("touch reading controls", () => {
     viewport: { width: 390, height: 844 },
   });
 
-  test("code actions are distinct touch targets and narrow search keeps its existing dismiss behavior", async ({
+  test("code actions are distinct touch targets and floating mobile tools preserve transcript height", async ({
     page,
     context,
   }) => {
     const emit = await searchFixture(page, "Touch code actions");
     const code = "  console.log('Ready');\n\n\t// Preserve indentation";
-    emit({
-      type: "message_end",
-      message: {
-        role: "assistant",
-        content: `\`\`\`js\n${code}\n\`\`\``,
-        timestamp: 1,
+    emit(
+      {
+        type: "message_end",
+        message: {
+          role: "user",
+          content: "Show snippet",
+          timestamp: 0,
+          __inspireEntryId: "prompt-1",
+        },
       },
-    });
+      {
+        type: "message_end",
+        message: {
+          role: "assistant",
+          content: `\`\`\`js\n${code}\n\`\`\``,
+          timestamp: 1,
+        },
+      },
+    );
     const copy = page.getByRole("button", { name: "Copy code", exact: true });
     await expect(copy).toBeVisible();
     await page.setViewportSize({ width: 320, height: 844 });
@@ -321,15 +332,26 @@ test.describe("touch reading controls", () => {
     expect(await clipboardLines(page)).toEqual(code.split("\n"));
     await expect(page.locator(".ctx")).toHaveCount(0);
     const log = page.getByRole("log");
+    const frame = (await page.locator(".transcript-wrap").boundingBox())!;
     const readingPosition = () =>
       log.evaluate((el) => ({
         top: el.scrollTop,
         width: el.clientWidth,
         height: el.clientHeight,
       }));
+    const expectFullHeight = async () => {
+      const box = await log.evaluate((el) => {
+        const { top, height } = el.getBoundingClientRect();
+        return { top, height };
+      });
+      expect(box.top).toBeCloseTo(frame.y, 0);
+      expect(box.height).toBeCloseTo(frame.height, 0);
+    };
+    await expectFullHeight();
     const beforeSearch = await readingPosition();
     const input = await openConversationSearch(page);
     await expect(input).toBeFocused();
+    await expectFullHeight();
     expect(await readingPosition()).toEqual(beforeSearch);
     await input.fill("Ready");
     await input.press("Enter");
@@ -356,6 +378,14 @@ test.describe("touch reading controls", () => {
       page.getByRole("button", { name: "Open conversation search" }),
     ).toBeFocused();
     await expect.poll(() => highlightCount(page)).toBe(0);
+    const map = page.getByRole("button", { name: "Prompt Map", exact: true });
+    await map.tap();
+    const closeMap = page.getByRole("button", { name: "Close prompt map" });
+    await expect(closeMap).toBeVisible();
+    await expectFullHeight();
+    await closeMap.tap();
+    await expect(map).toBeFocused();
+    await expectFullHeight();
     const created = page.waitForResponse(
       (response) =>
         response.ok() &&

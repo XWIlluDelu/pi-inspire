@@ -445,8 +445,10 @@
   height: 100%;
 }
 
-/* The viewport may extend below the final complete terminal row. */
-.terminal-view__xterm .xterm-viewport {
+/* The viewport may extend below the final complete terminal row. Match
+   xterm's own `.xterm .xterm-viewport` specificity so lazy-loaded xterm.css
+   cannot repaint the trailing strip black. */
+.terminal-view__xterm .xterm .xterm-viewport {
   background-color: var(--terminal-bg);
 }
 
@@ -731,9 +733,20 @@
     flex: 1;
     display: flex;
     gap: 4px;
+    padding-inline-end: 14px;
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x mandatory;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - 18px),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - 18px),
+      transparent
+    );
   }
 
   .terminal-touch-keys__scroller > button {
