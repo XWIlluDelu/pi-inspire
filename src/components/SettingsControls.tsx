@@ -46,7 +46,7 @@ export function SettingsLayout<Category extends string>({
       '[aria-current="location"]',
     );
     if (!nav || !selected) return;
-    const reveal = () => revealSettingsCategory(selected);
+    const reveal = () => revealSetting(selected);
     reveal();
     const observer = new ResizeObserver(reveal);
     observer.observe(nav);
@@ -66,7 +66,7 @@ export function SettingsLayout<Category extends string>({
                 className={`settings__nav-item${active ? " settings__nav-item--active" : ""}`}
                 onFocus={(event) => {
                   if (event.currentTarget.matches(":focus-visible"))
-                    revealSettingsCategory(event.currentTarget);
+                    revealSetting(event.currentTarget);
                 }}
                 onClick={() => onNavigate(id)}
               >
@@ -89,8 +89,8 @@ export function SettingsLayout<Category extends string>({
   );
 }
 
-function revealSettingsCategory(category: HTMLElement) {
-  category.scrollIntoView({
+export function revealSetting(element: HTMLElement | null) {
+  element?.scrollIntoView({
     block: "nearest",
     inline: "nearest",
     behavior: "instant",

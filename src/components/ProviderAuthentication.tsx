@@ -18,6 +18,7 @@ import { DetailSummary } from "./DetailSummary";
 import { PromptChoices, PromptInput } from "./PromptFields";
 import { SearchField } from "./SearchField";
 import { SearchMatchText, searchMatchRanges } from "./SearchMatchText";
+import { revealSetting } from "./SettingsControls";
 import { SettingsCardMessage } from "./SettingsSection";
 
 type Owner = { sessionId?: string; cwd?: string };
@@ -32,10 +33,6 @@ function matchesProvider(
   query: string,
 ): boolean {
   return `${provider.id} ${provider.name}`.toLowerCase().includes(query);
-}
-
-function revealExpandedProvider(row: HTMLDivElement | null) {
-  row?.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 
 function RemoteLoginHelp({ instruction }: { instruction: string }) {
@@ -319,7 +316,7 @@ function AuthenticationPanel({
             <div
               key={provider.id}
               className="models-provider-login"
-              ref={expanded ? revealExpandedProvider : undefined}
+              ref={expanded ? revealSetting : undefined}
             >
               <div className="models-provider-login__heading">
                 <div className="models-provider-login__copy">

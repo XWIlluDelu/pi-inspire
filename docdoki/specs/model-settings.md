@@ -176,8 +176,9 @@ share the editor's document, selection, draft and async ownership rules. Switchi
 retains drafts, search and loaded data. Changing the session, prospective directory or Host
 connection retires file drafts and their pending responses. Hidden forms wait to take focus or scroll. Back and Cancel
 discard the draft and restore the browsing context and originating control. Creating a provider
-focuses Add model. Creating or renaming an available model selects the saved identity for
-inspection. Common and Default writes leave focus under the user's control.
+focuses Add model. Creating or renaming a model reveals and focuses its saved declaration's
+Edit button while preserving the search. Removal confirmations scroll into view without taking
+focus. Common and Default writes leave focus under the user's control.
 
 Candidate declarations are validated in the existing isolated metadata worker against the same
 agent directory, selected working directory and project-trust policy as Pi. Extension provider
