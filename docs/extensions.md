@@ -88,11 +88,15 @@ Keep state scoped to its Pi session and reconstruct it from persisted entries du
 
 ## Share sessions with terminal Pi
 
-Install [attach-control](../extensions/attach-control.ts) to share a terminal Pi with Inspire:
+Run `inspire pi` in your project to start a shared terminal Pi without changing your Pi configuration.
+To share sessions launched with plain `pi`, install [attach-control](../extensions/attach-control.ts)
+once. With a global npm installation, run
 
 ```sh
-pi install /absolute/path/to/inspire/extensions/attach-control.ts
+pi install "$(npm root -g)/pi-inspire/extensions/attach-control.ts"
 ```
+
+From source, use the absolute path to `extensions/attach-control.ts` in the checkout.
 
 New Pi processes load it automatically. Run `/reload` in an existing idle terminal Pi.
 Inspire attaches automatically when one idle, controllable Pi is continuing the viewed branch.
