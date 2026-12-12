@@ -42,7 +42,7 @@
 
 # Private documents and local archives
 /docdoki/private/
-/docdoki/stages/archive/
+/docdoki/work/archive/
 /docs/redesign/
 
 /.inspire-web-build.lock
