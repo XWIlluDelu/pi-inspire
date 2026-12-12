@@ -41,7 +41,7 @@ confirmation.
 | --- | --- |
 | Models | Searchable rows with Common, Default and declaration actions. Clear removes the saved default. “Model default” clears explicit thinking. |
 | Login & API keys | Saved credentials and Connect provider, followed by method selection and login. |
-| Custom providers | Collapsed declarations with counts, Add provider and actions on the selected declaration. |
+| Custom providers | Add provider. Once a provider exists, a disclosure shows counts and actions on the selected declaration. |
 
 The picker and Settings share one virtualized list. Search, Up/Down and Home/End reach the full
 filtered results. In Settings, Enter or a click selects a model for inspection, and the detail
