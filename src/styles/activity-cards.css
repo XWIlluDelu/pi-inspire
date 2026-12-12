@@ -224,7 +224,8 @@ summary.disclosure-row::-webkit-details-marker { display: none; }
   min-width: 0;
   margin: 0;
   /* Match the label after the leading chevron and identity icon. */
-  padding: var(--space-1) var(--space-3) var(--space-1) calc(44px - var(--disclosure-outdent));
+  --card-indent: calc(44px - var(--disclosure-outdent));
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--card-indent);
   color: var(--body);
   font-size: var(--text-reading-small);
   animation: body-in var(--dur-standard) var(--ease-standard);
@@ -506,6 +507,13 @@ span.tool-resource { color: var(--muted); }
   border-radius: var(--radius-xs);
   white-space: pre;
   overflow-wrap: normal;
+}
+
+@container reading-stage (max-width: 460px) {
+  .card__body .diff {
+    margin-inline: calc(-1 * var(--card-indent)) calc(-1 * var(--space-3));
+    max-width: none;
+  }
 }
 
 .tool-terminal--live { --reader-max-height: min(24rem, 45vh); }
@@ -914,13 +922,19 @@ details > .activity-reader { margin-top: var(--space-1); }
   overflow-x: auto;
 }
 
-.ctx .rich-text table {
+:where(.ctx) .rich-text table {
   --table-cell-pad-x: var(--space-2);
 }
 
 @media (max-width: 600px) {
   .rich-text table {
     --table-cell-pad-x: var(--space-2);
+  }
+}
+
+@media (max-width: 360px) {
+  .rich-text table {
+    --table-cell-pad-x: var(--space-1);
   }
 }
 

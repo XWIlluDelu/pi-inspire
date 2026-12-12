@@ -167,6 +167,7 @@
     line-height: var(--leading-ui);
   }
 
+  .composer__meta .model-picker__trigger,
   .composer__meta .thinking-select {
     min-height: 36px;
   }
@@ -281,6 +282,10 @@
   .settings__footer {
     gap: var(--space-2);
     padding: var(--space-2) var(--space-3);
+  }
+
+  .dialog.terminal-settings .settings__footer .button {
+    padding-inline: var(--space-2);
   }
 
   .settings__footer-status {

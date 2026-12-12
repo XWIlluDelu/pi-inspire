@@ -46,11 +46,11 @@ expanded details keep their internal spacing. On fine-pointer desktops, activity
 least 28px high and adjacent Activity groups and context checkpoints are 8px apart.
 
 A single neutral vertical guide connects the open group's activity. Assistant-turn attribution rows
-and divider ticks are absent inside and outside groups. The group heading uses Flux Mono at 11.5px,
-in secondary ink. Individual identities use 12.5px and medium weight. Labels retain
+and divider ticks are absent inside and outside groups. The group heading uses Flux Mono at
+`--text-xs` in secondary ink. Individual identities use `--text-sm` and medium weight. Labels retain
 their intrinsic width. The matrix sits beside the Activity label, with a wider gap before the summary.
 
-The group header includes a one-line summary in the label's mono face at metadata size (`11.5px`) on the label baseline with quieter ink, separated
+The group header includes a one-line summary in the label's mono face and size on the same baseline with quieter ink, separated
 by `" · "` like peer tool metadata and built from the same bounded telemetry: the step count, up to
 three distinct tool names with repeat counts (Thinking named when room remains), and a failed-call
 count in error ink. Deferred ranges add presence to the count without naming tools.

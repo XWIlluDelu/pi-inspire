@@ -411,6 +411,7 @@
 .settings__field-help {
   margin: 0;
   max-width: 52ch;
+  text-wrap: balance;
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 17px;
