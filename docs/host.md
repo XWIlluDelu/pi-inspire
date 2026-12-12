@@ -271,7 +271,7 @@ printed link expires after 30 seconds; Vite's `o` + Enter opens a fresh one.
 ```bash
 npm ci
 npm pack
-npm install --global ./inspire-pi-gui-0.8.0.tgz
+npm install --global ./pi-inspire-1.0.0.tgz
 inspire
 ```
 
@@ -289,6 +289,11 @@ Finish active work and stop an older Host through its original launcher or servi
 replacing its files. If the previous version used a separate terminal daemon, finish its terminal
 work and stop the daemon through its original service manager. Stop all old Hosts that share
 the same upload store.
+
+For a global npm installation, run `npm install -g pi-inspire@latest`. If you installed the
+old `inspire-pi-gui` tarball globally, first run `npm uninstall -g inspire-pi-gui` to free the
+`inspire` command. Reinstall any [Host service](#linux-user-services) or
+[attach-control extension](extensions.md#share-sessions-with-terminal-pi) that points at the old path.
 
 Start the updated Host and reload the browser. Use the launcher link or Pair form if pairing is
 needed. A stored generated token with an unsupported format requires explicit replacement and

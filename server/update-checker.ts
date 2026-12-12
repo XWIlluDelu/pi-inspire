@@ -59,7 +59,7 @@ export async function probeInspireUpdate({
       {
         headers: {
           Accept: "application/vnd.github+json",
-          "User-Agent": `inspire-pi-gui/${currentVersion}`,
+          "User-Agent": `pi-inspire/${currentVersion}`,
           "X-GitHub-Api-Version": GITHUB_API_VERSION,
         },
         signal: AbortSignal.timeout(UPDATE_REQUEST_TIMEOUT_MS),
