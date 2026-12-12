@@ -13,7 +13,7 @@ import {
   projectNameFromCwd,
   type SessionSummary,
 } from "../../shared/contracts";
-import { compactAge } from "../format";
+import { compactAge, formatCount } from "../format";
 import { presentSessionActivity } from "../session-activity-presentation";
 import {
   sessionSearchMatchRanges,
@@ -240,7 +240,7 @@ export const SessionRow = memo(function SessionRow({
         disabled={opening}
         aria-busy={opening}
         aria-current={selected ? "page" : undefined}
-        title={`${title} · ${session.messageCount} messages${externalLabel ? ` · ${externalLabel}` : ""}`}
+        title={`${title} · ${formatCount(session.messageCount, "message")}${externalLabel ? ` · ${externalLabel}` : ""}`}
       >
         <span className="nav__row-title">
           {attention ? (

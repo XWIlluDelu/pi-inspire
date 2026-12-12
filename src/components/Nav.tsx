@@ -92,7 +92,6 @@ export const Nav = memo(function Nav({
       sessionListHydrating: state.sessionListHydrating,
       sessionListOperation: state.sessionListOperation,
       sessionListError: state.sessionListError,
-      sessionActionError: state.sessionActionError,
       curationPending: state.curationPending,
       clearingHidden: state.clearingHidden,
       deletingSessionId: state.deletingSessionId,
@@ -119,7 +118,6 @@ export const Nav = memo(function Nav({
     sessionListHydrating,
     sessionListOperation,
     sessionListError,
-    sessionActionError,
     curationPending,
     clearingHidden,
   } = catalogState;
@@ -285,7 +283,10 @@ export const Nav = memo(function Nav({
       const { name } = section.group;
       nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
     }
-  const shownBaseRows = Math.min(sessionListNextOffset, sessionListTotal);
+  const listStatus = [
+    sessionListTotal > 0 && `Showing ${sessionListNextOffset} of ${sessionListTotal}`,
+    sessionListError,
+  ].filter(Boolean).join(" · ");
   const hasOlderSessions = sessionListNextOffset < sessionListTotal;
   const sessionListBusy =
     sessionListLoading || sessionListLoadingOlder || sessionListHydrating;
@@ -520,11 +521,6 @@ export const Nav = memo(function Nav({
           </span>
         </div>
       </div>
-      {sessionActionError ? (
-        <p className="nav__error" role="alert">
-          {sessionActionError}
-        </p>
-      ) : null}
       <div
         ref={listRef}
         className={`nav__list nav__list--${view}`}
@@ -536,15 +532,10 @@ export const Nav = memo(function Nav({
       >
         {displayed.map(renderSection)}
         {showSessionListActivity ? (
-          <div className="nav__pagination">
-            <span
-              className="nav__pagination-status"
-              role="status"
-              aria-live="polite"
-            >
-              Showing {shownBaseRows} of {sessionListTotal}
-              {sessionListError ? ` · ${sessionListError}` : ""}
-            </span>
+          <div className="nav__pagination" aria-live="polite">
+            {listStatus && (
+              <span className="nav__pagination-status">{listStatus}</span>
+            )}
             {sessionListError ? (
               <button
                 type="button"

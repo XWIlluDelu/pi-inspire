@@ -260,6 +260,10 @@ export class AppStore {
   readonly catalog = new SessionCatalogController(this.controllerHost);
   readonly selection = new SessionSelectionController({
     ...this.controllerHost,
+    sessionMissing: (id) => {
+      this.catalog.remove(new Set([id]));
+      void this.catalog.refreshLoaded();
+    },
     onOpenIntent: () => {
       this.branches.invalidate();
       this.nativeSettings.clear();
@@ -479,6 +483,8 @@ export class AppStore {
       this.applySnapshot({ active: null, sessionStatuses });
     }
   }
+
+  dismissSessionError = (): void => this.set({ sessionActionError: null });
 
   dismissError = (): void => this.set({ error: null, errorSeverity: "error" });
 

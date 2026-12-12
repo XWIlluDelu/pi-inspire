@@ -88,7 +88,9 @@ export function Welcome({
       sessions: source.sessions,
       availableModels: source.availableModels,
       prefs: source.prefs,
-      sessionActionError: source.sessionActionError,
+      sessionCreationError: source.sessionActionError?.action === "create"
+        ? source.sessionActionError.message
+        : null,
     }),
     shallowEqual,
   );
@@ -631,9 +633,9 @@ export function Welcome({
           </div>
         )}
       </MessageEditor>
-      {state.sessionActionError ? (
+      {state.sessionCreationError ? (
         <p className="welcome__error" role="alert">
-          {state.sessionActionError}
+          {state.sessionCreationError}
         </p>
       ) : null}
 
