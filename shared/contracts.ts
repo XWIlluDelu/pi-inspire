@@ -240,8 +240,6 @@ export type SessionActionId = (typeof SESSION_ACTION_IDS)[number];
 export interface InspirePreferences {
   /** GUI adapter overrides; Pi continues to own extension loading. */
   adapterEnabled?: Record<string, boolean>;
-  /** Optional Herdr-managed background workers; changes apply on Host restart. */
-  herdrEnabled: boolean;
   theme: ThemePreference;
   palette: PalettePreference;
   /** Optional animated needles in an installed window's titlebar. */
@@ -281,7 +279,6 @@ export interface PreferencePublication {
 /** The complete user-facing Settings surface. Navigation curation and MRU
  * metadata deliberately stay outside bulk Restore defaults. */
 export const defaultInterfaceSettings = {
-  herdrEnabled: false,
   theme: "system",
   palette: "chimonanthus",
   titlebarNeedles: false,
@@ -293,7 +290,6 @@ export const defaultInterfaceSettings = {
   sessionActionOrder: [...SESSION_ACTION_IDS],
 } satisfies Pick<
   InspirePreferences,
-  | "herdrEnabled"
   | "theme"
   | "palette"
   | "titlebarNeedles"

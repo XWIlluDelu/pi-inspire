@@ -56,7 +56,7 @@ interface RuntimeWorkerLifecycleHost {
   finishTask(slot: RuntimeSlot, outcome: TaskOutcome | null): void;
   promptFileName(path: string): string | null;
   assertNotClosing(): void;
-  createProcess(options: PiRpcOptions): PiRpcProcess | Promise<PiRpcProcess>;
+  createProcess(options: PiRpcOptions): PiRpcProcess;
   assertWriterAvailable(slot: RuntimeSlot): Promise<void>;
   reconcile(
     slot: RuntimeSlot,
@@ -97,8 +97,8 @@ export class RuntimeWorkerLifecycle {
     cwd: string,
     args: string[],
     bridge: BranchBridgeIdentity,
-    resume?: { sessionId: string; entryCount: number },
-  ): PiRpcProcess | Promise<PiRpcProcess> {
+    entryCount?: number,
+  ): PiRpcProcess {
     return this.host.createProcess({
       cwd,
       args: [...args, ...workerExtensions],
@@ -110,9 +110,8 @@ export class RuntimeWorkerLifecycle {
         INSPIRE_BRANCH_COMMAND: bridge.command,
         INSPIRE_BRANCH_STATUS_KEY: bridge.statusKey,
         INSPIRE_BRANCH_WORKER_ID: bridge.workerId,
-        ...(resume && { INSPIRE_NATIVE_START_COUNT: String(resume.entryCount) }),
+        ...(entryCount !== undefined && { INSPIRE_NATIVE_START_COUNT: String(entryCount) }),
       },
-      ...(resume && { sessionId: resume.sessionId }),
     });
   }
 
@@ -376,18 +375,18 @@ export class RuntimeWorkerLifecycle {
     const projection = slot.projection;
     await projection.suspendReconciliation();
     let rpc: PiRpcProcess | undefined;
-    let installed = false;
     let checkingWriterAvailability = false;
     try {
+      this.host.assertNotClosing();
       const baseline = captureStartupProjection(projection);
       const bridge = newBridgeIdentity();
-      rpc = await this.createWorker(slot.cwd, ["--session", slot.sessionPath], bridge, {
-        sessionId: slot.id,
-        entryCount: baseline.entries.length,
-      });
-      this.host.assertNotClosing();
+      rpc = this.createWorker(
+        slot.cwd,
+        ["--session", slot.sessionPath],
+        bridge,
+        baseline.entries.length,
+      );
       slot.process = rpc;
-      installed = true;
       slot.startupPhase = "idle";
       slot.startupError = null;
       slot.nativeStart = null;
@@ -415,8 +414,9 @@ export class RuntimeWorkerLifecycle {
       this.publishReady(slot, rpc);
       this.host.scheduleIdleWorkerEviction();
     } catch (error) {
-      const failure = installed ? slot.startupError ?? error : error;
-      if (installed && slot.process === rpc) {
+      if (!rpc) throw error;
+      const failure = slot.startupError ?? error;
+      if (slot.process === rpc) {
         await this.stop(slot);
         // Ownership observation retains read-only state; actual preparation or
         // startup failures still need their attributable runtime error.
@@ -434,7 +434,7 @@ export class RuntimeWorkerLifecycle {
           });
         }
       } else {
-        await rpc?.stop();
+        await rpc.stop();
       }
       throw failure;
     } finally {

@@ -38,12 +38,11 @@ another settings manager, resource scan, CLI runtime or private API for the owni
 
 ## Deferred: automatic native handoff
 
-No simple supported takeover path was found for an already-running Pi TUI. Safe retirement is not
-exposed to extensions; waiting for idle or switching sessions does not preserve a running native shell.
-SDK/RPC provide fuller control only when the caller already owns the session/runtime, not attachment
-to an arbitrary TUI. Herdr's reports do not add shell lifetime information or a conditional agent
-handoff. Keep native control and post-release recovery. This is deferred, not scheduled implementation;
-[[native-command-compatibility]] records the inspected interfaces and isolated checks.
+Attach-control can share an already-running Pi TUI. Transferring ownership to a new worker requires
+a way to release the TUI without interrupting a native shell. Extensions cannot establish that
+boundary by waiting for idle or switching sessions. Keep native control and post-release recovery
+under [[session-persistence]]. [[native-command-compatibility]] records the inspected interfaces
+and isolated checks.
 
 ## Open proposals
 

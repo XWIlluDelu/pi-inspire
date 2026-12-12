@@ -118,7 +118,6 @@ type HostFixtureOptions = Partial<
     | "token"
     | "maintenanceRestart"
     | "instanceState"
-    | "getHerdrStatus"
     | "websocketHeartbeatIntervalMs"
     | "promptObservationWindowMs"
     | "distDir"

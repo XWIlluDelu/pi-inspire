@@ -14,7 +14,6 @@ import {
 import {
   memo,
   type ReactNode,
-  useCallback,
   useEffect,
   useLayoutEffect,
   useState,
@@ -35,7 +34,6 @@ import {
 } from "../install-app";
 import { preferenceChoices } from "../preference-labels";
 import { shallowEqual, store, useAppState } from "../store";
-import { HerdrSettings } from "./HerdrSettings";
 import { HostRestartSettings } from "./HostRestartSettings";
 import { McpSettings } from "./McpSettings";
 import { ConfirmationDialog } from "./Modal";
@@ -155,10 +153,9 @@ export type SettingsCategoryId =
   | "mcp"
   | "adapters"
   | "updates";
-type CategoryId = SettingsCategoryId;
 
 const CATEGORIES: Array<{
-  id: CategoryId;
+  id: SettingsCategoryId;
   label: string;
   icon: ReactNode;
 }> = [
@@ -225,24 +222,22 @@ export const SettingsContent = memo(function SettingsContent({
     installAvailability,
   );
   const [navigation, setNavigation] = useState<{
-    category: CategoryId;
+    category: SettingsCategoryId;
     section?: string;
   }>({ category: initialCategory });
   const [confirmingReset, setConfirmingReset] = useState(false);
   const activeCategory = navigation.category;
 
-  const navigate = useCallback((category: CategoryId, section?: string) => {
-    setNavigation({ category, section });
-  }, []);
-
   useLayoutEffect(() => {
-    navigate(
-      initialCategory,
-      initialCategory === "models" && modelDestination?.focus === "credentials"
-        ? "settings-section-credentials"
-        : undefined,
-    );
-  }, [initialCategory, modelDestination?.focus, navigate]);
+    setNavigation({
+      category: initialCategory,
+      section:
+        initialCategory === "models" &&
+        modelDestination?.focus === "credentials"
+          ? "settings-section-credentials"
+          : undefined,
+    });
+  }, [initialCategory, modelDestination?.focus]);
 
   return (
     <>
@@ -250,7 +245,7 @@ export const SettingsContent = memo(function SettingsContent({
         label="Settings categories"
         categories={CATEGORIES}
         navigation={navigation}
-        onNavigate={navigate}
+        onNavigate={(category) => setNavigation({ category })}
         busy={Object.keys(state.desiredPreferences).length > 0}
         footer={
           <footer className="settings__footer">
@@ -525,12 +520,7 @@ export const SettingsContent = memo(function SettingsContent({
         <SettingsPage hidden={activeCategory !== "updates"}>
           <SystemVersionsCard />
 
-          <Section id="herdr" icon={<Server size={14} />} title="Host">
-            <HerdrSettings
-              onNavigateRestart={() =>
-                navigate("updates", "settings-host-restart")
-              }
-            />
+          <Section id="host" icon={<Server size={14} />} title="Host">
             <HostRestartSettings
               visible={activeCategory === "updates" && !suspended}
               suspended={suspended}
@@ -558,7 +548,7 @@ export const SettingsContent = memo(function SettingsContent({
         <ConfirmationDialog
           id="reset-preferences"
           title="Reset preferences?"
-          description="Restore Display, Behavior, and Herdr preferences to their defaults. Pi session settings, models, credentials, MCP servers, and pinned or hidden sessions stay unchanged."
+          description="Restore Display and Behavior preferences to their defaults. Pi session settings, models, credentials, MCP servers, and pinned or hidden sessions stay unchanged."
           onClose={() => setConfirmingReset(false)}
           confirm={{
             label: "Reset preferences",

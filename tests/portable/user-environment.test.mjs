@@ -15,7 +15,6 @@ import { after, test } from "node:test";
 import {
   independentProcessEnvironment,
   resolveLaunchEnvironment,
-  systemdEnvironmentArguments,
 } from "../../server/user-environment.mjs";
 import {
   directLauncherEnvironment,
@@ -257,22 +256,5 @@ test("export size is bounded independently of ignored startup output", {
   await assert.rejects(
     resolveLaunchEnvironment(f.environment, { maxBytes: 32 }),
     /size limit/,
-  );
-});
-
-test("transient services receive named exports without secrets or stale systemd identity in argv", () => {
-  assert.deepEqual(
-    systemdEnvironmentArguments({
-      PATH: "/private/bin",
-      TOKEN: "private credential",
-      NODE_ENV: "",
-      UNSET: undefined,
-      INVOCATION_ID: "old-host",
-      SYSTEMD_EXEC_PID: "123",
-      NOTIFY_SOCKET: "/old/socket",
-      "invalid-name": "bad",
-      "bad\nkey": "bad",
-    }),
-    ["--setenv=PATH", "--setenv=TOKEN", "--setenv=NODE_ENV"],
   );
 });
