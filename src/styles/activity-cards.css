@@ -605,12 +605,19 @@ span.tool-resource { color: var(--muted); }
   padding: var(--space-1) var(--space-2) var(--space-2) 24px;
 }
 
+.child-call__detail:has(.activity-reader + .activity-reader) {
+  padding-bottom: var(--space-1);
+}
+
 .child-call__duration {
   color: var(--muted);
   font-size: var(--text-xs);
 }
 
-details > .activity-reader { margin-top: var(--space-1); }
+details > .activity-reader,
+.child-call__detail .activity-reader + .activity-reader {
+  margin-top: var(--space-1);
+}
 
 .tool-image-block {
   margin: 0;

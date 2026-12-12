@@ -65,15 +65,17 @@ export function ChoicePanel({
       >
         {trigger}
       </button>
-      <AnchoredPanel
-        id={id}
-        label={label}
-        open={open}
-        anchorRef={opener}
-        onClose={() => setOpen(false)}
-      >
-        {children}
-      </AnchoredPanel>
+      {open && (
+        <AnchoredPanel
+          id={id}
+          label={label}
+          open
+          anchorRef={opener}
+          onClose={() => setOpen(false)}
+        >
+          {children}
+        </AnchoredPanel>
+      )}
     </div>
   );
 }

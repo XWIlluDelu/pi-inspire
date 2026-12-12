@@ -4,6 +4,7 @@ import type { TerminalDescriptor } from "../../shared/terminal-contracts";
 import { isComposingKeyboardEvent } from "../keyboard-input";
 import { ChoicePanel } from "./ChoicePanel";
 import { OptionList, useOptionList } from "./OptionList";
+import { parentPath } from "./ResourcePathLabel";
 import { SearchField } from "./SearchField";
 
 interface DocumentTab {
@@ -288,6 +289,8 @@ export function ContextTabStrip({
       selected: tab.selected,
       title: tab.title,
       label: tab.label,
+      description:
+        tab.kind === "file" ? (parentPath(tab.title) ?? undefined) : tab.title,
     }));
   const setMenuOpen = (next: boolean) => {
     setOpen(next);
@@ -370,10 +373,10 @@ export function ContextTabStrip({
             optionButtons
             plain
             optionClass="dock-tab-option"
-            renderOption={({ value: tab }) => (
+            renderOption={({ label, title, description }) => (
               <>
-                {tab.label}
-                {tab.title !== tab.label && <small>{tab.title}</small>}
+                {label}
+                {title !== label && description && <small>{description}</small>}
               </>
             )}
           >

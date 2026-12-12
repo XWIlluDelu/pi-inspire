@@ -121,10 +121,12 @@ revalidates canonical regular files within the workspace at the prompt boundary 
 Selected paths become JSON string literals under an explicit context heading, so filename newlines
 and list markers cannot manufacture instructions.
 
-Inline `@` completion uses the same file labels, with a desktop two-column and narrow stacked
-layout and a virtualized candidate list. A wrapping filename keeps its icon centered on the first
-line; same-row directory captions share that line's baseline. Slash command titles use primary ink
-for the command name and muted, weight-400 text for native argument hints.
+Inline `@` completion uses the same file labels and a virtualized candidate list. File and slash
+completions stack when the menu is narrow, including in split views. Stacked rows use compact
+spacing for a mouse and retain room for taps on touchscreens. In two columns, filenames can use
+space left by short directories. Icons center on the first line and directory captions share its
+baseline. Slash command titles use primary ink for the command name and muted, weight-400 text
+for native argument hints.
 
 `@` insertion replaces only the active token, preserving sentence position and repeated references.
 Paths with spaces are quoted; unfinished and quoted queries accept spaces. Committed references stay

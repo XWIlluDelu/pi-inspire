@@ -430,19 +430,17 @@ export function PendingQueueGroups({
           </span>
         </div>
         <div className="pending-groups__actions">
-          {queue.totalCount > 0 ? (
-            <CopyAction
-              key={queue.revision}
-              getContent={copyLoader(
-                (signal) => getText(queue.revision, undefined, signal),
-                queue.totalImageCount === undefined
-                  ? null
-                  : { text: true, image: queue.totalImageCount > 0 },
-              )}
-              label="all pending input"
-              className="activity-copy"
-            />
-          ) : null}
+          <CopyAction
+            key={queue.revision}
+            getContent={copyLoader(
+              (signal) => getText(queue.revision, undefined, signal),
+              queue.totalImageCount === undefined
+                ? null
+                : { text: true, image: queue.totalImageCount > 0 },
+            )}
+            label="all pending input"
+            className="activity-copy"
+          />
           <button
             type="button"
             className="icon-button activity-copy"
@@ -458,8 +456,7 @@ export function PendingQueueGroups({
             )}
           </button>
           {confirmClear ? (
-            <span className="pending-groups__confirm">
-              <span>Clear all?</span>
+            <>
               <button
                 type="button"
                 className="button button--danger"
@@ -481,7 +478,7 @@ export function PendingQueueGroups({
               >
                 <X size={12} aria-hidden />
               </button>
-            </span>
+            </>
           ) : (
             <button
               type="button"

@@ -195,14 +195,18 @@ test("Pending Clear all keeps its explicit two-step confirmation and leaves the 
   );
   await expect(pending).toContainText("first pending instruction");
   await composer.getByRole("button", { name: "Queue", exact: true }).click();
-  await sendInput(composer, input, "Queue after current task", "second pending instruction");
+  await sendInput(
+    composer,
+    input,
+    "Queue after current task",
+    "second pending instruction",
+  );
   await input.fill("draft that must survive Clear all");
   const clear = pending.getByRole("button", {
     name: "Clear all Pending input",
   });
   await clear.focus();
   await clear.press("Enter");
-  await expect(pending).toContainText("Clear all?");
   const confirm = pending.getByRole("button", {
     name: "Clear all",
     exact: true,
@@ -211,9 +215,7 @@ test("Pending Clear all keeps its explicit two-step confirmation and leaves the 
   await pending
     .getByRole("button", { name: "Cancel clearing Pending input" })
     .click();
-  await expect(
-    pending.getByRole("button", { name: "Clear all", exact: true }),
-  ).toHaveCount(0);
+  await expect(confirm).toHaveCount(0);
   await clear.click();
   await confirm.click();
   await expect(pending).toHaveCount(0);

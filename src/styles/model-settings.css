@@ -260,11 +260,6 @@
     justify-self: end;
   }
 }
-@container models-list (max-width: 300px) {
-  .models-available .model-picker__id {
-    display: none;
-  }
-}
 .models-saved-entries { margin-top: var(--space-3); padding-inline: 16px; font-size: var(--text-sm); }
 .models-saved-entries summary { cursor: pointer; min-height: 36px; padding: var(--space-2) 0; }
 .models-saved-entries summary:focus-visible { outline: 2px solid var(--accent-focus); outline-offset: 2px; }
