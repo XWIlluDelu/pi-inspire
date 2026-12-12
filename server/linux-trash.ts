@@ -52,6 +52,7 @@ export function parseLinuxMountInfo(text: string): LinuxMount[] {
     const fields = line.split(" ");
     const separator = fields.indexOf("-");
     const id = Number(fields[0]);
+    // Only the mount point is a host path. An nsfs root can be "net:[42]".
     const root = unescapeMount(fields[3] ?? "");
     const mountPoint = unescapeMount(fields[4] ?? "");
     if (
@@ -59,7 +60,7 @@ export function parseLinuxMountInfo(text: string): LinuxMount[] {
       id < 1 ||
       separator < 6 ||
       fields.length < separator + 4 ||
-      !posix.isAbsolute(root) ||
+      !root ||
       !posix.isAbsolute(mountPoint)
     )
       throw new Error("Invalid Linux mountinfo; Trash volume is unknown");

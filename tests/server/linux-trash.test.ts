@@ -69,7 +69,8 @@ describe("Linux mountinfo", () => {
   it("decodes escaped roots/mountpoints and preserves bind-mount identity", () => {
     const mounts = parseLinuxMountInfo(
       "10 1 8:1 / / rw shared:1 - ext4 /dev/test rw\n" +
-        "11 10 8:1 /some\\040directory /media/bind\\040view rw - ext4 /dev/test rw\n",
+        "11 10 8:1 /some\\040directory /media/bind\\040view rw - ext4 /dev/test rw\n" +
+        "12 10 0:7 net:[42] /run/netns/test rw - nsfs nsfs rw\n",
     );
     expect(mounts).toEqual([
       {
@@ -85,6 +86,13 @@ describe("Linux mountinfo", () => {
         root: "/some directory",
         filesystem: "ext4",
         source: "/dev/test",
+      },
+      {
+        id: 12,
+        mountPoint: "/run/netns/test",
+        root: "net:[42]",
+        filesystem: "nsfs",
+        source: "nsfs",
       },
     ]);
   });
