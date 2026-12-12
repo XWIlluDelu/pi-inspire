@@ -29,7 +29,7 @@ function RequestTime({ expiresAt }: { expiresAt: number }) {
     seconds < 60
       ? `${seconds}s`
       : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  return <p className="dialog__remaining">{time} remaining</p>;
+  return <span className="dialog__remaining">{time} remaining</span>;
 }
 
 export interface ExtensionUiDialogHandle {
@@ -105,6 +105,12 @@ export const ExtensionUiDialog = memo(function ExtensionUiDialog({
       <div className="dialog extension-dialog">
         <div className="extension-dialog__identity">
           <Puzzle size={14} aria-hidden /> Extension request
+          {request.expiresAt !== undefined && (
+            <RequestTime
+              key={request.expiresAt}
+              expiresAt={request.expiresAt}
+            />
+          )}
         </div>
         <ExtensionDialogContent
           key={owner}
@@ -120,9 +126,6 @@ export const ExtensionUiDialog = memo(function ExtensionUiDialog({
           }
           onCancel={() => onRespond({ id: request.id, cancelled: true })}
         />
-        {request.expiresAt !== undefined ? (
-          <RequestTime key={request.expiresAt} expiresAt={request.expiresAt} />
-        ) : null}
       </div>
     </Modal>
   );

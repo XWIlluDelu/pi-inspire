@@ -316,11 +316,9 @@
 }
 
 .turn--user {
+  --bubble-padding-block: 10px;
   flex-flow: row-reverse wrap;
   justify-content: flex-start;
-  /* Align the action targets with the bubble's lower edge; their internal
-     padding keeps the glyphs inset. Wrapped actions retain their own row. */
-  align-items: flex-end;
   gap: var(--space-1) var(--space-2);
   padding-top: var(--space-2);
 }
@@ -357,8 +355,16 @@
    DOM order remains message first, then Copy/Fork. */
 .turn--user > .turn__actions {
   flex: 0 0 auto;
+  align-items: flex-end;
   gap: 4px;
   margin: 0;
+}
+
+/* Fill the last line of a bubble, keeping wrapped actions at their own size. */
+.turn--user .turn__action.icon-button {
+  height: 100%;
+  min-height: var(--activity-copy-size);
+  max-height: calc(var(--text-reading) * var(--leading-reading) + 2 * var(--bubble-padding-block));
 }
 
 .turn__actions--response {
@@ -393,8 +399,6 @@
 }
 
 .turn__action.icon-button {
-  width: 24px;
-  height: 24px;
   color: var(--faint);
 }
 
@@ -426,7 +430,7 @@
   background: var(--bg-prompt);
   border: 0;
   border-radius: 14px;
-  padding: 10px 14px;
+  padding: var(--bubble-padding-block) 14px;
   font-size: var(--text-reading);
   line-height: var(--leading-reading);
   color: var(--ink);
@@ -440,12 +444,11 @@
 @media (max-width: 600px), (pointer: coarse) {
   .turn--user .user-bubble {
     max-width: 100%;
-    padding: 10px 12px;
+    padding-inline: var(--space-3);
   }
 
-  .turn__action.icon-button {
-    width: 32px;
-    height: 32px;
+  .turn__actions {
+    --activity-copy-size: 32px;
   }
 }
 
@@ -648,8 +651,7 @@
 
 .pending-groups__head,
 .pending-groups__lead,
-.pending-groups__actions,
-.pending-groups__confirm {
+.pending-groups__actions {
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -678,16 +680,11 @@
   background: var(--error-tint);
 }
 
-.pending-groups__confirm {
-  color: var(--error-ink);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
-
-.pending-groups__confirm .button {
+.pending-groups__actions .button {
   min-height: var(--activity-copy-size);
   padding: 0 var(--space-1);
   font-size: inherit;
+  white-space: nowrap;
 }
 
 .pending-groups__omitted {

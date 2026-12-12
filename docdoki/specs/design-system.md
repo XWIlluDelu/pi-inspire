@@ -386,15 +386,17 @@ status groups.
 ## Conversation surfaces
 
 User messages are right-aligned, content-sized bubbles with 14px corners, a borderless `--bg-prompt`
-fill and no accent edge; every dark palette keeps that fill a visible step above its stage. Copy/Fork fit to the bubble's left with an 8px gap and bottom-aligned targets; otherwise
-they wrap below at the same right edge with a 4px gap. This rule covers text and image-only bubbles
-without shrinking or rewrapping them; bubbles and attachments stay within the reading width.
-Actions use centered 13px glyphs, 24px mouse or 32px narrow/touch targets and a 4px inter-action
-gap; assistant response Copy uses the same target sizes. Visibility follows
+fill and no accent edge. Every dark palette keeps that fill a visible step above its stage.
+Copy/Fork fit to the bubble's left with an 8px gap or wrap below at the same right edge with a
+4px gap. Text and image-only bubbles keep their width within the reading area.
+Action targets are 24px wide for a mouse and 32px on narrow or touch screens, with centered
+13px glyphs and 4px between targets. Beside a bubble they align with its bottom edge and grow
+to the height of a single-line bubble, centering the glyphs on the last line. Wrapped actions
+and assistant response Copy stay square. Visibility follows
 [Action-button presentation](#action-button-presentation).
 
 User-bubble prose starts flush left and shares assistant prose's reading rhythm: the
-`--leading-reading` line height (1.6) and a 0.75em gap between paragraphs. Single line breaks and
+`--leading-reading` line height and a 0.75em gap between paragraphs. Single line breaks and
 automatic wrapping follow the same line height.
 
 Assistant prose and expanded Thinking use open reading flow. File references in prose read as links: accent mono text with a faint

@@ -219,6 +219,11 @@ body.pane-resizing .nav {
   width: 100%;
   overflow-wrap: anywhere;
 }
+
+/* Reveal the search field when keyboard navigation returns to the first tab. */
+.dock-tab-option:first-child {
+  scroll-margin-block-start: calc(var(--search-height) + var(--space-1));
+}
 .dock-tab-option small { color: var(--muted); }
 
 .dock-tab,
@@ -1166,6 +1171,13 @@ body.pane-resizing .nav {
   cursor: pointer;
 }
 
+.table-preview thead button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table-preview thead button > svg { flex: none; }
+
 .table-preview thead button:focus-visible {
   outline: 2px solid var(--accent-focus);
   outline-offset: -2px;
@@ -1187,7 +1199,8 @@ body.pane-resizing .nav {
 }
 
 .table-preview .table-preview__numeric button {
-  flex-direction: row-reverse;
+  /* Keep trailing units next to their values when the heading is clipped. */
+  direction: rtl;
 }
 
 .table-preview .table-preview__index {

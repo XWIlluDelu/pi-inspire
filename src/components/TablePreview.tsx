@@ -118,7 +118,9 @@ export function TablePreview({
                     onClick={() => cycle(column)}
                     title={`Sort by ${label || `column ${column + 1}`}`}
                   >
-                    <span>{label}</span>
+                    <span>
+                      <bdi>{label}</bdi>
+                    </span>
                     {active === "ascending" ? (
                       <ArrowUp size={12} aria-hidden />
                     ) : active === "descending" ? (
