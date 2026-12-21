@@ -16,12 +16,9 @@ methods require device checks.
 
 ## Verified native baseline
 
-[CI run 39574685523](https://github.com/XWIlluDelu/pi-inspire/actions/runs/39574685523) passed all
-seven jobs for [v0.6.0](https://github.com/XWIlluDelu/pi-inspire/tree/v0.6.0)
-(`f67d6eef659ca4500bf39167c8460813d5d2a85d`), including installed-package checks on Linux, macOS
-and Windows. The [v0.6.5 release run](https://github.com/XWIlluDelu/pi-inspire/actions/runs/40339358680)
-failed at its tag. A later `auto-dev` revision (`2fe2dc73`) passed all seven jobs in
-[run 40481436169](https://github.com/XWIlluDelu/pi-inspire/actions/runs/40481436169).
+All seven CI jobs passed for [v0.6.0](https://github.com/XWIlluDelu/pi-inspire/tree/v0.6.0),
+including installed-package checks on Linux, macOS and Windows. CI failed at the v0.6.5 tag.
+A subsequent `auto-dev` revision passed all seven jobs.
 
 The v1.0.0 Linux package check passed with Node 26.15.0 and external Pi 1.10.0. It covers
 session startup, fork, recovery and a real project PTY. The replacement Host restores the saved
@@ -63,15 +60,14 @@ preview encoding.
 Development launch contracts and usage are in [[host-lifecycle#Development launch]] and
 [Host operations](../../docs/host.md#development-checkout).
 
-Node's supported `--watch` with the `tsx` import loader is the source watch entry. A
-[Windows comparison](https://github.com/XWIlluDelu/pi-inspire/actions/runs/39289400767) found that
-`tsx watch` never published Host state while native watch completed the same startup contract.
+Development uses Node's `--watch` with the `tsx` import loader. In a Windows comparison,
+`tsx watch` never published Host state. Native watch completed the same startup contract.
 
-[Native Windows checks](https://github.com/XWIlluDelu/pi-inspire/actions/runs/39290568686) pass 110
-startup/authentication/keyboard cases and two real-xterm Chromium cases; macOS rechecks all three
-development startup cases. The [macOS input run](https://github.com/XWIlluDelu/pi-inspire/actions/runs/39288350835)
-passes 110 cases, two Chromium cases and two WebKit cases. Browser cases use no retries. A separate
-real development page completed one-use pairing, session opening and authenticated reload.
+Windows passed 110 startup, authentication and keyboard cases and two Chromium cases with
+real xterm. On macOS, all three development startup cases passed. The macOS input checks
+also passed 110 cases, two Chromium cases and two WebKit cases. The browser checks ran
+without retries. A separate development page completed one-use pairing, session opening
+and authenticated reload.
 
 The xterm cases check clipboard modifiers, selected/unselected interrupt bytes and palette focus
 without PTY leakage. [[terminal]] owns the keyboard and modal contracts.

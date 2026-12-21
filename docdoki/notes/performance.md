@@ -46,7 +46,7 @@ The former 32,000-character threshold left medium technical answers on the main 
 worker now starts at 8,000 characters. Compare the earlier renderer with current code using:
 
 ```sh
-node scripts/benchmark-rich-text.mjs 1 --phone --cpu-rate=4 --baseline=7d386cc
+node scripts/benchmark-rich-text.mjs 1 --phone --cpu-rate=4 --baseline=v0.6.0
 node scripts/benchmark-rich-text.mjs 1 --phone --cpu-rate=4
 ```
 
