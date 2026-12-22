@@ -8,7 +8,7 @@ From the repository root, launch Inspire with the example profile:
 INSPIRE_TOOL_PRESENTATIONS_PATH="$PWD/docs/examples/adapters/profiles/personal.json" inspire
 ```
 
-For an npm install, use the same path inside the installed `pi-inspire` package. To copy the examples, keep `profiles/` and `modules/` together: the profile uses relative paths.
+If your npm installation includes `docs/examples/adapters/`, use the profile from that directory. Otherwise, copy `profiles/` and `modules/` together from this example and set `INSPIRE_TOOL_PRESENTATIONS_PATH` to the absolute path of the copied `profiles/personal.json`. The profile uses relative paths to find its modules.
 
 | Adapter | What it shows |
 | --- | --- |
