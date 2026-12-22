@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "rules": {
+    "user.intercom.call": {
+      "summary": [
+        {
+          "value": {
+            "path": "args.action"
+          }
+        },
+        {
+          "value": {
+            "path": "args.to"
+          },
+          "optional": true
+        },
+        {
+          "value": {
+            "path": "args.cwd"
+          },
+          "separator": "dot",
+          "optional": true
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Action",
+              "value": {
+                "path": "args.action"
+              }
+            },
+            {
+              "label": "Target",
+              "value": {
+                "path": "args.to"
+              },
+              "optional": true
+            },
+            {
+              "label": "Working directory",
+              "value": {
+                "path": "args.cwd"
+              },
+              "optional": true
+            },
+            {
+              "label": "Reply to",
+              "value": {
+                "path": "args.replyTo"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "label": "Message",
+          "source": {
+            "path": "args.message"
+          },
+          "optional": true
+        },
+        {
+          "type": "code",
+          "label": "Attachments",
+          "source": {
+            "path": "args.attachments",
+            "format": "json"
+          },
+          "language": "json",
+          "lineNumbers": false,
+          "optional": true
+        },
+        {
+          "type": "markdown",
+          "label": "Result",
+          "source": {
+            "path": "result.text"
+          }
+        }
+      ]
+    }
+  },
+  "mappings": {
+    "intercom": "user.intercom.call"
+  },
+  "customMessages": {
+    "intercom_message": {
+      "source": "Intercom",
+      "title": [
+        "details.from.name",
+        "details.from.id"
+      ],
+      "body": "details.bodyText",
+      "requireAbsent": [
+        "details.message.crossMachine"
+      ]
+    }
+  }
+}

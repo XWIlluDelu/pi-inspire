@@ -1,0 +1,368 @@
+{
+  "version": 1,
+  "rules": {
+    "user.web.search": {
+      "summary": [
+        {
+          "value": {
+            "literal": "Search"
+          }
+        },
+        {
+          "value": {
+            "path": "args.query",
+            "format": "first-line"
+          },
+          "optional": true
+        },
+        {
+          "value": {
+            "path": "args.queries.0",
+            "format": "first-line"
+          },
+          "optional": true
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Provider",
+              "value": {
+                "path": "args.provider",
+                "format": "json"
+              },
+              "optional": true
+            },
+            {
+              "label": "Results",
+              "value": {
+                "path": "args.numResults"
+              },
+              "optional": true
+            },
+            {
+              "label": "Recency",
+              "value": {
+                "path": "args.recencyFilter"
+              },
+              "optional": true
+            },
+            {
+              "label": "Domains",
+              "value": {
+                "path": "args.domainFilter",
+                "format": "json"
+              },
+              "optional": true
+            },
+            {
+              "label": "Workflow",
+              "value": {
+                "path": "args.workflow"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "label": "Query",
+          "source": {
+            "path": "args.query"
+          },
+          "optional": true
+        },
+        {
+          "type": "code",
+          "label": "Queries",
+          "source": {
+            "path": "args.queries",
+            "format": "json"
+          },
+          "language": "json",
+          "lineNumbers": false,
+          "optional": true
+        },
+        {
+          "type": "markdown",
+          "label": "Result",
+          "source": {
+            "path": "result.text"
+          }
+        }
+      ]
+    },
+    "user.web.source-check": {
+      "summary": [
+        {
+          "value": {
+            "literal": "Check"
+          }
+        },
+        {
+          "value": {
+            "path": "args.claim",
+            "format": "first-line"
+          }
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Provider",
+              "value": {
+                "path": "args.provider",
+                "format": "json"
+              },
+              "optional": true
+            },
+            {
+              "label": "Results",
+              "value": {
+                "path": "args.numResults"
+              },
+              "optional": true
+            },
+            {
+              "label": "Fetch content",
+              "value": {
+                "path": "args.fetchContent"
+              },
+              "optional": true
+            },
+            {
+              "label": "Recency",
+              "value": {
+                "path": "args.recencyFilter"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "label": "Claim",
+          "source": {
+            "path": "args.claim"
+          }
+        },
+        {
+          "type": "code",
+          "label": "Queries",
+          "source": {
+            "path": "args.queries",
+            "format": "json"
+          },
+          "language": "json",
+          "lineNumbers": false,
+          "optional": true
+        },
+        {
+          "type": "markdown",
+          "label": "Evidence",
+          "source": {
+            "path": "result.text"
+          }
+        }
+      ]
+    },
+    "user.web.fetch-content": {
+      "summary": [
+        {
+          "value": {
+            "literal": "Fetch"
+          }
+        },
+        {
+          "value": {
+            "path": "args.url",
+            "format": "first-line"
+          },
+          "optional": true
+        },
+        {
+          "value": {
+            "path": "args.urls.0",
+            "format": "first-line"
+          },
+          "optional": true
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Mode",
+              "value": {
+                "path": "args.mode",
+                "fallback": "readable"
+              }
+            },
+            {
+              "label": "Timestamp",
+              "value": {
+                "path": "args.timestamp"
+              },
+              "optional": true
+            },
+            {
+              "label": "Frames",
+              "value": {
+                "path": "args.frames"
+              },
+              "optional": true
+            },
+            {
+              "label": "Model",
+              "value": {
+                "path": "args.model"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "label": "URL",
+          "source": {
+            "path": "args.url"
+          },
+          "optional": true
+        },
+        {
+          "type": "code",
+          "label": "URLs",
+          "source": {
+            "path": "args.urls",
+            "format": "json"
+          },
+          "language": "json",
+          "lineNumbers": false,
+          "optional": true
+        },
+        {
+          "type": "text",
+          "label": "Prompt",
+          "source": {
+            "path": "args.prompt"
+          },
+          "optional": true
+        },
+        {
+          "type": "markdown",
+          "label": "Content",
+          "source": {
+            "path": "result.text"
+          }
+        }
+      ]
+    },
+    "user.web.get-content": {
+      "summary": [
+        {
+          "value": {
+            "literal": "Content"
+          }
+        },
+        {
+          "value": {
+            "path": "args.responseId"
+          }
+        },
+        {
+          "value": {
+            "path": "args.url",
+            "format": "first-line"
+          },
+          "separator": "dot",
+          "optional": true
+        },
+        {
+          "value": {
+            "path": "args.query",
+            "format": "first-line"
+          },
+          "separator": "dot",
+          "optional": true
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Response",
+              "value": {
+                "path": "args.responseId"
+              }
+            },
+            {
+              "label": "URL",
+              "value": {
+                "path": "args.url"
+              },
+              "optional": true
+            },
+            {
+              "label": "Query",
+              "value": {
+                "path": "args.query"
+              },
+              "optional": true
+            },
+            {
+              "label": "Offset",
+              "value": {
+                "path": "args.offset"
+              },
+              "optional": true
+            },
+            {
+              "label": "Limit",
+              "value": {
+                "path": "args.limit"
+              },
+              "optional": true
+            },
+            {
+              "label": "Find mode",
+              "value": {
+                "path": "args.findMode"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "label": "Find text",
+          "source": {
+            "path": "args.findText",
+            "format": "json"
+          },
+          "language": "json",
+          "lineNumbers": false,
+          "optional": true
+        },
+        {
+          "type": "markdown",
+          "label": "Content",
+          "source": {
+            "path": "result.text"
+          }
+        }
+      ]
+    }
+  },
+  "mappings": {
+    "web_search": "user.web.search",
+    "source_check": "user.web.source-check",
+    "fetch_content": "user.web.fetch-content",
+    "get_search_content": "user.web.get-content"
+  }
+}

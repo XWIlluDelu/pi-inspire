@@ -97,7 +97,7 @@ The launcher installs dependencies and builds the web client as needed. Use
 - [Pi commands](docs/pi-commands.md): browser controls, compaction/export/reload, and terminal-only commands.
 - [Extension adaptation](docs/extensions.md): supported RPC UI, session lifecycle, text-widget recipes, and source customization.
 - [MCP configuration](docs/mcp.md): scoped native server forms, protected values, and explicit Reload.
-- [Tool presentations](docs/tool-presentations.md): local JSON rules for custom tools and Thinking cards, including exact tool-name overrides.
+- [Tool presentations](docs/tool-presentations.md): local JSON rules for custom tools and Thinking cards, including exact tool-name overrides. See the [adapter examples](docs/examples/adapters/).
 
 ## Remote access
 

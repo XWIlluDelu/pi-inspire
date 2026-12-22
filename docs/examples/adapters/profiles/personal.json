@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "rules": {},
+  "mappings": {},
+  "adapters": [
+    {
+      "id": "fff",
+      "name": "FFF",
+      "path": "../modules/fff/presentation.json",
+      "enabled": true
+    },
+    {
+      "id": "intercom",
+      "name": "Intercom",
+      "path": "../modules/intercom/presentation.json",
+      "enabled": true
+    },
+    {
+      "id": "web",
+      "name": "Web tools",
+      "path": "../modules/web/presentation.json",
+      "enabled": true
+    },
+    {
+      "id": "magic-context",
+      "name": "Magic Context",
+      "path": "../modules/magic-context/presentation.json",
+      "enabled": true
+    },
+    {
+      "id": "service-tier",
+      "name": "Better OpenAI",
+      "path": "../modules/service-tier/presentation.json",
+      "enabled": true
+    }
+  ]
+}

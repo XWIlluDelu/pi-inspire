@@ -170,6 +170,8 @@ Pi's message or model context.
 
 ## Extension adapters
 
+Use the [adapter examples](examples/adapters/) for a complete profile and its modules.
+
 One selected profile composes independent adapter files:
 
 ```json

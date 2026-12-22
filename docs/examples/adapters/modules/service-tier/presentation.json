@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "rules": {},
+  "mappings": {},
+  "hiddenStatuses": [
+    "better-openai",
+    "better-openai:service-tier"
+  ],
+  "controls": [
+    {
+      "id": "user.openai.tier",
+      "slot": "thinking",
+      "label": "Service tier",
+      "command": "/openai-tier",
+      "state": {
+        "key": "better-openai:service-tier",
+        "value": "tier",
+        "supported": "supported",
+        "active": "active"
+      },
+      "options": [
+        {
+          "value": "standard",
+          "label": "Std",
+          "title": "Standard"
+        },
+        {
+          "value": "fast",
+          "label": "Fast",
+          "title": "Fast",
+          "indicator": "bolt"
+        },
+        {
+          "value": "ultrafast",
+          "label": "Ultra",
+          "title": "Ultrafast",
+          "indicator": "double-bolt",
+          "description": "Ultrafast requests 6× Standard token prices.",
+          "confirmation": "Ultrafast requests 6× Standard token prices. Enable it?"
+        }
+      ]
+    }
+  ]
+}

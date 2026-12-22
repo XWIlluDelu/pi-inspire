@@ -1,0 +1,321 @@
+{
+  "version": 1,
+  "rules": {
+    "user.context.search": {
+      "summary": [
+        {
+          "value": {
+            "literal": "Recall"
+          }
+        },
+        {
+          "value": {
+            "path": "args.query",
+            "format": "first-line"
+          },
+          "optional": true
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Sources",
+              "value": {
+                "path": "args.sources",
+                "format": "json"
+              },
+              "optional": true
+            },
+            {
+              "label": "Limit",
+              "value": {
+                "path": "args.limit"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "label": "Query",
+          "source": {
+            "path": "args.query"
+          },
+          "optional": true
+        },
+        {
+          "type": "terminal",
+          "label": "Recall",
+          "source": {
+            "path": "result.text"
+          }
+        }
+      ]
+    },
+    "user.context.memory": {
+      "summary": [
+        {
+          "value": {
+            "path": "args.action",
+            "fallback": "write"
+          }
+        },
+        {
+          "value": {
+            "literal": "memory"
+          }
+        },
+        {
+          "value": {
+            "path": "args.ids"
+          },
+          "separator": "dot",
+          "optional": true
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Action",
+              "value": {
+                "path": "args.action",
+                "fallback": "write"
+              }
+            },
+            {
+              "label": "Category",
+              "value": {
+                "path": "args.category"
+              },
+              "optional": true
+            },
+            {
+              "label": "IDs",
+              "value": {
+                "path": "args.ids",
+                "format": "json"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "label": "Content",
+          "source": {
+            "path": "args.content"
+          },
+          "optional": true
+        },
+        {
+          "type": "terminal",
+          "label": "Result",
+          "source": {
+            "path": "result.text"
+          }
+        }
+      ]
+    },
+    "user.context.note": {
+      "summary": [
+        {
+          "value": {
+            "path": "args.action",
+            "fallback": "write"
+          }
+        },
+        {
+          "value": {
+            "literal": "note"
+          }
+        },
+        {
+          "value": {
+            "path": "args.note_id",
+            "prefix": "#"
+          },
+          "separator": "dot",
+          "optional": true
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Action",
+              "value": {
+                "path": "args.action",
+                "fallback": "write"
+              }
+            },
+            {
+              "label": "Note",
+              "value": {
+                "path": "args.note_id"
+              },
+              "optional": true
+            },
+            {
+              "label": "Filter",
+              "value": {
+                "path": "args.filter"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "label": "Content",
+          "source": {
+            "path": "args.content"
+          },
+          "optional": true
+        },
+        {
+          "type": "text",
+          "label": "Surface condition",
+          "source": {
+            "path": "args.surface_condition"
+          },
+          "optional": true
+        },
+        {
+          "type": "terminal",
+          "label": "Result",
+          "source": {
+            "path": "result.text"
+          }
+        }
+      ]
+    },
+    "user.context.expand": {
+      "summary": [
+        {
+          "value": {
+            "literal": "Expand context"
+          }
+        },
+        {
+          "value": {
+            "path": "args.message",
+            "prefix": "#"
+          },
+          "optional": true
+        },
+        {
+          "value": {
+            "path": "args.start",
+            "prefix": "#"
+          },
+          "optional": true
+        },
+        {
+          "value": {
+            "path": "args.end",
+            "prefix": "–"
+          },
+          "optional": true
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Message",
+              "value": {
+                "path": "args.message"
+              },
+              "optional": true
+            },
+            {
+              "label": "Start",
+              "value": {
+                "path": "args.start"
+              },
+              "optional": true
+            },
+            {
+              "label": "End",
+              "value": {
+                "path": "args.end"
+              },
+              "optional": true
+            },
+            {
+              "label": "Verbose",
+              "value": {
+                "path": "args.verbose"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "terminal",
+          "label": "Context",
+          "source": {
+            "path": "result.text"
+          }
+        }
+      ]
+    },
+    "user.context.reduce": {
+      "summary": [
+        {
+          "value": {
+            "literal": "Release context"
+          }
+        },
+        {
+          "value": {
+            "path": "args.drop"
+          }
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Drop",
+              "value": {
+                "path": "args.drop"
+              }
+            }
+          ]
+        },
+        {
+          "type": "terminal",
+          "label": "Result",
+          "source": {
+            "path": "result.text"
+          }
+        }
+      ]
+    }
+  },
+  "mappings": {
+    "ctx_search": "user.context.search",
+    "ctx_memory": "user.context.memory",
+    "ctx_note": "user.context.note",
+    "ctx_expand": "user.context.expand",
+    "ctx_reduce": "user.context.reduce"
+  },
+  "checkpoints": [
+    {
+      "source": "magic-context",
+      "title": "Magic Context compacted",
+      "summaryPrefix": "Magic Context compacted:",
+      "legacySummaryPrefix": "Magic Context compacted",
+      "tokensLabel": "History chunk",
+      "tokensDescription": "Estimated tokens in the history chunk sent to Magic Context for processing."
+    }
+  ]
+}

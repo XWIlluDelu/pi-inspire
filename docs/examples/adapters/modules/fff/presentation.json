@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "rules": {
+    "user.fff.grep": {
+      "summary": [
+        {
+          "value": {
+            "path": "args.pattern",
+            "prefix": "/",
+            "suffix": "/"
+          }
+        },
+        {
+          "value": {
+            "literal": "in"
+          },
+          "subdued": true
+        },
+        {
+          "kind": "resource",
+          "value": {
+            "path": "args.path",
+            "fallback": "."
+          }
+        },
+        {
+          "value": {
+            "path": "args.glob"
+          },
+          "separator": "dot",
+          "optional": true
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Query",
+              "value": {
+                "path": "args.pattern"
+              }
+            },
+            {
+              "label": "Root",
+              "value": {
+                "path": "args.path",
+                "fallback": "."
+              },
+              "resource": {
+                "path": "args.path",
+                "fallback": "."
+              }
+            },
+            {
+              "label": "Files",
+              "value": {
+                "path": "args.glob"
+              },
+              "optional": true
+            },
+            {
+              "label": "Exclude",
+              "value": {
+                "path": "args.exclude"
+              },
+              "optional": true
+            },
+            {
+              "label": "Case sensitive",
+              "value": {
+                "path": "args.caseSensitive"
+              },
+              "optional": true
+            },
+            {
+              "label": "Context",
+              "value": {
+                "path": "args.context",
+                "suffix": " lines"
+              },
+              "optional": true
+            },
+            {
+              "label": "Limit",
+              "value": {
+                "path": "args.limit"
+              },
+              "optional": true
+            },
+            {
+              "label": "Cursor",
+              "value": {
+                "path": "args.cursor"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "search",
+          "label": "Matches",
+          "source": {
+            "path": "result.text"
+          },
+          "format": "grouped-lines",
+          "emptyValues": [
+            "No matches found"
+          ],
+          "emptyText": "No matches found"
+        }
+      ]
+    },
+    "user.fff.find": {
+      "summary": [
+        {
+          "value": {
+            "path": "args.pattern"
+          }
+        },
+        {
+          "value": {
+            "literal": "in"
+          },
+          "subdued": true
+        },
+        {
+          "kind": "resource",
+          "value": {
+            "path": "args.path",
+            "fallback": "."
+          }
+        }
+      ],
+      "blocks": [
+        {
+          "type": "properties",
+          "items": [
+            {
+              "label": "Pattern",
+              "value": {
+                "path": "args.pattern"
+              }
+            },
+            {
+              "label": "Root",
+              "value": {
+                "path": "args.path",
+                "fallback": "."
+              },
+              "resource": {
+                "path": "args.path",
+                "fallback": "."
+              }
+            },
+            {
+              "label": "Exclude",
+              "value": {
+                "path": "args.exclude"
+              },
+              "optional": true
+            },
+            {
+              "label": "Limit",
+              "value": {
+                "path": "args.limit"
+              },
+              "optional": true
+            },
+            {
+              "label": "Cursor",
+              "value": {
+                "path": "args.cursor"
+              },
+              "optional": true
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "label": "Files",
+          "source": {
+            "path": "result.text"
+          },
+          "format": "annotated-lines",
+          "emptyValues": [
+            "No files found matching pattern"
+          ],
+          "emptyText": "No files found matching pattern"
+        }
+      ]
+    }
+  },
+  "mappings": {
+    "grep": "user.fff.grep",
+    "find": "user.fff.find"
+  }
+}
